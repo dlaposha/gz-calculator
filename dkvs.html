@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Калькулятор довідки про грошове забезпечення ДКВС</title>
+    <style>
+        body { margin: 0; color: #17263b; background: #f1f5f9; font: 1rem/1.5 system-ui, sans-serif; }
+        main { max-width: 740px; margin: 2rem auto; padding: clamp(1rem, 4vw, 2rem); background: white; }
+        a { color: #164b93; }
+        form, label { display: grid; gap: .35rem; }
+        form { gap: 1rem; }
+        .inputs { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+        input, select, button { font: inherit; padding: .55rem; min-width: 0; }
+        button { justify-self: start; color: white; background: #164b93; border: 0; border-radius: .3rem; cursor: pointer; }
+        dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #d8e1ed; }
+        dd { margin: 0; text-align: right; }
+        small { color: #40536e; }
+    </style>
+    <script src="dkvs.js" defer></script>
+</head>
+<body>
+    <main>
+        <a href="./">Калькулятор ЗСУ</a>
+        <h1>Грошове забезпечення для пенсійної довідки ДКВС</h1>
+        <p>Департамент з питань виконання кримінальних покарань та міжрегіональні управління Мін’юсту.</p>
+        <form id="calculation">
+            <label>Місяць, за який визначено середні ставки
+                <select name="month">
+                    <option value="2024-01">Січень 2024</option>
+                    <option value="2025-01">Січень 2025</option>
+                    <option value="2025-06">Червень 2025</option>
+                    <option value="2026-01" selected>Січень 2026</option>
+                </select>
+            </label>
+            <label>Відповідна посада <select name="position" required></select></label>
+            <div class="inputs">
+                <label>Посадовий оклад, грн <input name="salary" type="number" min="0.01" step="0.01" required></label>
+                <label>Оклад за спеціальним званням, грн <input name="rank" type="number" min="0" step="0.01" required></label>
+                <label>Надбавка за вислугу, % <input name="seniority" type="number" min="0" max="100" step="0.01" required></label>
+            </div>
+            <small>Введіть оклади для відповідної посади та звання. Ставки в таблицях Мін’юсту визначено за окладами, розрахованими з бази 1 762 грн.</small>
+            <button>Розрахувати</button>
+        </form>
+        <section id="result" aria-live="polite" hidden>
+            <h2>Складові грошового забезпечення</h2>
+            <dl id="components"></dl>
+            <p id="cap"></p>
+            <small>Підсумок охоплює наведені складові. Інші належні надбавки та доплати враховуються окремо.</small>
+        </section>
+        <p>Джерела методики: <a href="https://zakon.rada.gov.ua/laws/show/z0377-18#Text">наказ Мін’юсту № 925/5</a>, <a href="https://zakon.rada.gov.ua/laws/show/704-2017-%D0%BF#Text">постанова КМУ № 704</a>, таблиці середніх ставок Мін’юсту та лист Мін’юсту від 05.06.2026 щодо межі надбавки для цих довідок.</p>
+    </main>
+</body>
+</html>

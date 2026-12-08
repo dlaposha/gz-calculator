@@ -540,6 +540,7 @@
         <header>
             <h1>Калькулятор грошового забезпечення ЗСУ</h1>
             <div class="subtitle">Адвокат Дмитро Лапоша | Розрахунок розміру грошового забезпечення</div>
+            <p><a href="dkvs.html" style="color: inherit;">ДКВС · розрахунок для пенсійної довідки</a></p>
             
             <div class="contact-info">
                 <a href="tel:0952347574" class="phone-number">095 234 75 74</a>
@@ -706,7 +707,7 @@
                     <div class="note-content">
                         <p><strong>Надбавка за вислугу років (НВР):</strong><br>
                         1-5 р: 25% | 5-10 р: 30% | 10-15 р: 35% | 15-20 р: 40% | 20-25 р: 45% | 25+ р: 50%</p>
-                        <p style="margin-top: 10px;"><strong>ПМПО 2026:</strong> 3,328 грн</p>
+                        <p style="margin-top: 10px;">Розрахунок ЗСУ моделює оклади за ПМПО. Для періодів з 20.05.2023 цей сценарій потребує окремої правової оцінки: постановою КМУ № 481 у пункті 4 постанови № 704 встановлено розрахункову величину 1 762 грн.</p>
                         <p style="margin-top: 10px;"><strong>Премія 2020-2022:</strong> 218% (1-29 розряд, до 1 року) або 198% (понад 1 рік), 35% (30-60 розряд)</p>
                         <p style="margin-top: 10px;">Калькулятор надає орієнтовні розрахунки. Для точної інформації зверніться за юридичною консультацією.</p>
                     </div>
@@ -850,8 +851,7 @@
             return {
                 total: total,
                 po, ovz, nvr, nops, premium, baseTotal,
-                combatPayments, qualification, premiumCoef,
-                dailyRate: total / 30
+                combatPayments, qualification, premiumCoef
             };
         }
         
@@ -949,95 +949,52 @@
         function calculatePeriodAmount() {
             const startDate = new Date(getElement('startDate').value);
             const endDate = new Date(getElement('endDate').value);
-            
-            if (startDate > endDate) {
-                alert('Дата початку не може бути пізніше дати завершення');
+            getElement('periodResult').classList.remove('active');
+
+            if (!Number.isFinite(+startDate) || !Number.isFinite(+endDate) || startDate > endDate) {
+                alert('Вкажіть коректні дати початку та завершення періоду.');
                 return;
             }
-            
-            if (startDate < new Date('2020-01-01')) {
-                alert('Розрахунок можливий тільки з 2020 року');
+            if (!pmpData[startDate.getUTCFullYear()] || !pmpData[endDate.getUTCFullYear()]) {
+                alert('Розрахунок за період доступний у межах 2020–2026 років.');
                 return;
             }
-            
-            const originalExp = parseInt(getElement('experience').value) || 0;
+
+            const firstYear = startDate.getUTCFullYear();
+            const firstMonth = startDate.getUTCMonth();
+            const originalExp = Number(getElement('experience').value) || 0;
+            const monthlyData = [];
+            const cursor = new Date(Date.UTC(firstYear, firstMonth, 1));
             let totalAmount = 0;
             let totalDays = 0;
             let totalMonths = 0;
-            const monthlyData = [];
-            const currentDate = new Date(startDate);
-            
-            while (currentDate <= endDate) {
-                const year = currentDate.getFullYear();
-                const month = currentDate.getMonth() + 1;
-                const daysInMonth = new Date(year, month, 0).getDate();
-                
-                // Визначаємо кількість днів для цього місяця
-                let daysThisMonth = daysInMonth;
-                let isPartialMonth = false;
-                
-                // Перевіряємо чи це перший місяць і чи починається не з 1-го числа
-                if (currentDate.getMonth() === startDate.getMonth() && 
-                    currentDate.getFullYear() === startDate.getFullYear()) {
-                    if (startDate.getDate() !== 1) {
-                        daysThisMonth = daysInMonth - startDate.getDate() + 1;
-                        isPartialMonth = true;
-                    }
-                }
-                
-                // Перевіряємо чи це останній місяць і чи закінчується не останнім числом
-                if (currentDate.getMonth() === endDate.getMonth() && 
-                    currentDate.getFullYear() === endDate.getFullYear()) {
-                    const lastDayOfMonth = new Date(year, month, 0).getDate();
-                    if (endDate.getDate() !== lastDayOfMonth) {
-                        daysThisMonth = Math.min(daysThisMonth, endDate.getDate());
-                        isPartialMonth = true;
-                    } else {
-                        // Якщо це останній місяць і закінчується останнім числом, беремо повний місяць
-                        if (startDate.getDate() === 1) {
-                            daysThisMonth = daysInMonth;
-                            isPartialMonth = false;
-                        }
-                    }
-                }
-                
-                // Розрахунок стажу для цього місяця
-                const monthsFromStart = (year - startDate.getFullYear()) * 12 + (month - startDate.getMonth() - 1);
-                const expForMonth = originalExp + (monthsFromStart / 12);
-                const monthlyResult = calculateForYear(year, expForMonth);
-                
-                // Розрахунок суми за місяць
-                let monthAmount = 0;
-                if (isPartialMonth) {
-                    // Пропорційний розрахунок для неповного місяця
-                    monthAmount = monthlyResult.dailyRate * daysThisMonth;
-                } else {
-                    // Повний місячний розрахунок
-                    monthAmount = monthlyResult.total;
-                }
-                
+
+            while (cursor <= endDate) {
+                const year = cursor.getUTCFullYear();
+                const monthIndex = cursor.getUTCMonth();
+                const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+                const lastDate = new Date(Date.UTC(year, monthIndex, daysInMonth));
+                const firstDay = cursor < startDate ? startDate.getUTCDate() : 1;
+                const lastDay = lastDate > endDate ? endDate.getUTCDate() : daysInMonth;
+                const days = lastDay - firstDay + 1;
+                const monthsFromStart = (year - firstYear) * 12 + monthIndex - firstMonth;
+                const result = calculateForYear(year, originalExp + monthsFromStart / 12);
+                const fraction = days / daysInMonth;
+                const amount = result.total * fraction;
+
                 monthlyData.push({
-                    year, month, 
-                    days: daysThisMonth,
-                    totalDaysInMonth: daysInMonth,
-                    isPartialMonth: isPartialMonth,
-                    monthlyAllowance: monthlyResult.total,
-                    dailyRate: monthlyResult.dailyRate,
-                    amount: monthAmount
+                    year, month: monthIndex + 1, days, totalDaysInMonth: daysInMonth,
+                    isPartialMonth: days !== daysInMonth, dailyRate: result.total / daysInMonth, amount
                 });
-                
-                totalDays += daysThisMonth;
-                totalMonths += isPartialMonth ? (daysThisMonth / daysInMonth) : 1;
-                totalAmount += monthAmount;
-                
-                // Переходимо до наступного місяця
-                currentDate.setMonth(currentDate.getMonth() + 1);
-                currentDate.setDate(1);
+                totalDays += days;
+                totalMonths += fraction;
+                totalAmount += amount;
+                cursor.setUTCMonth(monthIndex + 1);
             }
-            
+
             displayPeriodResults(startDate, endDate, totalDays, totalMonths, totalAmount, monthlyData);
         }
-        
+
         function displayPeriodResults(startDate, endDate, totalDays, totalMonths, totalAmount, monthlyData) {
             const monthNames = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
                               'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
@@ -1059,7 +1016,7 @@
             getElement('periodGrid').innerHTML = `
                 <div class="period-item">
                     <div class="period-label">Період розрахунку</div>
-                    <div class="period-value">${startDate.toLocaleDateString('uk-UA')} - ${endDate.toLocaleDateString('uk-UA')}</div>
+                    <div class="period-value">${startDate.toLocaleDateString('uk-UA', {timeZone: 'UTC'})} - ${endDate.toLocaleDateString('uk-UA', {timeZone: 'UTC'})}</div>
                 </div>
                 <div class="period-item">
                     <div class="period-label">Тривалість періоду</div>
@@ -1077,7 +1034,7 @@
                     <div class="period-value">${formatNumber(totalAmount / totalDays, 2)} грн</div>
                 </div>
                 <div class="period-item total">
-                    <div class="period-label">ЗАГАЛЬНА СУМА ГРОШОВОГО ЗАБЕЗПЕЧЕННЯ, ЩО ПІДЛЯГАЛА ДО ВИПЛАТИ</div>
+                    <div class="period-label">РОЗРАХУНКОВА СУМА ГРОШОВОГО ЗАБЕЗПЕЧЕННЯ</div>
                     <div class="period-value">${formatNumber(totalAmount, 2)} грн</div>
                 </div>
                 <div style="grid-column: 1 / -1;">${details}</div>
