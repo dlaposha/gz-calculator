@@ -5,50 +5,292 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Калькулятор довідки про грошове забезпечення ДКВС</title>
     <style>
-        body { margin: 0; color: #17263b; background: #f1f5f9; font: 1rem/1.5 system-ui, sans-serif; }
-        main { max-width: 740px; margin: 2rem auto; padding: clamp(1rem, 4vw, 2rem); background: white; }
+        * { box-sizing: border-box; }
+        body { margin: 0; color: #17263b; background: #f1f5f9; font: 1rem/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 1rem; }
+        main { max-width: 860px; margin: 1rem auto; padding: clamp(1rem, 4vw, 2rem); background: white; border-radius: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
         a { color: #164b93; }
+        .mode-nav { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+        .mode-link { text-decoration: none; padding: .45rem .9rem; border-radius: 999px; border: 1px solid #cbd5e1; color: #164b93; font-weight: 600; font-size: .9rem; background: #f8fafc; }
+        .mode-link:hover { background: #e2e8f0; }
+        .mode-link.active { background: #164b93; color: white; border-color: #164b93; }
+        h1 { margin: 0 0 .4rem; font-size: 1.65rem; }
         form, label { display: grid; gap: .35rem; }
-        form { gap: 1rem; }
+        form { gap: 1rem; margin-top: 1rem; }
+        .row-2 { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
         .inputs { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
-        input, select, button { font: inherit; padding: .55rem; min-width: 0; }
-        button { justify-self: start; color: white; background: #164b93; border: 0; border-radius: .3rem; cursor: pointer; }
+        input, select, button { font: inherit; padding: .55rem .7rem; min-width: 0; border: 1px solid #cbd5e1; border-radius: .35rem; background: white; }
+        button { justify-self: start; color: white; background: #164b93; border: 0; border-radius: .35rem; padding: .65rem 1.25rem; font-weight: 600; cursor: pointer; }
+        button:hover { background: #123c78; }
+        .alert { padding: .85rem 1rem; border-radius: .45rem; border-left: 4px solid #d97706; background: #fffbeb; color: #78350f; font-size: .95rem; }
+        .alert.error { border-left-color: #dc2626; background: #fef2f2; color: #991b1b; }
+        .meta-box { background: #f8fafc; border: 1px solid #dbe3ee; border-radius: .45rem; padding: .85rem 1rem; font-size: .92rem; }
+        .meta-box dl { margin: 0; }
         dl > div { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid #d8e1ed; }
-        dd { margin: 0; text-align: right; }
-        small { color: #40536e; }
+        dl > div:last-child { border-bottom: 0; }
+        dt { color: #334155; font-weight: 500; }
+        dd { margin: 0; text-align: right; font-weight: 600; color: #0f172a; }
+        .total-row dt, .total-row dd { font-size: 1.1rem; font-weight: 700; color: #164b93; }
+        small { color: #40536e; display: block; }
+        .sources { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; font-size: .92rem; color: #334155; }
     </style>
     <script src="dkvs.js" defer></script>
 </head>
 <body>
     <main>
-        <a href="./">Калькулятор ЗСУ</a>
+        <nav class="mode-nav" aria-label="Навігація між режимами">
+            <a class="mode-link" href="./">Калькулятор ЗСУ</a>
+            <a class="mode-link active" href="dkvs.html">ДКВС · пенсійна довідка</a>
+        </nav>
+
         <h1>Грошове забезпечення для пенсійної довідки ДКВС</h1>
-        <p>Департамент з питань виконання кримінальних покарань та міжрегіональні управління Мін’юсту.</p>
+        <p>Департамент з питань виконання кримінальних покарань та міжрегіональні управління Мін’юсту (МРУ). Таблиці Мін’юсту ведуться окремо від правил та телеграм МОУ.</p>
+
         <form id="calculation">
-            <label>Місяць, за який визначено середні ставки
-                <select name="month">
-                    <option value="2024-01">Січень 2024</option>
-                    <option value="2025-01">Січень 2025</option>
-                    <option value="2025-06">Червень 2025</option>
-                    <option value="2026-01" selected>Січень 2026</option>
-                </select>
-            </label>
-            <label>Відповідна посада <select name="position" required></select></label>
+            <div class="row-2">
+                <label>Установа
+                    <select name="institution">
+                        <option value="mru" selected>Міжрегіональні управління Мін’юсту (МРУ)</option>
+                        <option value="department">Департамент з питань виконання кримінальних покарань</option>
+                    </select>
+                </label>
+                <label>Період середніх ставок
+                    <select name="month">
+                        <option value="2024-01">Січень 2024</option>
+                        <option value="2025-01">Січень 2025</option>
+                        <option value="2025-06">Червень 2025</option>
+                        <option value="2026-01" selected>Січень 2026</option>
+                    </select>
+                </label>
+            </div>
+
+            <div id="tableAlert" class="alert" hidden></div>
+
+            <div id="catalogFields">
+                <label>Відповідна посада <select name="position"></select></label>
+            </div>
+
+            <div id="manualRateFields" class="inputs" hidden>
+                <label>Посада (текст довідково) <input name="manualPosition" type="text" value="Посада Департаменту (ручні ставки з довідки)"></label>
+                <label>Табличний % ОПС (з довідки) <input name="manualSpecialRate" type="number" min="0" max="500" step="0.1"></label>
+                <label>Премія % (з довідки) <input name="manualPremiumRate" type="number" min="0" max="2000" step="0.1"></label>
+            </div>
+
+            <div id="rateMeta" class="meta-box" hidden>
+                <dl id="rateMetaList"></dl>
+            </div>
+
             <div class="inputs">
                 <label>Посадовий оклад, грн <input name="salary" type="number" min="0.01" step="0.01" required></label>
                 <label>Оклад за спеціальним званням, грн <input name="rank" type="number" min="0" step="0.01" required></label>
                 <label>Надбавка за вислугу, % <input name="seniority" type="number" min="0" max="100" step="0.01" required></label>
             </div>
-            <small>Введіть оклади для відповідної посади та звання. Ставки в таблицях Мін’юсту визначено за окладами, розрахованими з бази 1 762 грн.</small>
-            <button>Розрахувати</button>
+            <small>Оклади та відсоток вислуги вводяться вручну. Ставки у таблицях Мін’юсту визначено для довідок перерахунку пенсій (Порядок № 45) із базою окладів 1 762 грн.</small>
+            <button type="submit">Розрахувати</button>
         </form>
-        <section id="result" aria-live="polite" hidden>
+
+        <div id="calcError" class="alert error" hidden style="margin-top: 1rem;"></div>
+
+        <section id="result" aria-live="polite" hidden style="margin-top: 1.5rem;">
             <h2>Складові грошового забезпечення</h2>
             <dl id="components"></dl>
-            <p id="cap"></p>
+            <p id="cap" class="alert" hidden></p>
             <small>Підсумок охоплює наведені складові. Інші належні надбавки та доплати враховуються окремо.</small>
         </section>
-        <p>Джерела методики: <a href="https://zakon.rada.gov.ua/laws/show/z0377-18#Text">наказ Мін’юсту № 925/5</a>, <a href="https://zakon.rada.gov.ua/laws/show/704-2017-%D0%BF#Text">постанова КМУ № 704</a>, таблиці середніх ставок Мін’юсту та лист Мін’юсту від 05.06.2026 щодо межі надбавки для цих довідок.</p>
+
+        <div class="sources">
+            <p><strong>Джерела методики:</strong> <a href="https://zakon.rada.gov.ua/laws/show/z0377-18#Text">наказ Мін’юсту від 28.03.2018 № 925/5</a> (глава 5 розділу II — ОПС до 50%), <a href="https://zakon.rada.gov.ua/laws/show/45-2008-%D0%BF#Text">Порядок № 45 (постанова КМУ від 13.02.2008 № 45)</a>, <a href="https://zakon.rada.gov.ua/laws/show/704-2017-%D0%BF#Text">постанова КМУ № 704</a>, таблиці середніх ставок МРУ Мін’юсту (<code>MRY_01.2024.pdf</code>, <code>MRY_01.2025.pdf</code>, <code>MRY_06.2025.pdf</code>, <code>MRY_01.2026.pdf</code>) та лист Мін’юсту від 05.06.2026 № 83264 щодо межі 50% надбавки за особливості служби.</p>
+            <p><strong>Відсутні PDF-документи (не підставляються за аналогією):</strong> окремі таблиці Департаменту з питань виконання кримінальних покарань за січень 2024, січень і червень 2025 та січень 2026 року, а також текст листа Мін’юсту від 05.06.2026 № 83264 (доступ до теки Google Drive наразі обмежений).</p>
+        </div>
     </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const money = new Intl.NumberFormat('uk-UA', { style: 'currency', currency: 'UAH' });
+            const percentage = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
+            const form = document.querySelector('#calculation');
+            const {
+                institution, month, position,
+                manualPosition, manualSpecialRate, manualPremiumRate,
+                salary, rank, seniority
+            } = form.elements;
+
+            const tableAlert = document.querySelector('#tableAlert');
+            const catalogFields = document.querySelector('#catalogFields');
+            const manualRateFields = document.querySelector('#manualRateFields');
+            const rateMeta = document.querySelector('#rateMeta');
+            const rateMetaList = document.querySelector('#rateMetaList');
+            const calcError = document.querySelector('#calcError');
+            const result = document.querySelector('#result');
+            const components = document.querySelector('#components');
+            const cap = document.querySelector('#cap');
+
+            function renderMeta(entry) {
+                if (!entry) {
+                    rateMeta.hidden = true;
+                    rateMetaList.replaceChildren();
+                    return;
+                }
+                const rows = [
+                    ['Установа', entry.institutionName],
+                    ['Період', `${entry.periodLabel} (${entry.periodId})`],
+                    ['Категорія', entry.category],
+                    ['Посада', entry.positionTitle],
+                    ['Джерело', entry.source],
+                    ['Табличний % ОПС', `${percentage.format(entry.publishedSpecialRate)} %`],
+                    ['Застосований % ОПС', `${percentage.format(entry.appliedSpecialRate)} %${entry.capApplied ? ' (обмежено межею 50 %)' : ''}`],
+                    ['Премія', `${percentage.format(entry.premiumRate)} %`]
+                ];
+                rateMetaList.replaceChildren(...rows.map(([labelText, valueText]) => {
+                    const row = document.createElement('div');
+                    const dt = document.createElement('dt');
+                    const dd = document.createElement('dd');
+                    dt.textContent = labelText;
+                    dd.textContent = valueText;
+                    row.append(dt, dd);
+                    return row;
+                }));
+                rateMeta.hidden = false;
+            }
+
+            function syncSelectionState() {
+                const instId = institution.value;
+                const periodId = month.value;
+                const tableInfo = DkvsCalculator.getTableInfo(instId, periodId);
+
+                result.hidden = true;
+                calcError.hidden = true;
+
+                if (!tableInfo || !tableInfo.available) {
+                    catalogFields.hidden = true;
+                    position.required = false;
+                    manualRateFields.hidden = false;
+                    manualSpecialRate.required = true;
+                    manualPremiumRate.required = true;
+                    tableAlert.hidden = false;
+                    tableAlert.textContent = `${tableInfo ? tableInfo.missingDocument : 'Таблиця відсутня'} — не завантажена (доступ до теки Google Drive з PDF обмежений). Ставки МРУ за аналогією не підставляються. За потреби введіть табличні ставки ОПС і премії вручну нижче.`;
+                    renderMeta(null);
+                    return;
+                }
+
+                tableAlert.hidden = true;
+                catalogFields.hidden = false;
+                position.required = true;
+                manualRateFields.hidden = true;
+                manualSpecialRate.required = false;
+                manualPremiumRate.required = false;
+
+                const previous = position.value;
+                const availablePositions = DkvsCalculator.getAvailablePositions(instId, periodId);
+                position.replaceChildren(new Option('Оберіть посаду', ''));
+                availablePositions.forEach(item => {
+                    position.add(new Option(item.title, String(item.index)));
+                });
+
+                if (previous && availablePositions.some(p => String(p.index) === previous)) {
+                    position.value = previous;
+                } else {
+                    position.selectedIndex = 0;
+                }
+
+                const entry = position.value !== ''
+                    ? DkvsCalculator.getRateEntry(instId, periodId, Number(position.value))
+                    : null;
+                renderMeta(entry);
+            }
+
+            form.addEventListener('input', () => {
+                result.hidden = true;
+                calcError.hidden = true;
+            });
+
+            institution.addEventListener('change', syncSelectionState);
+            month.addEventListener('change', syncSelectionState);
+            position.addEventListener('change', () => {
+                const entry = position.value !== ''
+                    ? DkvsCalculator.getRateEntry(institution.value, month.value, Number(position.value))
+                    : null;
+                renderMeta(entry);
+            });
+
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                calcError.hidden = true;
+
+                const instId = institution.value;
+                const periodId = month.value;
+                const tableInfo = DkvsCalculator.getTableInfo(instId, periodId);
+
+                let rateMetaUsed;
+                if (tableInfo && tableInfo.available) {
+                    if (position.value === '') {
+                        calcError.textContent = 'Оберіть посаду зі списку.';
+                        calcError.hidden = false;
+                        return;
+                    }
+                    rateMetaUsed = DkvsCalculator.getRateEntry(instId, periodId, Number(position.value));
+                } else {
+                    const inst = DkvsCalculator.INSTITUTIONS[instId];
+                    const period = DkvsCalculator.PERIODS[periodId];
+                    const pubSpecial = Number(manualSpecialRate.value);
+                    const prem = Number(manualPremiumRate.value);
+                    rateMetaUsed = {
+                        institutionName: inst.name,
+                        periodLabel: period.label,
+                        periodId,
+                        category: 'Ручне введення користувача',
+                        positionTitle: manualPosition.value.trim() || 'Посада Департаменту',
+                        source: 'Ручне введення (без підстановки з іншої установи)',
+                        publishedSpecialRate: pubSpecial,
+                        appliedSpecialRate: Math.min(pubSpecial, DkvsCalculator.SPECIAL_RATE_CAP),
+                        capApplied: pubSpecial > DkvsCalculator.SPECIAL_RATE_CAP,
+                        premiumRate: prem
+                    };
+                    renderMeta(rateMetaUsed);
+                }
+
+                try {
+                    const calc = DkvsCalculator.calculateAllowance({
+                        salary: salary.valueAsNumber,
+                        rank: rank.valueAsNumber,
+                        seniority: seniority.valueAsNumber,
+                        publishedSpecialRate: rateMetaUsed.publishedSpecialRate,
+                        premiumRate: rateMetaUsed.premiumRate,
+                        applyCap50: true
+                    });
+
+                    const rows = [
+                        ['Посадовий оклад', calc.salaryCents, false],
+                        ['Оклад за спеціальним званням', calc.rankCents, false],
+                        [`Надбавка за вислугу (${percentage.format(seniority.valueAsNumber)} %)`, calc.seniorityCents, false],
+                        [`Надбавка за особливості служби (застосовано ${percentage.format(calc.appliedSpecialRate)} %${calc.capApplied ? `, табличний ${percentage.format(calc.publishedSpecialRate)} %` : ''})`, calc.specialCents, false],
+                        [`Премія (${percentage.format(calc.premiumRate)} %)`, calc.premiumCents, false],
+                        ['Разом', calc.totalCents, true]
+                    ];
+
+                    components.replaceChildren(...rows.map(([name, cents, isTotal]) => {
+                        const row = document.createElement('div');
+                        if (isTotal) row.className = 'total-row';
+                        const label = document.createElement('dt');
+                        const value = document.createElement('dd');
+                        label.textContent = name;
+                        value.textContent = money.format(cents / 100);
+                        row.append(label, value);
+                        return row;
+                    }));
+
+                    cap.hidden = !calc.capApplied;
+                    if (calc.capApplied) {
+                        cap.textContent = `У таблиці Мін’юсту зазначено ${percentage.format(calc.publishedSpecialRate)} %, однак для довідки застосовано межу ${DkvsCalculator.SPECIAL_RATE_CAP} % (${DkvsCalculator.CAP_BASIS}). Довідково без обмеження ОПС становила б ${money.format(calc.uncappedSpecialAmount)} (разом ${money.format(calc.uncappedTotal)}).`;
+                    }
+                    result.hidden = false;
+                } catch (err) {
+                    calcError.textContent = err.message;
+                    calcError.hidden = false;
+                }
+            });
+
+            syncSelectionState();
+        });
+    </script>
 </body>
 </html>

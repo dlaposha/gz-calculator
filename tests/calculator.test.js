@@ -1,0 +1,212 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const Zsu = require('../zsu.js');
+const Dkvs = require('../dkvs.js');
+
+test('ZSU rounding and NOPS rounding match KMU 704 and MOU 260', () => {
+    assert.equal(Zsu.roundTo10(1762, 1.40), 2470);
+    assert.equal(Zsu.roundTo10(1762, 0.30), 530);
+    assert.equal(Zsu.roundTo10(1762, 1.95), 3440);
+    assert.equal(Zsu.roundTo10(2684, 1.95), 5230);
+    assert.equal(Zsu.roundTo10(2684, 0.64), 1720);
+    assert.equal(Zsu.roundTo10(1000, 2.4649), 2460);
+    assert.equal(Zsu.roundTo10(1000, 2.4650), 2470);
+
+    const diverCalc = Zsu.calculateForDate({
+        date: '2025-01-15',
+        specialConditionCoef: 1.35
+    });
+    assert.equal(diverCalc.nopsPercent, 87.8);
+});
+
+test('ZSU 19.05.2023 vs 20.05.2023 boundary and full May 2023 split', () => {
+    const common = {
+        ruleMode: 'date_rules',
+        serviceCategory: 'contract',
+        rankCoef: 0.64,
+        tariffCategory: 12,
+        experience: 5,
+        specialConditionCoef: 1.0,
+        qualificationGrade: 'none',
+        combatMonthlyRate: 0,
+        combatDays: 0
+    };
+
+    const may19 = Zsu.calculateForDate({ ...common, date: '2023-05-19' });
+    assert.equal(may19.base, 2684);
+    assert.equal(may19.po, 5230);
+    assert.equal(may19.ovz, 1720);
+    assert.equal(may19.nvr, 2085);
+    assert.equal(may19.nops, 5872.75);
+    assert.equal(may19.premium, 25104);
+    assert.equal(may19.total, 40011.75);
+
+    const may20 = Zsu.calculateForDate({ ...common, date: '2023-05-20' });
+    assert.equal(may20.base, 1762);
+    assert.equal(may20.po, 3440);
+    assert.equal(may20.ovz, 1130);
+    assert.equal(may20.nvr, 1371);
+    assert.equal(may20.nops, 3861.65);
+    assert.equal(may20.premium, 16512);
+    assert.equal(may20.total, 26314.65);
+
+    const singleMay19 = Zsu.calculatePeriod({ ...common, startDate: '2023-05-19', endDate: '2023-05-19' });
+    assert.equal(singleMay19.valid, true);
+    assert.equal(singleMay19.totalDays, 1);
+    assert.deepEqual(singleMay19.basesApplied, [2684]);
+    assert.equal(singleMay19.segments[0].denominator, 31);
+    assert.equal(singleMay19.totalAmount, Zsu.roundCents(40011.75 / 31));
+
+    const singleMay20 = Zsu.calculatePeriod({ ...common, startDate: '2023-05-20', endDate: '2023-05-20' });
+    assert.equal(singleMay20.valid, true);
+    assert.equal(singleMay20.totalDays, 1);
+    assert.deepEqual(singleMay20.basesApplied, [1762]);
+    assert.equal(singleMay20.segments[0].denominator, 31);
+    assert.equal(singleMay20.totalAmount, Zsu.roundCents(26314.65 / 31));
+
+    const fullMay = Zsu.calculatePeriod({ ...common, startDate: '2023-05-01', endDate: '2023-05-31' });
+    assert.equal(fullMay.valid, true);
+    assert.equal(fullMay.spans481Boundary, true);
+    assert.equal(fullMay.totalDays, 31);
+    assert.deepEqual(fullMay.basesApplied, [2684, 1762]);
+    assert.equal(fullMay.segments.length, 2);
+
+    assert.equal(fullMay.segments[0].startDate, '2023-05-01');
+    assert.equal(fullMay.segments[0].endDate, '2023-05-19');
+    assert.equal(fullMay.segments[0].days, 19);
+    assert.equal(fullMay.segments[0].denominator, 31);
+    assert.equal(fullMay.segments[0].base, 2684);
+
+    assert.equal(fullMay.segments[1].startDate, '2023-05-20');
+    assert.equal(fullMay.segments[1].endDate, '2023-05-31');
+    assert.equal(fullMay.segments[1].days, 12);
+    assert.equal(fullMay.segments[1].denominator, 31);
+    assert.equal(fullMay.segments[1].base, 1762);
+
+    const expectedMayTotal = Zsu.roundCents(
+        Zsu.roundCents(40011.75 * 19 / 31) + Zsu.roundCents(26314.65 * 12 / 31)
+    );
+    assert.equal(fullMay.totalAmount, expectedMayTotal);
+});
+
+test('ZSU PMPO comparison scenario stays available for 2023+ dates', () => {
+    const comp2026 = Zsu.calculateForDate({
+        date: '2026-01-15',
+        ruleMode: 'pmpo_comparison',
+        rankCoef: 0.64,
+        tariffCategory: 12,
+        experience: 5
+    });
+    assert.equal(comp2026.base, 3328);
+    assert.equal(comp2026.isComparisonScenario, true);
+});
+
+test('ZSU inclusive day counts and leap February 2024', () => {
+    const febPartial = Zsu.calculatePeriod({
+        startDate: '2024-02-10',
+        endDate: '2024-02-15',
+        ruleMode: 'date_rules'
+    });
+    assert.equal(febPartial.valid, true);
+    assert.equal(febPartial.totalDays, 6);
+    assert.equal(febPartial.segments.length, 1);
+    assert.equal(febPartial.segments[0].days, 6);
+    assert.equal(febPartial.segments[0].denominator, 29);
+
+    const crossLeap = Zsu.calculatePeriod({
+        startDate: '2024-01-31',
+        endDate: '2024-03-01',
+        ruleMode: 'date_rules'
+    });
+    assert.equal(crossLeap.valid, true);
+    assert.equal(crossLeap.totalDays, 31);
+    assert.equal(crossLeap.segments.length, 3);
+    assert.deepEqual(
+        crossLeap.segments.map(s => [s.month, s.days, s.denominator]),
+        [
+            [1, 1, 31],
+            [2, 29, 29],
+            [3, 1, 31]
+        ]
+    );
+});
+
+test('ZSU date validation rejects invalid calendar dates and reversed ranges', () => {
+    assert.equal(Zsu.validateSingleDate('2023-02-29').valid, false);
+    assert.equal(Zsu.validateSingleDate('2024-04-31').valid, false);
+    assert.equal(Zsu.validateDateRange('2024-03-01', '2024-02-01').valid, false);
+    assert.equal(Zsu.calculatePeriod({ startDate: '2024-03-01', endDate: '2024-02-01' }).valid, false);
+});
+
+test('ZSU combat payments use calendar days of the month as denominator and 0 days = 0 UAH', () => {
+    const febCombat = Zsu.calculateForDate({
+        date: '2024-02-10',
+        combatMonthlyRate: 30000,
+        combatDays: 6
+    });
+    assert.equal(febCombat.combatDenominator, 29);
+    assert.equal(febCombat.combatPayments, Zsu.roundCents(30000 * 6 / 29));
+
+    const zeroDays = Zsu.calculateForDate({
+        date: '2024-02-10',
+        combatMonthlyRate: 30000,
+        combatDays: 0
+    });
+    assert.equal(zeroDays.combatPayments, 0);
+
+    // Ensure calculatePeriod does not double-prorate combat payments for partial month
+    const febCombatPeriod = Zsu.calculatePeriod({
+        startDate: '2024-02-10',
+        endDate: '2024-02-15',
+        combatMonthlyRate: 30000,
+        combatDays: 6
+    });
+    assert.equal(febCombatPeriod.segments[0].combatPayments, Zsu.roundCents(30000 * 6 / 29));
+});
+
+test('ZSU MOU premium rules distinguish <1 year vs >=1 year for tariffs 1-5 and pre-2023-02', () => {
+    const soldierNew = Zsu.resolvePremiumRule('2023-05-20', 1, 0);
+    assert.equal(soldierNew.percent, 633);
+    const soldierExp = Zsu.resolvePremiumRule('2023-05-20', 1, 2);
+    assert.equal(soldierExp.percent, 590);
+    const pre2023 = Zsu.resolvePremiumRule('2022-06-01', 12, 5);
+    assert.equal(pre2023.percent, 198);
+});
+
+test('DKVS Jan 2025 MRU Deputy Head of Division in Department matches verified figures', () => {
+    const entry = Dkvs.getRateEntry('mru', '2025-01', 8);
+    assert.ok(entry);
+    assert.equal(entry.positionTitle, 'Заступник начальника відділу у складі управління');
+    assert.equal(entry.institutionId, 'mru');
+    assert.equal(entry.periodId, '2025-01');
+    assert.equal(entry.category, 'Керівний склад структурних підрозділів');
+    assert.equal(entry.source, 'MRY_01.2025.pdf');
+    assert.equal(entry.publishedSpecialRate, 56.9);
+    assert.equal(entry.appliedSpecialRate, 50);
+    assert.equal(entry.capApplied, true);
+    assert.equal(entry.premiumRate, 263.2);
+
+    const calc = Dkvs.calculateAllowance({
+        salary: 5000,
+        rank: 1000,
+        seniority: 40,
+        publishedSpecialRate: entry.publishedSpecialRate,
+        premiumRate: entry.premiumRate,
+        applyCap50: true
+    });
+    assert.equal(calc.seniorityAmount, 2400);
+    assert.equal(calc.specialAmount, 4200);
+    assert.equal(calc.premiumAmount, 13160);
+    assert.equal(calc.total, 25760);
+});
+
+test('DKVS Department tables are not substituted by analogy with MRU', () => {
+    for (const periodId of ['2024-01', '2025-01', '2025-06', '2026-01']) {
+        const info = Dkvs.getTableInfo('department', periodId);
+        assert.equal(info.available, false);
+        assert.equal(Dkvs.getRateEntry('department', periodId, 8), null);
+    }
+});
