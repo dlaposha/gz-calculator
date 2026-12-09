@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "agency": "dkvs",
+  "institutionGroup": "uvp_sizo",
+  "groupLabel": "УВП та СІЗО",
+  "institutionName": "Установи виконання покарань та слідчі ізолятори ДКВС",
+  "coveringLetter": "Лист Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26 (стор. 1–2)",
+  "bases": {
+    "special": "Посадовий оклад з урахуванням окладу за спеціальним званням та надбавки за вислугу років (колонка 3, примітка *)",
+    "premium": "Посадовий оклад (колонка 4, примітка *)",
+    "salaryBase": "Оклади розраховані з розміру 1 762 грн відповідно до п. 4 постанови КМУ від 30.08.2017 № 704 (примітка *)"
+  },
+  "categories": {
+    "senior_middle": {
+      "label": "Середній і старший начальницький склад (УВП, ДП, СІЗО)",
+      "documentScope": "За посадами осіб рядового і начальницького складу установ виконання покарань та державних підприємств, слідчих ізоляторів",
+      "positions": [
+        {
+          "id": "head_institution",
+          "title": "Начальник установи, слідчого ізолятора"
+        },
+        {
+          "id": "first_deputy_institution",
+          "title": "Перший заступник начальника установи, слідчого ізолятора"
+        },
+        {
+          "id": "deputy_institution",
+          "title": "Заступник начальника установи, слідчого ізолятора"
+        },
+        {
+          "id": "assistant_head_institution",
+          "title": "Помічник начальника установи, слідчого ізолятора"
+        },
+        {
+          "id": "chief_engineer",
+          "title": "Головний інженер"
+        },
+        {
+          "id": "chief_accountant_colony_sizo",
+          "title": "Головний бухгалтер - начальник відділу у виправних колоніях, слідчих ізоляторах, установах виконання покарань, що виконують функції слідчого ізолятора"
+        },
+        {
+          "id": "chief_specialists",
+          "title": "Головні спеціалісти (керівники структурних підрозділів усіх найменувань)"
+        },
+        {
+          "id": "head_division",
+          "title": "Начальник відділу"
+        },
+        {
+          "id": "deputy_head_division",
+          "title": "Заступник начальника відділу"
+        },
+        {
+          "id": "chief_accountant_center_colony",
+          "title": "Головний бухгалтер - начальник відділу у виправних центрах, виховних колоніях"
+        },
+        {
+          "id": "duty_assistant_head",
+          "title": "Черговий помічник начальника установи, слідчого ізолятора"
+        },
+        {
+          "id": "head_sector",
+          "title": "Начальник сектору (дільниці, цеху)"
+        },
+        {
+          "id": "chief_accountant_sector",
+          "title": "Головний бухгалтер - начальник сектору"
+        },
+        {
+          "id": "head_fire_brigade",
+          "title": "Начальник відомчої пожежної команди"
+        },
+        {
+          "id": "senior_educator_head_unit",
+          "title": "Старший вихователь - начальник відділення соціально-психологічної служби"
+        },
+        {
+          "id": "senior_oper",
+          "title": "Старший оперуповноважений"
+        },
+        {
+          "id": "head_social_psych_unit",
+          "title": "Начальник відділення соціально-психологічної служби"
+        },
+        {
+          "id": "senior_master",
+          "title": "Старший майстер, старший контрольний майстер"
+        },
+        {
+          "id": "senior_inspector_engineer_lawyer",
+          "title": "Старші: інспектор, інструктор, інженер (усіх найменувань), юрисконсульт"
+        },
+        {
+          "id": "master",
+          "title": "Майстер, контрольний майстер"
+        },
+        {
+          "id": "oper",
+          "title": "Оперуповноважений"
+        },
+        {
+          "id": "educator",
+          "title": "Вихователь"
+        },
+        {
+          "id": "inspector_psychologist_engineer",
+          "title": "Інспектор (усіх найменувань), інструктор, психолог, юрисконсульт, інженер"
+        },
+        {
+          "id": "deputy_duty_assistant_head",
+          "title": "Заступник чергового помічника начальника установи, слідчого ізолятора"
+        }
+      ],
+      "periods": {
+        "2024-01": {
+          "label": "Січень 2024",
+          "source": {
+            "document": "UVP_Sizo_01.2024.pdf",
+            "page": 1
+          },
+          "rates": {
+            "head_institution": { "special": 46.8, "premium": 306.2 },
+            "first_deputy_institution": { "special": 49.5, "premium": 261.5 },
+            "deputy_institution": { "special": 49.3, "premium": 255.8 },
+            "assistant_head_institution": { "special": 49.6, "premium": 243.1 },
+            "chief_engineer": { "special": 50.0, "premium": 121.4 },
+            "chief_accountant_colony_sizo": { "special": 50.1, "premium": 274.4 },
+            "chief_specialists": { "special": 47.4, "premium": 258.5 },
+            "head_division": { "special": 47.9, "premium": 226.9 },
+            "deputy_head_division": { "special": 45.9, "premium": 195.4 },
+            "chief_accountant_center_colony": { "special": 48.2, "premium": 211.8 },
+            "duty_assistant_head": { "special": 45.8, "premium": 173.6 },
+            "head_sector": { "special": 46.2, "premium": 184.3 },
+            "chief_accountant_sector": { "special": 50.3, "premium": 298.8 },
+            "head_fire_brigade": { "special": 47.0, "premium": 203.5 },
+            "senior_educator_head_unit": { "special": 37.1, "premium": 192.1 },
+            "senior_oper": { "special": 13.5, "premium": 203.7 },
+            "head_social_psych_unit": { "special": 46.4, "premium": 162.6 },
+            "senior_master": null,
+            "senior_inspector_engineer_lawyer": { "special": 45.7, "premium": 179.7 },
+            "master": null,
+            "oper": { "special": 47.7, "premium": 196.0 },
+            "educator": { "special": 30.0, "premium": 171.7 },
+            "inspector_psychologist_engineer": { "special": 45.2, "premium": 184.8 },
+            "deputy_duty_assistant_head": { "special": 43.2, "premium": 224.3 }
+          }
+        },
+        "2025-01": {
+          "label": "Січень 2025",
+          "source": {
+            "document": "UVP_Sizo_01.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "head_institution": { "special": 46.6, "premium": 367.3 },
+            "first_deputy_institution": { "special": 49.4, "premium": 277.7 },
+            "deputy_institution": { "special": 49.2, "premium": 278.5 },
+            "assistant_head_institution": { "special": 49.5, "premium": 285.1 },
+            "chief_engineer": { "special": 45.5, "premium": 352.4 },
+            "chief_accountant_colony_sizo": { "special": 48.8, "premium": 286.2 },
+            "chief_specialists": { "special": 48.3, "premium": 233.1 },
+            "head_division": { "special": 48.4, "premium": 222.5 },
+            "deputy_head_division": { "special": 46.7, "premium": 182.4 },
+            "chief_accountant_center_colony": { "special": 46.3, "premium": 280.8 },
+            "duty_assistant_head": { "special": 46.1, "premium": 165.9 },
+            "head_sector": { "special": 46.8, "premium": 164.7 },
+            "chief_accountant_sector": { "special": 50.2, "premium": 259.7 },
+            "head_fire_brigade": { "special": 48.1, "premium": 194.2 },
+            "senior_educator_head_unit": { "special": 37.3, "premium": 166.4 },
+            "senior_oper": { "special": 47.7, "premium": 194.4 },
+            "head_social_psych_unit": { "special": 47.2, "premium": 150.1 },
+            "senior_master": { "special": 50.0, "premium": 0.0 },
+            "senior_inspector_engineer_lawyer": { "special": 45.9, "premium": 169.8 },
+            "master": { "special": 50.0, "premium": 147.8 },
+            "oper": { "special": 48.5, "premium": 185.5 },
+            "educator": { "special": 43.3, "premium": 173.8 },
+            "inspector_psychologist_engineer": { "special": 45.5, "premium": 172.3 },
+            "deputy_duty_assistant_head": { "special": 43.6, "premium": 214.0 }
+          }
+        },
+        "2025-06": {
+          "label": "Червень 2025",
+          "source": {
+            "document": "UVP_Sizo_06.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "head_institution": { "special": 31.6, "premium": 217.2 },
+            "first_deputy_institution": { "special": 49.4, "premium": 313.4 },
+            "deputy_institution": { "special": 49.0, "premium": 294.5 },
+            "assistant_head_institution": { "special": 49.8, "premium": 291.0 },
+            "chief_engineer": { "special": 50.0, "premium": 352.4 },
+            "chief_accountant_colony_sizo": { "special": 49.9, "premium": 313.9 },
+            "chief_specialists": { "special": 48.2, "premium": 293.4 },
+            "head_division": { "special": 47.4, "premium": 245.4 },
+            "deputy_head_division": { "special": 45.2, "premium": 209.7 },
+            "chief_accountant_center_colony": { "special": 46.7, "premium": 270.1 },
+            "duty_assistant_head": { "special": 44.8, "premium": 186.2 },
+            "head_sector": { "special": 45.5, "premium": 197.0 },
+            "chief_accountant_sector": { "special": 50.4, "premium": 311.4 },
+            "head_fire_brigade": { "special": 47.5, "premium": 217.1 },
+            "senior_educator_head_unit": { "special": 37.3, "premium": 216.7 },
+            "senior_oper": { "special": 45.8, "premium": 220.0 },
+            "head_social_psych_unit": { "special": 44.2, "premium": 166.9 },
+            "senior_master": null,
+            "senior_inspector_engineer_lawyer": { "special": 44.0, "premium": 196.0 },
+            "master": null,
+            "oper": { "special": 46.8, "premium": 205.5 },
+            "educator": { "special": 40.0, "premium": 184.0 },
+            "inspector_psychologist_engineer": { "special": 43.8, "premium": 192.3 },
+            "deputy_duty_assistant_head": { "special": 43.9, "premium": 227.5 }
+          }
+        },
+        "2026-01": {
+          "label": "Січень 2026",
+          "source": {
+            "document": "UVP_Sizo_01.2026.pdf",
+            "page": 1
+          },
+          "rates": {
+            "head_institution": { "special": 46.3, "premium": 414.5 },
+            "first_deputy_institution": { "special": 48.9, "premium": 329.9 },
+            "deputy_institution": { "special": 48.6, "premium": 319.4 },
+            "assistant_head_institution": { "special": 49.6, "premium": 311.4 },
+            "chief_engineer": { "special": 50.0, "premium": 131.0 },
+            "chief_accountant_colony_sizo": { "special": 49.5, "premium": 327.8 },
+            "chief_specialists": { "special": 44.0, "premium": 200.3 },
+            "head_division": { "special": 47.1, "premium": 259.4 },
+            "deputy_head_division": { "special": 44.7, "premium": 217.6 },
+            "chief_accountant_center_colony": { "special": 50.3, "premium": 300.0 },
+            "duty_assistant_head": { "special": 44.2, "premium": 190.1 },
+            "head_sector": { "special": 45.5, "premium": 202.8 },
+            "chief_accountant_sector": { "special": 50.9, "premium": 283.8 },
+            "head_fire_brigade": { "special": 46.6, "premium": 220.0 },
+            "senior_educator_head_unit": { "special": 46.4, "premium": 166.1 },
+            "senior_oper": { "special": 46.5, "premium": 217.5 },
+            "head_social_psych_unit": { "special": 49.4, "premium": 150.1 },
+            "senior_master": null,
+            "senior_inspector_engineer_lawyer": { "special": 44.0, "premium": 199.5 },
+            "master": null,
+            "oper": { "special": 46.6, "premium": 216.7 },
+            "educator": { "special": 40.0, "premium": 168.5 },
+            "inspector_psychologist_engineer": { "special": 43.9, "premium": 206.2 },
+            "deputy_duty_assistant_head": { "special": 42.9, "premium": 221.1 }
+          }
+        }
+      }
+    },
+    "junior_enlisted": {
+      "label": "Рядовий і молодший начальницький склад (УВП, СІЗО)",
+      "documentScope": "За посадами осіб рядового і молодшого начальницького складу Державної кримінально-виконавчої служби України (установи виконання покарань, слідчі ізолятори)",
+      "positions": [
+        {
+          "id": "deputy_duty_assistant_shift_head",
+          "title": "Заступник чергового помічника начальника установи - начальник чергової зміни"
+        },
+        {
+          "id": "head_duty_guard",
+          "title": "Начальник чергової варти (зміни)"
+        },
+        {
+          "id": "head_canteen_accounting_inspector",
+          "title": "Начальник їдальні; інспектор з обліку"
+        },
+        {
+          "id": "senior_corps_assault_fighter",
+          "title": "Старший по корпусу, боєць штурмової групи (взводу)"
+        },
+        {
+          "id": "junior_inspector_cat1",
+          "title": "Молодший інспектор 1 категорії, старший контролер"
+        },
+        {
+          "id": "junior_inspector_cat2",
+          "title": "Молодший інспектор: 2 категорії, усіх найменувань; контролер"
+        },
+        {
+          "id": "driver_class3",
+          "title": "Водій-співробітник 3 класу"
+        },
+        {
+          "id": "driver_class2",
+          "title": "Водій-співробітник 2 класу"
+        },
+        {
+          "id": "driver_class1",
+          "title": "Водій-співробітник 1 класу"
+        },
+        {
+          "id": "squad_leader_driver_vpo",
+          "title": "Командир відділення - водій, начальник окремого поста ВПО"
+        },
+        {
+          "id": "squad_leader_driver",
+          "title": "Командир відділення, водій"
+        }
+      ],
+      "periods": {
+        "2024-01": {
+          "label": "Січень 2024",
+          "source": {
+            "document": "UVP_Sizo_mol_01.2024.pdf",
+            "page": 1
+          },
+          "rates": {
+            "deputy_duty_assistant_shift_head": { "special": 45.6, "premium": 167.9 },
+            "head_duty_guard": { "special": 44.5, "premium": 183.6 },
+            "head_canteen_accounting_inspector": { "special": 46.5, "premium": 190.5 },
+            "senior_corps_assault_fighter": { "special": 46.7, "premium": 184.2 },
+            "junior_inspector_cat1": { "special": 45.7, "premium": 176.5 },
+            "junior_inspector_cat2": { "special": 44.9, "premium": 167.2 },
+            "driver_class3": { "special": 44.8, "premium": 209.0 },
+            "driver_class2": { "special": 48.4, "premium": 181.5 },
+            "driver_class1": { "special": 45.2, "premium": 191.1 },
+            "squad_leader_driver_vpo": { "special": 43.4, "premium": 186.5 },
+            "squad_leader_driver": { "special": 45.9, "premium": 171.6 }
+          }
+        },
+        "2025-01": {
+          "label": "Січень 2025",
+          "source": {
+            "document": "UVP_Sizo_mol_01.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "deputy_duty_assistant_shift_head": { "special": 46.5, "premium": 186.5 },
+            "head_duty_guard": { "special": 46.7, "premium": 171.7 },
+            "head_canteen_accounting_inspector": { "special": 47.7, "premium": 201.9 },
+            "senior_corps_assault_fighter": { "special": 46.7, "premium": 186.7 },
+            "junior_inspector_cat1": { "special": 46.6, "premium": 179.9 },
+            "junior_inspector_cat2": { "special": 46.2, "premium": 155.2 },
+            "driver_class3": { "special": 46.4, "premium": 172.9 },
+            "driver_class2": { "special": 47.6, "premium": 156.0 },
+            "driver_class1": { "special": 47.4, "premium": 173.1 },
+            "squad_leader_driver_vpo": { "special": 47.8, "premium": 165.3 },
+            "squad_leader_driver": { "special": 46.0, "premium": 158.9 }
+          }
+        },
+        "2025-06": {
+          "label": "Червень 2025",
+          "source": {
+            "document": "UVP_Sizo_mol_06.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "deputy_duty_assistant_shift_head": { "special": 45.0, "premium": 172.1 },
+            "head_duty_guard": { "special": 43.9, "premium": 186.6 },
+            "head_canteen_accounting_inspector": { "special": 47.7, "premium": 206.9 },
+            "senior_corps_assault_fighter": { "special": 46.2, "premium": 202.8 },
+            "junior_inspector_cat1": { "special": 45.0, "premium": 187.8 },
+            "junior_inspector_cat2": { "special": 43.5, "premium": 172.1 },
+            "driver_class3": { "special": 37.9, "premium": 219.0 },
+            "driver_class2": { "special": 34.8, "premium": 193.9 },
+            "driver_class1": { "special": 48.5, "premium": 216.7 },
+            "squad_leader_driver_vpo": { "special": 44.7, "premium": 184.2 },
+            "squad_leader_driver": { "special": 45.1, "premium": 179.0 }
+          }
+        },
+        "2026-01": {
+          "label": "Січень 2026",
+          "source": {
+            "document": "UVP_Sizo_mol_01.2026.pdf",
+            "page": 1
+          },
+          "rates": {
+            "deputy_duty_assistant_shift_head": { "special": 44.8, "premium": 176.6 },
+            "head_duty_guard": { "special": 44.2, "premium": 185.6 },
+            "head_canteen_accounting_inspector": { "special": 47.2, "premium": 221.4 },
+            "senior_corps_assault_fighter": { "special": 45.9, "premium": 207.1 },
+            "junior_inspector_cat1": { "special": 45.3, "premium": 188.4 },
+            "junior_inspector_cat2": { "special": 43.7, "premium": 170.0 },
+            "driver_class3": { "special": 40.0, "premium": 209.2 },
+            "driver_class2": { "special": 45.4, "premium": 138.6 },
+            "driver_class1": { "special": 48.2, "premium": 205.7 },
+            "squad_leader_driver_vpo": { "special": 44.1, "premium": 175.9 },
+            "squad_leader_driver": { "special": 45.5, "premium": 175.8 }
+          }
+        }
+      }
+    }
+  }
+}

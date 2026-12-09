@@ -152,6 +152,67 @@
             border-color: #ffd700;
         }
 
+        .subtabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .subtab-btn {
+            border: 1px solid #cbd5e1;
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .subtab-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .subtab-btn.active {
+            background: #0057b8;
+            color: #ffffff;
+            border-color: #0057b8;
+        }
+
+        .missing-status-list {
+            display: grid;
+            gap: 10px;
+            margin: 14px 0 18px;
+        }
+
+        .missing-status-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #f59e0b;
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .missing-docs-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 14px 0 8px;
+        }
+
+        .missing-docs-list {
+            margin: 0 0 4px 20px;
+            font-size: 14px;
+            color: #334155;
+            line-height: 1.55;
+        }
+
         .content {
             padding: 28px;
         }
@@ -685,6 +746,10 @@
                 font-size: 12px;
                 padding: 7px 10px;
             }
+            .subtab-btn {
+                font-size: 12px;
+                padding: 7px 10px;
+            }
             .dkvs-components dl > div {
                 flex-direction: column;
                 gap: 2px;
@@ -903,10 +968,13 @@
                 </details>
             </section>
 
-            <!-- Вкладка: ДКВС -->
+            <!-- Вкладка: ДКВС (7 груп установ) -->
             <section id="panel-dkvs" class="tab-panel" role="tabpanel" aria-labelledby="tab-dkvs" hidden>
+                <nav class="subtabs-bar" id="dkvsSubtabs" role="tablist" aria-label="Групи установ ДКВС"></nav>
+                <div id="dkvsLoadError" class="error-banner" role="alert"></div>
+
                 <div class="input-section">
-                    <h2 class="section-title">ДКВС · пенсійна довідка</h2>
+                    <h2 class="section-title" id="dkvsGroupTitle">ДКВС · Департамент та МРУ</h2>
                     <form id="dkvsForm">
                         <div class="inputs-grid">
                             <div>
@@ -918,7 +986,11 @@
                                     <option value="2026-01" selected>Січень 2026</option>
                                 </select>
                             </div>
-                            <div>
+                            <div id="dkvsCategoryWrap" hidden>
+                                <label for="dkvsCategory">Категорія складу</label>
+                                <select id="dkvsCategory" name="category"></select>
+                            </div>
+                            <div id="dkvsPositionWrap">
                                 <label for="dkvsPosition">Посада</label>
                                 <select id="dkvsPosition" name="position"></select>
                             </div>
@@ -926,7 +998,7 @@
 
                         <div id="dkvsNotice" class="notice-banner" hidden></div>
 
-                        <label class="checkbox-row" style="margin-bottom: 12px;">
+                        <label class="checkbox-row" id="dkvsManualToggleRow" style="margin-bottom: 12px;">
                             <input type="checkbox" id="dkvsManualMode" name="manualMode">
                             <span>Ввести ставки ОПС і премії вручну</span>
                         </label>
@@ -970,153 +1042,25 @@
                     <div id="dkvsCapNotice" class="notice-banner" hidden></div>
                 </div>
 
-                <details class="methodology-details">
+                <details class="methodology-details" id="dkvsMethodology">
                     <summary>Джерела та методика</summary>
-                    <div class="methodology-body">
-                        <p><strong>Спільна вибірка ДКВС:</strong> Департамент з питань виконання кримінальних покарань та міжрегіональні управління з питань виконання кримінальних покарань Міністерства юстиції.</p>
-                        <p><strong>Звірені таблиці (стор. 1 кожної):</strong> <code>MRY_01.2024.pdf</code> (січень 2024), <code>MRY_01.2025.pdf</code> (січень 2025), <code>MRY_06.2025.pdf</code> (червень 2025 — 14 рядків, без посади начальника Департаменту / міжрегіонального управління), <code>MRY_01.2026.pdf</code> (січень 2026). Супровідний лист Мін’юсту від <code>26.05.2026 № 76733/16.3.2/32-26</code> (стор. 1–2).</p>
-                        <p><strong>Бази та формула:</strong> оклади обчислено з розміру <code>1 762 грн</code> за п. 4 постанови КМУ № 704 (примітка <code>*</code>). Надбавка за вислугу — від <code>(ПО + ОЗ)</code>; ОПС (кол. 3) — від <code>(ПО + ОЗ + вислуга)</code>; премія (кол. 4) — від <code>ПО</code>.</p>
-                        <p><strong>Межа 50% ОПС:</strong> згідно з п. 1 глави 5 розділу II Порядку № 925/5, Порядком № 45 (постанова КМУ від 13.02.2008 № 45) та листом Мін’юсту від <code>05.06.2026 № 83264/16.3.2/11-26</code> (стор. 1), у разі підготовки на виконання рішень судових інстанцій довідок про грошове забезпечення для перерахунку пенсій особам, які проходили службу в ДКВС і яким призначена пенсія за Законом № 2262-XII, розмір ОПС у довідці не повинен перевищувати 50%.</p>
-                    </div>
+                    <div class="methodology-body" id="dkvsMethodologyBody"></div>
                 </details>
             </section>
 
-            <!-- Вкладка: УВП та СІЗО -->
-            <section id="panel-uvp-sizo" class="tab-panel" role="tabpanel" aria-labelledby="tab-uvp_sizo" hidden>
+            <!-- Вкладка: Органи без підтвердженої формули (СБУ, ДСНС, ДПСУ) -->
+            <section id="panel-unverified-agency" class="tab-panel" role="tabpanel" hidden>
                 <div class="input-section">
-                    <h2 class="section-title">УВП та СІЗО · пенсійна довідка</h2>
-                    <form id="uvpForm">
-                        <div class="inputs-grid">
-                            <div>
-                                <label for="uvpMonth">Період</label>
-                                <select id="uvpMonth" name="month">
-                                    <option value="2024-01">Січень 2024</option>
-                                    <option value="2025-01">Січень 2025</option>
-                                    <option value="2025-06">Червень 2025</option>
-                                    <option value="2026-01" selected>Січень 2026</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label for="uvpCategory">Категорія складу</label>
-                                <select id="uvpCategory" name="category"></select>
-                            </div>
-                            <div>
-                                <label for="uvpPosition">Посада</label>
-                                <select id="uvpPosition" name="position"></select>
-                            </div>
-                        </div>
-
-                        <div id="uvpNotice" class="notice-banner" hidden></div>
-
-                        <label class="checkbox-row" style="margin-bottom: 12px;">
-                            <input type="checkbox" id="uvpManualMode" name="manualMode">
-                            <span>Ввести ставки ОПС і премії вручну</span>
-                        </label>
-
-                        <div id="uvpManualFields" class="inputs-grid" hidden>
-                            <div>
-                                <label for="uvpManualSpecial">Надбавка за особливості служби, %</label>
-                                <input id="uvpManualSpecial" name="manualSpecialRate" type="number" min="0" max="500" step="0.1" placeholder="Напр. 45.5">
-                            </div>
-                            <div>
-                                <label for="uvpManualPremium">Щомісячна премія, %</label>
-                                <input id="uvpManualPremium" name="manualPremiumRate" type="number" min="0" max="2000" step="0.1" placeholder="Напр. 352.4">
-                            </div>
-                        </div>
-
-                        <div class="inputs-grid">
-                            <div>
-                                <label for="uvpSalary">Посадовий оклад, грн</label>
-                                <input id="uvpSalary" name="salary" type="number" min="0.01" step="0.01" required>
-                            </div>
-                            <div>
-                                <label for="uvpRank">Оклад за спеціальним званням, грн</label>
-                                <input id="uvpRank" name="rank" type="number" min="0" step="0.01" required>
-                            </div>
-                            <div>
-                                <label for="uvpSeniority">Надбавка за вислугу, %</label>
-                                <input id="uvpSeniority" name="seniority" type="number" min="0" max="100" step="0.01" required>
-                            </div>
-                        </div>
-
-                        <div id="uvpError" class="error-banner" role="alert"></div>
-                        <button type="submit" class="btn-calculate">РОЗРАХУВАТИ</button>
-                    </form>
+                    <h2 class="section-title" id="unverifiedAgencyTitle">Орган</h2>
+                    <div id="unverifiedAgencyNotice" class="notice-banner warning"></div>
+                    <div id="unverifiedMissingList" class="missing-status-list"></div>
+                    <div class="missing-docs-title">Документи, необхідні для підключення розрахунку:</div>
+                    <ul id="unverifiedRequiredDocs" class="missing-docs-list"></ul>
                 </div>
 
-                <div id="uvpResult" class="results-section" aria-live="polite">
-                    <h2 class="results-title" id="uvpResultTitle">Результати розрахунку</h2>
-                    <div class="dkvs-components">
-                        <dl id="uvpComponents"></dl>
-                    </div>
-                    <div id="uvpCapNotice" class="notice-banner" hidden></div>
-                </div>
-
-                <details class="methodology-details" id="uvpMethodology">
+                <details class="methodology-details" id="unverifiedMethodology">
                     <summary>Джерела та методика</summary>
-                    <div class="methodology-body" id="uvpMethodologyBody"></div>
-                </details>
-            </section>
-
-            <!-- Вкладка: Інші органи (ручне введення) -->
-            <section id="panel-agency" class="tab-panel" role="tabpanel" hidden>
-                <div class="input-section">
-                    <h2 class="section-title" id="agencyTitle">Орган</h2>
-                    <div id="agencyNotice" class="notice-banner"></div>
-
-                    <form id="agencyForm">
-                        <div class="form-group">
-                            <label for="agencyPeriod">Період</label>
-                            <select id="agencyPeriod" name="period">
-                                <option value="2024-01">Січень 2024</option>
-                                <option value="2025-01">Січень 2025</option>
-                                <option value="2025-06">Червень 2025</option>
-                                <option value="2026-01" selected>Січень 2026</option>
-                            </select>
-                        </div>
-
-                        <div class="inputs-grid">
-                            <div>
-                                <label for="agencySalary">Посадовий оклад, грн</label>
-                                <input id="agencySalary" name="salary" type="number" min="0.01" step="0.01" required>
-                            </div>
-                            <div>
-                                <label for="agencyRank">Оклад за спеціальним званням, грн</label>
-                                <input id="agencyRank" name="rank" type="number" min="0" step="0.01" required>
-                            </div>
-                            <div>
-                                <label for="agencySeniority">Надбавка за вислугу, %</label>
-                                <input id="agencySeniority" name="seniority" type="number" min="0" max="100" step="0.01" required>
-                            </div>
-                        </div>
-
-                        <div class="inputs-grid">
-                            <div>
-                                <label for="agencySpecialRate">Надбавка за особливості служби, %</label>
-                                <input id="agencySpecialRate" name="specialRate" type="number" min="0" max="500" step="0.1" required placeholder="Введіть %">
-                            </div>
-                            <div>
-                                <label for="agencyPremiumRate">Щомісячна премія, %</label>
-                                <input id="agencyPremiumRate" name="premiumRate" type="number" min="0" max="2000" step="0.1" required placeholder="Введіть %">
-                            </div>
-                        </div>
-
-                        <div id="agencyError" class="error-banner" role="alert"></div>
-                        <button type="submit" class="btn-calculate">РОЗРАХУВАТИ</button>
-                    </form>
-                </div>
-
-                <div id="agencyResult" class="results-section" aria-live="polite">
-                    <h2 class="results-title" id="agencyResultTitle">Розрахунок за введеними ставками</h2>
-                    <div class="dkvs-components">
-                        <dl id="agencyComponents"></dl>
-                    </div>
-                    <div id="agencyCapNotice" class="notice-banner" hidden></div>
-                </div>
-
-                <details class="methodology-details">
-                    <summary>Джерела та методика</summary>
-                    <div class="methodology-body" id="agencyMethodologyBody"></div>
+                    <div class="methodology-body" id="unverifiedMethodologyBody"></div>
                 </details>
             </section>
         </div>
@@ -1129,6 +1073,9 @@
     <script>
         let selectedCombatCategory = 0;
         let activeAgencyId = 'mou';
+        let activeDkvsSubtabId = 'dept_mru';
+        let lastDkvsGroupForCategory = '';
+        let lastDkvsCategoryId = '';
 
         function el(id) {
             return document.getElementById(id);
@@ -1156,10 +1103,10 @@
             box.classList.add('active');
         }
 
-        /* ---------- Навігація вкладками органів ---------- */
+        /* ---------- Навігація вкладками органів та підвкладками ДКВС ---------- */
         function buildAgencyTabs() {
             const nav = el('agencyTabs');
-            nav.replaceChildren(...DkvsCalculator.AGENCIES.map(agency => {
+            nav.replaceChildren(...DkvsCalculator.TOP_AGENCIES.map(agency => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'agency-tab';
@@ -1168,14 +1115,49 @@
                 btn.setAttribute('aria-selected', 'false');
                 btn.dataset.agency = agency.id;
                 btn.textContent = agency.tabLabel;
-                btn.addEventListener('click', () => activateTab(agency.id, true));
+                btn.addEventListener('click', () => {
+                    activateRoute(agency.id, agency.id === 'dkvs' ? activeDkvsSubtabId : null, 'push');
+                });
                 return btn;
             }));
         }
 
-        function activateTab(agencyId, updateHistory) {
-            const agency = DkvsCalculator.AGENCIES.find(a => a.id === agencyId) || DkvsCalculator.AGENCIES[0];
+        function buildDkvsSubtabs() {
+            const nav = el('dkvsSubtabs');
+            nav.replaceChildren(...DkvsCalculator.DKVS_SUBTABS.map(subtab => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'subtab-btn';
+                btn.id = `subtab-${subtab.id}`;
+                btn.setAttribute('role', 'tab');
+                btn.setAttribute('aria-selected', 'false');
+                btn.dataset.subtab = subtab.id;
+                btn.textContent = subtab.tabLabel;
+                btn.addEventListener('click', () => {
+                    activateRoute('dkvs', subtab.id, 'push');
+                });
+                return btn;
+            }));
+        }
+
+        function clearDkvsResult() {
+            el('dkvsResult').classList.remove('active');
+            el('dkvsComponents').replaceChildren();
+            el('dkvsCapNotice').hidden = true;
+            showError('dkvsError', null);
+        }
+
+        async function activateRoute(rawTabId, rawSubtabId, historyMode = 'push') {
+            const route = DkvsCalculator.resolveRouteParams(rawTabId, rawSubtabId);
+            const agency = DkvsCalculator.TOP_AGENCIES.find(a => a.id === route.tab) || DkvsCalculator.TOP_AGENCIES[0];
             activeAgencyId = agency.id;
+            if (route.subtab) {
+                activeDkvsSubtabId = route.subtab;
+            }
+
+            // Ізоляція: очищаємо чужий результат ДКВС при будь-якому переході між органами або підвкладками
+            clearDkvsResult();
+            showError('dkvsLoadError', null);
 
             document.querySelectorAll('.agency-tab').forEach(btn => {
                 const isActive = btn.dataset.agency === agency.id;
@@ -1185,22 +1167,61 @@
 
             el('panel-mou').hidden = agency.id !== 'mou';
             el('panel-dkvs').hidden = agency.id !== 'dkvs';
-            el('panel-uvp-sizo').hidden = agency.id !== 'uvp_sizo';
-            el('panel-agency').hidden = agency.id === 'mou' || agency.id === 'dkvs' || agency.id === 'uvp_sizo';
+            el('panel-unverified-agency').hidden = agency.id === 'mou' || agency.id === 'dkvs';
 
-            if (!el('panel-agency').hidden) {
-                renderManualAgencyPanel(agency);
-            }
-
-            if (updateHistory && window.history && typeof window.history.replaceState === 'function') {
+            if (historyMode !== 'none' && window.history) {
                 const url = new URL(window.location.href);
                 if (agency.id === 'mou') {
                     url.searchParams.delete('tab');
+                    url.searchParams.delete('subtab');
+                } else if (agency.id === 'dkvs') {
+                    url.searchParams.set('tab', 'dkvs');
+                    url.searchParams.set('subtab', activeDkvsSubtabId);
                 } else {
                     url.searchParams.set('tab', agency.id);
+                    url.searchParams.delete('subtab');
                 }
-                window.history.replaceState(null, '', url.toString());
+                const nextUrl = url.toString();
+                if (nextUrl !== window.location.href) {
+                    if (historyMode === 'push' && typeof window.history.pushState === 'function') {
+                        window.history.pushState({ tab: agency.id, subtab: route.subtab }, '', nextUrl);
+                    } else if (typeof window.history.replaceState === 'function') {
+                        window.history.replaceState({ tab: agency.id, subtab: route.subtab }, '', nextUrl);
+                    }
+                }
             }
+
+            if (agency.id === 'dkvs') {
+                await activateDkvsSubtab(activeDkvsSubtabId);
+            } else if (agency.id !== 'mou') {
+                renderUnverifiedAgencyPanel(agency);
+            }
+        }
+
+        async function activateDkvsSubtab(subtabId) {
+            const subtab = DkvsCalculator.getSubtabMeta(subtabId) || DkvsCalculator.DKVS_SUBTABS[0];
+            activeDkvsSubtabId = subtab.id;
+
+            document.querySelectorAll('.subtab-btn').forEach(btn => {
+                const isActive = btn.dataset.subtab === subtab.id;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', String(isActive));
+            });
+
+            el('dkvsGroupTitle').textContent = `ДКВС · ${subtab.tabLabel}`;
+            el('dkvsMethodology').open = false;
+
+            if (subtab.dataFile) {
+                const loadRes = await DkvsCalculator.loadGroupData(subtab.id, './data');
+                if (activeDkvsSubtabId !== subtab.id || activeAgencyId !== 'dkvs') {
+                    return;
+                }
+                if (!loadRes.ok) {
+                    showError('dkvsLoadError', loadRes.error);
+                }
+            }
+
+            syncDkvsSelectionState();
         }
 
         /* ---------- Логіка вкладки МОУ (ЗСУ) ---------- */
@@ -1452,35 +1473,96 @@
 
         /* ---------- Логіка вкладки ДКВС ---------- */
         function syncDkvsSelectionState() {
+            const subtab = DkvsCalculator.getSubtabMeta(activeDkvsSubtabId) || DkvsCalculator.DKVS_SUBTABS[0];
             const periodId = el('dkvsMonth').value;
+            const catWrap = el('dkvsCategoryWrap');
+            const catSelect = el('dkvsCategory');
+            const posWrap = el('dkvsPositionWrap');
             const posSelect = el('dkvsPosition');
             const manualCheck = el('dkvsManualMode');
-            const previous = posSelect.value;
+            const manualToggleRow = el('dkvsManualToggleRow');
 
-            const positions = DkvsCalculator.getPositionsForPeriod(periodId);
+            clearDkvsResult();
+
+            if (!subtab.dataFile) {
+                catWrap.hidden = true;
+                catSelect.replaceChildren();
+                posWrap.hidden = true;
+                posSelect.replaceChildren();
+                manualToggleRow.hidden = true;
+                manualCheck.checked = false;
+                lastDkvsGroupForCategory = subtab.id;
+                lastDkvsCategoryId = '';
+                updateDkvsNoticeAndInputs(true, false);
+                updateDkvsMethodology();
+                return;
+            }
+
+            manualToggleRow.hidden = false;
+            const categories = DkvsCalculator.getGroupCategories(subtab.id);
+            if (lastDkvsGroupForCategory !== subtab.id) {
+                catSelect.replaceChildren(...categories.map(cat => new Option(cat.label, cat.id)));
+                if (subtab.defaultCategory && categories.some(c => c.id === subtab.defaultCategory)) {
+                    catSelect.value = subtab.defaultCategory;
+                }
+                lastDkvsGroupForCategory = subtab.id;
+                lastDkvsCategoryId = '';
+            }
+            catWrap.hidden = categories.length <= 1;
+
+            const activeCategoryId = catSelect.value || subtab.defaultCategory;
+            const sameContext = lastDkvsCategoryId === `${subtab.id}:${activeCategoryId}`;
+            const previousPos = sameContext ? posSelect.value : '';
+            lastDkvsCategoryId = `${subtab.id}:${activeCategoryId}`;
+
+            const positions = DkvsCalculator.getGroupPositionsForPeriod(subtab.id, activeCategoryId, periodId);
+            posWrap.hidden = false;
             posSelect.replaceChildren(new Option('Оберіть посаду', ''));
             positions.forEach(item => {
                 const suffix = item.hasRate ? '' : ' (ставка відсутня)';
-                posSelect.add(new Option(`${item.title}${suffix}`, String(item.index)));
+                posSelect.add(new Option(`${item.title}${suffix}`, item.id));
             });
-            if (previous !== '' && positions.some(p => String(p.index) === previous)) {
-                posSelect.value = previous;
+
+            if (previousPos !== '' && positions.some(p => p.id === previousPos)) {
+                posSelect.value = previousPos;
             } else {
                 posSelect.selectedIndex = 0;
             }
-            updateDkvsNoticeAndInputs(manualCheck.checked);
+
+            updateDkvsNoticeAndInputs(manualCheck.checked, true);
+            updateDkvsMethodology();
         }
 
-        function updateDkvsNoticeAndInputs(manualRequested) {
+        function updateDkvsNoticeAndInputs(manualRequested, hasDataTable = true) {
+            const subtab = DkvsCalculator.getSubtabMeta(activeDkvsSubtabId) || DkvsCalculator.DKVS_SUBTABS[0];
             const periodId = el('dkvsMonth').value;
-            const posIndex = el('dkvsPosition').value;
+            const categoryId = el('dkvsCategory').value || subtab.defaultCategory;
+            const posId = el('dkvsPosition').value;
             const notice = el('dkvsNotice');
             const manualFields = el('dkvsManualFields');
             const manualSpecial = el('dkvsManualSpecial');
             const manualPremium = el('dkvsManualPremium');
 
-            el('dkvsResult').classList.remove('active');
-            showError('dkvsError', null);
+            clearDkvsResult();
+
+            if (!hasDataTable || !subtab.dataFile) {
+                const check = DkvsCalculator.checkRatesAvailability(subtab.id, periodId, null);
+                manualFields.hidden = false;
+                manualSpecial.required = true;
+                manualPremium.required = true;
+                notice.hidden = false;
+                notice.textContent = check.message;
+                return;
+            }
+
+            if (DkvsCalculator.getGroupLoadError(subtab.id)) {
+                manualFields.hidden = false;
+                manualSpecial.required = true;
+                manualPremium.required = true;
+                notice.hidden = false;
+                notice.textContent = 'Довідник не завантажився. Ви можете ввести відомі ставки ОПС та премії вручну.';
+                return;
+            }
 
             if (manualRequested) {
                 manualFields.hidden = false;
@@ -1491,7 +1573,7 @@
                 return;
             }
 
-            if (posIndex === '') {
+            if (posId === '') {
                 manualFields.hidden = true;
                 manualSpecial.required = false;
                 manualPremium.required = false;
@@ -1499,7 +1581,7 @@
                 return;
             }
 
-            const check = DkvsCalculator.checkRatesAvailability('dkvs', periodId, posIndex);
+            const check = DkvsCalculator.checkRatesAvailability('dkvs', periodId, posId, categoryId, subtab.id);
             if (!check.available) {
                 manualFields.hidden = false;
                 manualSpecial.required = true;
@@ -1515,11 +1597,49 @@
             notice.hidden = true;
         }
 
+        function updateDkvsMethodology() {
+            const subtab = DkvsCalculator.getSubtabMeta(activeDkvsSubtabId) || DkvsCalculator.DKVS_SUBTABS[0];
+            const periodId = el('dkvsMonth').value;
+            const categoryId = el('dkvsCategory').value || subtab.defaultCategory;
+            const dataset = DkvsCalculator.getGroupDataset(subtab.id);
+            const body = el('dkvsMethodologyBody');
+
+            const makeP = (html) => {
+                const p = document.createElement('p');
+                p.innerHTML = html;
+                return p;
+            };
+            const makeTextP = (text) => {
+                const p = document.createElement('p');
+                p.textContent = text;
+                return p;
+            };
+
+            const paragraphs = [];
+            if (dataset && subtab.dataFile) {
+                const cat = dataset.categories ? dataset.categories[categoryId] : null;
+                const periodObj = cat && cat.periods ? cat.periods[periodId] : null;
+                if (cat && periodObj) {
+                    paragraphs.push(makeP(`<strong>Активний довідник:</strong> <code>${periodObj.source.document}</code> (стор. ${periodObj.source.page}), база JSON: <code>data/${subtab.dataFile}</code>, період: <strong>${periodObj.label}</strong>.`));
+                    paragraphs.push(makeTextP(`Охоплення вибірки (${cat.label}): ${cat.documentScope}.`));
+                }
+                paragraphs.push(makeTextP(`Бази нарахування: вислуга років — від (ПО + ОЗ); ОПС — ${dataset.bases.special}; премія — ${dataset.bases.premium}; ${dataset.bases.salaryBase}.`));
+                paragraphs.push(makeTextP(`Межа 50% ОПС: ${subtab.capScope}`));
+            } else {
+                paragraphs.push(makeTextP(`Бази нарахування (Наказ Мін’юсту № 925/5, Порядок № 45, ПКМУ № 704): вислуга років — від (ПО + ОЗ); ОПС — від (ПО + ОЗ + вислуга); премія — від ПО.`));
+                paragraphs.push(makeTextP(`Межа 50% ОПС: ${subtab.capScope}`));
+            }
+
+            subtab.sources.forEach(src => paragraphs.push(makeTextP(`Джерело: ${src}`)));
+            paragraphs.push(makeTextP(subtab.methodologyNote));
+            body.replaceChildren(...paragraphs);
+        }
+
         function renderComponentsList(dlElement, calc, percentageFmt, isCapApplied) {
             const rows = [
                 ['Посадовий оклад', calc.salary, false],
                 ['Оклад за спеціальним званням', calc.rank, false],
-                [`Надбавка за вислугу`, calc.seniorityAmount, false],
+                ['Надбавка за вислугу', calc.seniorityAmount, false],
                 [`Надбавка за особливості служби (${percentageFmt.format(calc.appliedSpecialRate)} %${isCapApplied ? `, у таблиці ${percentageFmt.format(calc.publishedSpecialRate)} %` : ''})`, calc.specialAmount, false],
                 [`Щомісячна премія (${percentageFmt.format(calc.premiumRate)} %)`, calc.premiumAmount, false],
                 ['Разом', calc.total, true]
@@ -1540,10 +1660,13 @@
         function handleDkvsSubmit(event) {
             event.preventDefault();
             showError('dkvsError', null);
+
+            const subtab = DkvsCalculator.getSubtabMeta(activeDkvsSubtabId) || DkvsCalculator.DKVS_SUBTABS[0];
             const periodId = el('dkvsMonth').value;
-            const posIndex = el('dkvsPosition').value;
-            const isManualMode = el('dkvsManualMode').checked;
-            const availability = DkvsCalculator.checkRatesAvailability('dkvs', periodId, posIndex);
+            const categoryId = el('dkvsCategory').value || subtab.defaultCategory;
+            const posId = el('dkvsPosition').value;
+            const isManualMode = !subtab.dataFile || el('dkvsManualMode').checked;
+            const availability = DkvsCalculator.checkRatesAvailability('dkvs', periodId, posId, categoryId, subtab.id);
             const useManualRates = isManualMode || !availability.available;
 
             let specialRate;
@@ -1581,7 +1704,8 @@
                 const capNotice = el('dkvsCapNotice');
                 capNotice.hidden = !calc.capApplied;
                 if (calc.capApplied) {
-                    capNotice.textContent = `У таблиці зазначено ${percentageFmt.format(calc.publishedSpecialRate)} %, застосовано межу ${DkvsCalculator.SPECIAL_RATE_CAP} % (довідково без обмеження: ${formatCurrency(calc.uncappedTotal)}).`;
+                    const sourcePrefix = useManualRates ? 'Введено' : 'У таблиці зазначено';
+                    capNotice.textContent = `${sourcePrefix} ${percentageFmt.format(calc.publishedSpecialRate)} %, застосовано межу ${DkvsCalculator.SPECIAL_RATE_CAP} % за п. 1 гл. 5 розд. II Порядку № 925/5 (довідково без обмеження: ${formatCurrency(calc.uncappedTotal)}).`;
                 }
                 el('dkvsResult').classList.add('active');
             } catch (err) {
@@ -1589,186 +1713,27 @@
             }
         }
 
-        /* ---------- Логіка вкладки УВП та СІЗО ---------- */
-        let lastUvpCategoryId = '';
+        /* ---------- Логіка вкладок без підтвердженої формули (СБУ, ДСНС, ДПСУ) ---------- */
+        function renderUnverifiedAgencyPanel(agency) {
+            el('unverifiedAgencyTitle').textContent = agency.fullName;
+            el('unverifiedAgencyNotice').textContent = `Для органу «${agency.tabLabel}» формула та ставки ще не підтверджені джерелами, тому підсумок не формується.`;
 
-        function populateUvpCategories() {
-            const catSelect = el('uvpCategory');
-            const categories = DkvsCalculator.getUvpSizoCategories();
-            catSelect.replaceChildren(...categories.map(cat => new Option(cat.label, cat.id)));
-            if (categories.length > 0) {
-                lastUvpCategoryId = catSelect.value;
-            }
-        }
-
-        function updateUvpMethodology() {
-            const categoryId = el('uvpCategory').value;
-            const periodId = el('uvpMonth').value;
-            const category = DkvsCalculator.UVP_SIZO_CATEGORIES[categoryId];
-            const table = category && category.tables ? category.tables[periodId] : null;
-            const period = DkvsCalculator.PERIODS[periodId];
-            const body = el('uvpMethodologyBody');
-
-            if (!category || !table || !period) {
-                body.replaceChildren();
-                return;
-            }
-
-            const makeP = (html) => {
-                const p = document.createElement('p');
-                p.innerHTML = html;
-                return p;
-            };
-
-            const missingNote = categoryId === 'senior_middle'
-                ? 'У таблицях <code>UVP_Sizo_01.2024.pdf</code>, <code>UVP_Sizo_06.2025.pdf</code> і <code>UVP_Sizo_01.2026.pdf</code> позиції «Старший майстер, старший контрольний майстер» та «Майстер, контрольний майстер» відсутні (є лише в <code>UVP_Sizo_01.2025.pdf</code>). За 2018–2023 роки таблиці до калькулятора ще не завантажені.'
-                : 'Для рядового і молодшого начальницького складу підключено всі 11 позицій за 01.2024, 01.2025, 06.2025 та 01.2026; таблиці за 2018–2023 роки до калькулятора ще не завантажені.';
-
-            body.replaceChildren(
-                makeP(`<strong>Обраний довідник:</strong> <code>${table.source}</code> (стор. ${table.page}), період: <strong>${period.label}</strong>, категорія: ${category.label}.`),
-                makeP(`<strong>Охоплення таблиці:</strong> ${category.documentScope}.`),
-                makeP(`<strong>Бази та формула:</strong> оклади обчислено з розміру <code>1 762 грн</code> за п. 4 постанови КМУ № 704 (примітка <code>*</code>). Надбавка за вислугу — від <code>(ПО + ОЗ)</code>; ОПС (колонка 3) — від <code>(ПО + ОЗ + вислуга)</code>; премія (колонка 4) — від <code>ПО</code>.`),
-                makeP(`<strong>Межа 50% ОПС:</strong> ${DkvsCalculator.UVP_SIZO_CAP_SCOPE}`),
-                makeP(`<strong>Усі звірені PDF (стор. 1 кожної):</strong> <code>UVP_Sizo_01.2024.pdf</code>, <code>UVP_Sizo_01.2025.pdf</code>, <code>UVP_Sizo_06.2025.pdf</code>, <code>UVP_Sizo_01.2026.pdf</code> (по 24/22 рядки); <code>UVP_Sizo_mol_01.2024.pdf</code>, <code>UVP_Sizo_mol_01.2025.pdf</code>, <code>UVP_Sizo_mol_06.2025.pdf</code>, <code>UVP_Sizo_mol_01.2026.pdf</code> (по 11 рядків). ${missingNote}`)
-            );
-        }
-
-        function syncUvpSelectionState() {
-            const periodId = el('uvpMonth').value;
-            const categoryId = el('uvpCategory').value;
-            const posSelect = el('uvpPosition');
-            const manualCheck = el('uvpManualMode');
-            const sameCategory = categoryId === lastUvpCategoryId;
-            const previous = sameCategory ? posSelect.value : '';
-            lastUvpCategoryId = categoryId;
-
-            const positions = DkvsCalculator.getUvpSizoPositionsForPeriod(categoryId, periodId);
-            posSelect.replaceChildren(new Option('Оберіть посаду', ''));
-            positions.forEach(item => {
-                const suffix = item.hasRate ? '' : ' (ставка відсутня)';
-                posSelect.add(new Option(`${item.title}${suffix}`, String(item.index)));
+            const detailsList = Object.values(agency.missingDetails || {}).map(text => {
+                const item = document.createElement('div');
+                item.className = 'missing-status-item';
+                item.textContent = text;
+                return item;
             });
-            if (previous !== '' && positions.some(p => String(p.index) === previous)) {
-                posSelect.value = previous;
-            } else {
-                posSelect.selectedIndex = 0;
-            }
-            updateUvpNoticeAndInputs(manualCheck.checked);
-            updateUvpMethodology();
-        }
+            el('unverifiedMissingList').replaceChildren(...detailsList);
 
-        function updateUvpNoticeAndInputs(manualRequested) {
-            const periodId = el('uvpMonth').value;
-            const categoryId = el('uvpCategory').value;
-            const posIndex = el('uvpPosition').value;
-            const notice = el('uvpNotice');
-            const manualFields = el('uvpManualFields');
-            const manualSpecial = el('uvpManualSpecial');
-            const manualPremium = el('uvpManualPremium');
+            const docs = (agency.requiredDocuments || []).map(doc => {
+                const li = document.createElement('li');
+                li.textContent = doc;
+                return li;
+            });
+            el('unverifiedRequiredDocs').replaceChildren(...docs);
 
-            el('uvpResult').classList.remove('active');
-            showError('uvpError', null);
-
-            if (manualRequested) {
-                manualFields.hidden = false;
-                manualSpecial.required = true;
-                manualPremium.required = true;
-                notice.hidden = false;
-                notice.textContent = 'Увімкнено ручне введення ставок ОПС та премії.';
-                return;
-            }
-
-            if (posIndex === '') {
-                manualFields.hidden = true;
-                manualSpecial.required = false;
-                manualPremium.required = false;
-                notice.hidden = true;
-                return;
-            }
-
-            const check = DkvsCalculator.checkRatesAvailability('uvp_sizo', periodId, posIndex, categoryId);
-            if (!check.available) {
-                manualFields.hidden = false;
-                manualSpecial.required = true;
-                manualPremium.required = true;
-                notice.hidden = false;
-                notice.textContent = check.message;
-                return;
-            }
-
-            manualFields.hidden = true;
-            manualSpecial.required = false;
-            manualPremium.required = false;
-            notice.hidden = true;
-        }
-
-        function handleUvpSubmit(event) {
-            event.preventDefault();
-            showError('uvpError', null);
-            const periodId = el('uvpMonth').value;
-            const categoryId = el('uvpCategory').value;
-            const posIndex = el('uvpPosition').value;
-            const isManualMode = el('uvpManualMode').checked;
-            const availability = DkvsCalculator.checkRatesAvailability('uvp_sizo', periodId, posIndex, categoryId);
-            const useManualRates = isManualMode || !availability.available;
-
-            let specialRate;
-            let premiumRate;
-            if (useManualRates) {
-                const spRaw = el('uvpManualSpecial').value.trim();
-                const prRaw = el('uvpManualPremium').value.trim();
-                if (spRaw === '' || prRaw === '') {
-                    showError('uvpError', availability.available ? 'Введіть відсотки надбавки та премії.' : availability.message);
-                    return;
-                }
-                specialRate = Number(spRaw);
-                premiumRate = Number(prRaw);
-            } else {
-                specialRate = availability.entry.publishedSpecialRate;
-                premiumRate = availability.entry.premiumRate;
-            }
-
-            try {
-                const calc = DkvsCalculator.calculateAllowance({
-                    salary: el('uvpSalary').valueAsNumber,
-                    rank: el('uvpRank').valueAsNumber,
-                    seniority: el('uvpSeniority').valueAsNumber,
-                    publishedSpecialRate: specialRate,
-                    premiumRate,
-                    applyCap50: true
-                });
-
-                const percentageFmt = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
-                el('uvpResultTitle').textContent = useManualRates
-                    ? 'Розрахунок за введеними ставками'
-                    : 'Результати розрахунку';
-                renderComponentsList(el('uvpComponents'), calc, percentageFmt, calc.capApplied);
-
-                const capNotice = el('uvpCapNotice');
-                capNotice.hidden = !calc.capApplied;
-                if (calc.capApplied) {
-                    const sourcePrefix = useManualRates ? 'Введено' : 'У таблиці зазначено';
-                    capNotice.textContent = `${sourcePrefix} ${percentageFmt.format(calc.publishedSpecialRate)} %, застосовано межу ${DkvsCalculator.SPECIAL_RATE_CAP} % за п. 1 гл. 5 розд. II Порядку № 925/5 (довідково без обмеження: ${formatCurrency(calc.uncappedTotal)}).`;
-                }
-                el('uvpResult').classList.add('active');
-            } catch (err) {
-                showError('uvpError', err.message);
-            }
-        }
-
-        /* ---------- Логіка вкладок інших органів ---------- */
-        function renderManualAgencyPanel(agency) {
-            el('agencyTitle').textContent = agency.fullName;
-            const check = DkvsCalculator.checkRatesAvailability(agency.id, el('agencyPeriod').value, null);
-            el('agencyNotice').textContent = check.message;
-
-            // Ізоляція: при перемиканні органу очищаємо попередній результат та помилки
-            el('agencyResult').classList.remove('active');
-            el('agencyComponents').replaceChildren();
-            el('agencyCapNotice').hidden = true;
-            showError('agencyError', null);
-
-            const body = el('agencyMethodologyBody');
+            const body = el('unverifiedMethodologyBody');
             body.replaceChildren(
                 ...agency.sources.map(src => {
                     const p = document.createElement('p');
@@ -1781,42 +1746,7 @@
                     return p;
                 })()
             );
-        }
-
-        function handleAgencySubmit(event) {
-            event.preventDefault();
-            showError('agencyError', null);
-
-            const spRaw = el('agencySpecialRate').value.trim();
-            const prRaw = el('agencyPremiumRate').value.trim();
-            if (spRaw === '' || prRaw === '') {
-                showError('agencyError', 'Введіть відсотки надбавки та щомісячної премії.');
-                return;
-            }
-
-            try {
-                const calc = DkvsCalculator.calculateAllowance({
-                    salary: el('agencySalary').valueAsNumber,
-                    rank: el('agencyRank').valueAsNumber,
-                    seniority: el('agencySeniority').valueAsNumber,
-                    publishedSpecialRate: Number(spRaw),
-                    premiumRate: Number(prRaw),
-                    applyCap50: true
-                });
-
-                const percentageFmt = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
-                el('agencyResultTitle').textContent = 'Розрахунок за введеними ставками';
-                renderComponentsList(el('agencyComponents'), calc, percentageFmt, calc.capApplied);
-
-                const capNotice = el('agencyCapNotice');
-                capNotice.hidden = !calc.capApplied;
-                if (calc.capApplied) {
-                    capNotice.textContent = `Введено ${percentageFmt.format(calc.publishedSpecialRate)} %, застосовано межу ${DkvsCalculator.SPECIAL_RATE_CAP} % за Порядком № 925/5 (без обмеження: ${formatCurrency(calc.uncappedTotal)}).`;
-                }
-                el('agencyResult').classList.add('active');
-            } catch (err) {
-                showError('agencyError', err.message);
-            }
+            el('unverifiedMethodology').open = false;
         }
 
         function populateMouSelects() {
@@ -1834,15 +1764,17 @@
 
         document.addEventListener('DOMContentLoaded', function () {
             buildAgencyTabs();
+            buildDkvsSubtabs();
             populateMouSelects();
-            syncDkvsSelectionState();
-            populateUvpCategories();
-            syncUvpSelectionState();
 
             const urlParams = new URLSearchParams(window.location.search);
-            const initialTab = urlParams.get('tab') || 'mou';
-            activateTab(initialTab, false);
+            activateRoute(urlParams.get('tab') || 'mou', urlParams.get('subtab'), 'replace');
             calculateMouAllowance();
+
+            window.addEventListener('popstate', function () {
+                const params = new URLSearchParams(window.location.search);
+                activateRoute(params.get('tab') || 'mou', params.get('subtab'), 'none');
+            });
 
             // МОУ слухачі
             el('calculateBtn').addEventListener('click', calculateMouAllowance);
@@ -1881,31 +1813,11 @@
 
             // ДКВС слухачі
             el('dkvsMonth').addEventListener('change', syncDkvsSelectionState);
-            el('dkvsPosition').addEventListener('change', () => updateDkvsNoticeAndInputs(el('dkvsManualMode').checked));
-            el('dkvsManualMode').addEventListener('change', () => updateDkvsNoticeAndInputs(el('dkvsManualMode').checked));
-            el('dkvsForm').addEventListener('input', () => {
-                el('dkvsResult').classList.remove('active');
-                showError('dkvsError', null);
-            });
+            el('dkvsCategory').addEventListener('change', syncDkvsSelectionState);
+            el('dkvsPosition').addEventListener('change', () => updateDkvsNoticeAndInputs(el('dkvsManualMode').checked, true));
+            el('dkvsManualMode').addEventListener('change', () => updateDkvsNoticeAndInputs(el('dkvsManualMode').checked, true));
+            el('dkvsForm').addEventListener('input', clearDkvsResult);
             el('dkvsForm').addEventListener('submit', handleDkvsSubmit);
-
-            // УВП та СІЗО слухачі
-            el('uvpMonth').addEventListener('change', syncUvpSelectionState);
-            el('uvpCategory').addEventListener('change', syncUvpSelectionState);
-            el('uvpPosition').addEventListener('change', () => updateUvpNoticeAndInputs(el('uvpManualMode').checked));
-            el('uvpManualMode').addEventListener('change', () => updateUvpNoticeAndInputs(el('uvpManualMode').checked));
-            el('uvpForm').addEventListener('input', () => {
-                el('uvpResult').classList.remove('active');
-                showError('uvpError', null);
-            });
-            el('uvpForm').addEventListener('submit', handleUvpSubmit);
-
-            // Інші органи слухачі
-            el('agencyForm').addEventListener('input', () => {
-                el('agencyResult').classList.remove('active');
-                showError('agencyError', null);
-            });
-            el('agencyForm').addEventListener('submit', handleAgencySubmit);
         });
     </script>
 </body>
