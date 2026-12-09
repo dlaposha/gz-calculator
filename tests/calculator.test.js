@@ -17,7 +17,8 @@ test('ZSU rounding and NOPS rounding match KMU 704 and MOU 260', () => {
 
     const diverCalc = Zsu.calculateForDate({
         date: '2025-01-15',
-        specialConditionCoef: 1.35
+        specialConditionCoef: 1.35,
+        allowScenarioFallback: true
     });
     assert.equal(diverCalc.nopsPercent, 87.8);
 });
@@ -98,7 +99,8 @@ test('ZSU PMPO comparison scenario stays available for 2023+ dates', () => {
         ruleMode: 'pmpo_comparison',
         rankCoef: 0.64,
         tariffCategory: 12,
-        experience: 5
+        experience: 5,
+        allowScenarioFallback: true
     });
     assert.equal(comp2026.base, 3328);
     assert.equal(comp2026.isComparisonScenario, true);
@@ -108,7 +110,8 @@ test('ZSU inclusive day counts and leap February 2024', () => {
     const febPartial = Zsu.calculatePeriod({
         startDate: '2024-02-10',
         endDate: '2024-02-15',
-        ruleMode: 'date_rules'
+        ruleMode: 'date_rules',
+        allowScenarioFallback: true
     });
     assert.equal(febPartial.valid, true);
     assert.equal(febPartial.totalDays, 6);
@@ -119,7 +122,8 @@ test('ZSU inclusive day counts and leap February 2024', () => {
     const crossLeap = Zsu.calculatePeriod({
         startDate: '2024-01-31',
         endDate: '2024-03-01',
-        ruleMode: 'date_rules'
+        ruleMode: 'date_rules',
+        allowScenarioFallback: true
     });
     assert.equal(crossLeap.valid, true);
     assert.equal(crossLeap.totalDays, 31);
@@ -145,7 +149,8 @@ test('ZSU combat payments use calendar days of the month as denominator and 0 da
     const febCombat = Zsu.calculateForDate({
         date: '2024-02-10',
         combatMonthlyRate: 30000,
-        combatDays: 6
+        combatDays: 6,
+        allowScenarioFallback: true
     });
     assert.equal(febCombat.combatDenominator, 29);
     assert.equal(febCombat.combatPayments, Zsu.roundCents(30000 * 6 / 29));
@@ -153,7 +158,8 @@ test('ZSU combat payments use calendar days of the month as denominator and 0 da
     const zeroDays = Zsu.calculateForDate({
         date: '2024-02-10',
         combatMonthlyRate: 30000,
-        combatDays: 0
+        combatDays: 0,
+        allowScenarioFallback: true
     });
     assert.equal(zeroDays.combatPayments, 0);
 
@@ -161,21 +167,30 @@ test('ZSU combat payments use calendar days of the month as denominator and 0 da
         startDate: '2024-02-10',
         endDate: '2024-02-15',
         combatMonthlyRate: 30000,
-        combatDays: 6
+        combatDays: 6,
+        allowScenarioFallback: true
     });
     assert.equal(febCombatPeriod.segments[0].combatPayments, Zsu.roundCents(30000 * 6 / 29));
 });
 
 test('ZSU MOU premium metadata covers source, period, category, tariffRange, calculationBase and verificationStatus', () => {
-    // 2018: телеграми МОУ за 2018 рік немає -> unverified (сценарна)
-    const year2018 = Zsu.resolvePremiumRule('2018-06-01', 12, 5);
-    assert.equal(year2018.percent, 87);
-    assert.equal(year2018.verificationStatus, 'unverified');
-    assert.equal(year2018.isScenario, true);
-    assert.equal(year2018.period, '01.03.2018 — 31.12.2018');
+    // 2018: без явного сценарію ставка відсутня (не підставляється мовчки)
+    const year2018Missing = Zsu.resolvePremiumRule('2018-06-01', 12, 5);
+    assert.equal(year2018Missing.available, false);
+    assert.deepEqual(year2018Missing.missingComponents, ['premium']);
+    assert.equal(year2018Missing.percent, null);
+    assert.equal(year2018Missing.verificationStatus, 'missing');
+
+    const year2018Scenario = Zsu.resolvePremiumRule('2018-06-01', 12, 5, null, 0.64, { allowScenarioFallback: true });
+    assert.equal(year2018Scenario.available, true);
+    assert.equal(year2018Scenario.percent, 87);
+    assert.equal(year2018Scenario.verificationStatus, 'unverified');
+    assert.equal(year2018Scenario.isScenario, true);
+    assert.equal(year2018Scenario.period, '01.03.2018 — 31.12.2018');
 
     // 2019–2022: підтверджено за п. I Додатка 1 телеграм МОУ (№ 248/9240, 248/291, 248/612, 248/269)
     const year2022 = Zsu.resolvePremiumRule('2022-06-01', 12, 5);
+    assert.equal(year2022.available, true);
     assert.equal(year2022.percent, 87);
     assert.equal(year2022.verificationStatus, 'confirmed');
     assert.equal(year2022.isScenario, false);
@@ -221,14 +236,21 @@ test('ZSU MOU premium metadata covers source, period, category, tariffRange, cal
     assert.equal(tariff12_2023.isScenario, false);
     assert.ok(tariff12_2023.source.includes('Додаток 2'));
 
-    // 2024–2026 (зокрема 01.01.2026): відсоток із № 2683/з, але дія на 2026 р. не підтверджена документом МОУ -> unverified (сценарна)
-    const tariff12_2026 = Zsu.resolvePremiumRule('2026-01-01', 12, 5);
-    assert.equal(tariff12_2026.percent, 480);
-    assert.equal(tariff12_2026.verificationStatus, 'unverified');
-    assert.equal(tariff12_2026.isScenario, true);
-    assert.ok(tariff12_2026.source.includes('2683/з'));
+    // 2024–2026 (зокрема 01.01.2026): без явного вибору сценарію -> missingRate; із сценарієм -> 480% unverified
+    const tariff12_2026Missing = Zsu.calculateForDate({ date: '2026-01-01', tariffCategory: 12, experience: 5 });
+    assert.equal(tariff12_2026Missing.missingRate, true);
+    assert.deepEqual(tariff12_2026Missing.missingComponents, ['premium']);
+    assert.equal(tariff12_2026Missing.total, null);
+
+    const tariff12_2026Scenario = Zsu.resolvePremiumRule('2026-01-01', 12, 5, null, 0.64, { allowScenarioFallback: true });
+    assert.equal(tariff12_2026Scenario.available, true);
+    assert.equal(tariff12_2026Scenario.percent, 480);
+    assert.equal(tariff12_2026Scenario.verificationStatus, 'unverified');
+    assert.equal(tariff12_2026Scenario.isScenario, true);
+    assert.ok(tariff12_2026Scenario.source.includes('2683/з'));
 
     const manual = Zsu.resolvePremiumRule('2026-01-01', 12, 5, 250);
+    assert.equal(manual.available, true);
     assert.equal(manual.percent, 250);
     assert.equal(manual.verificationStatus, 'manual');
     assert.equal(manual.isScenario, true);
@@ -287,4 +309,29 @@ test('DKVS June 2025 missing row for Head of Department / Interregional Office r
     assert.equal(missingEntry.positionTitle, 'Начальник Департаменту, міжрегіонального управління');
     assert.equal(missingEntry.source, 'MRY_06.2025.pdf');
     assert.equal(missingEntry.missingMessage, 'У таблиці за червень 2025 ставка для цієї посади відсутня');
+});
+
+test('DKVS AGENCIES registry and checkRatesAvailability cover all 8 agencies without silent zeros', () => {
+    assert.equal(Dkvs.AGENCIES.length, 8);
+    assert.deepEqual(
+        Dkvs.AGENCIES.map(a => a.id),
+        ['mou', 'dkvs', 'uvp_sizo', 'academy', 'gd', 'vf', 'probation', 'training']
+    );
+
+    const dkvsOk = Dkvs.checkRatesAvailability('dkvs', '2025-01', 8);
+    assert.equal(dkvsOk.available, true);
+    assert.deepEqual(dkvsOk.missingComponents, []);
+
+    const dkvsJuneMissing = Dkvs.checkRatesAvailability('dkvs', '2025-06', 0);
+    assert.equal(dkvsJuneMissing.available, false);
+    assert.deepEqual(dkvsJuneMissing.missingComponents, ['special', 'premium']);
+    assert.ok(dkvsJuneMissing.message.includes('У таблиці за червень 2025 ставка для цієї посади відсутня'));
+    assert.ok(dkvsJuneMissing.message.includes('премії та надбавки'));
+
+    for (const id of ['uvp_sizo', 'academy', 'gd', 'vf', 'probation', 'training']) {
+        const res = Dkvs.checkRatesAvailability(id, '2026-01', null);
+        assert.equal(res.available, false);
+        assert.deepEqual(res.missingComponents, ['special', 'premium']);
+        assert.ok(res.message.includes('немає даних про середній розмір премії та надбавки'));
+    }
 });

@@ -324,14 +324,17 @@
         };
     }
 
-    function resolvePremiumRule(isoDate, tariffCategory, experience, customPremiumPercent = null, rankCoef = 0.64) {
+    function resolvePremiumRule(isoDate, tariffCategory, experience, customPremiumPercent = null, rankCoef = 0.64, options = {}) {
         const tariff = Number(tariffCategory);
         const exp = Number(experience) || 0;
+        const allowScenarioFallback = Boolean(options && options.allowScenarioFallback);
         const seniorityLabel = exp < 1 ? 'вислуга до 1 року' : 'вислуга понад 1 рік';
 
         if (customPremiumPercent !== null && customPremiumPercent !== '' && Number.isFinite(Number(customPremiumPercent))) {
             const pct = Math.max(0, Number(customPremiumPercent));
             return {
+                available: true,
+                missingComponents: [],
                 percent: pct,
                 coef: pct / 100,
                 source: 'Ручне введення користувача (відсоток із довідки / телеграми)',
@@ -342,7 +345,7 @@
                 verificationStatus: 'manual',
                 isScenario: true,
                 isManual: true,
-                note: 'Сценарний розрахунок за відсотком премії, введеним користувачем.'
+                note: 'Розрахунок за введеною ставкою премії.'
             };
         }
 
@@ -358,6 +361,8 @@
 
             if (telegram) {
                 return {
+                    available: true,
+                    missingComponents: [],
                     percent,
                     coef: percent / 100,
                     source: telegram.source,
@@ -372,9 +377,32 @@
                 };
             }
 
+            if (!allowScenarioFallback) {
+                return {
+                    available: false,
+                    missingComponents: ['premium'],
+                    percent: null,
+                    coef: null,
+                    scenarioCandidatePercent: percent,
+                    source: rule.unverified2018Source,
+                    period: '01.03.2018 — 31.12.2018',
+                    category: rule.category,
+                    tariffRange,
+                    calculationBase: rule.calculationBase,
+                    verificationStatus: 'missing',
+                    isScenario: false,
+                    isManual: false,
+                    missingMessage: 'Для цієї посади за 2018 рік немає даних про середній розмір премії (відсутня телеграма МОУ за 2018 рік). Введіть відому ставку вручну або увімкніть сценарний розрахунок.',
+                    note: `Телеграма МОУ за 2018 рік відсутня (${seniorityLabel}).`
+                };
+            }
+
             return {
+                available: true,
+                missingComponents: [],
                 percent,
                 coef: percent / 100,
+                scenarioCandidatePercent: percent,
                 source: rule.unverified2018Source,
                 period: '01.03.2018 — 31.12.2018',
                 category: rule.category,
@@ -383,7 +411,7 @@
                 verificationStatus: 'unverified',
                 isScenario: true,
                 isManual: false,
-                note: `Непідтверджена ставка для 2018 року (${seniorityLabel}) — телеграма МОУ за 2018 рік відсутня; результат сценарний.`
+                note: `Сценарно застосовано ставку 2019 року (${seniorityLabel}) — телеграма МОУ за 2018 рік відсутня.`
             };
         }
 
@@ -407,6 +435,8 @@
             }
 
             return {
+                available: true,
+                missingComponents: [],
                 percent,
                 coef: percent / 100,
                 source: ruleJan.source,
@@ -442,6 +472,8 @@
 
         if (year === 2023) {
             return {
+                available: true,
+                missingComponents: [],
                 percent,
                 coef: percent / 100,
                 source: rule2023.confirmedSource,
@@ -456,9 +488,32 @@
             };
         }
 
+        if (!allowScenarioFallback) {
+            return {
+                available: false,
+                missingComponents: ['premium'],
+                percent: null,
+                coef: null,
+                scenarioCandidatePercent: percent,
+                source: rule2023.unverified2024PlusSource,
+                period: `${year} рік (чинний документ МОУ за ${year} р. відсутній; у № 2683/з — ${rule2023.period})`,
+                category: rule2023.category,
+                tariffRange,
+                calculationBase: rule2023.calculationBase,
+                verificationStatus: 'missing',
+                isScenario: false,
+                isManual: false,
+                missingMessage: `Для ${year} року немає даних про підтверджений розмір щомісячної премії (відсутній документ МОУ на ${year} рік). Введіть відому ставку вручну або увімкніть сценарний розрахунок.`,
+                note: `Для ${year} року документ МОУ відсутній; доступна сценарна ставка ${percent}% із періоду 01.02–31.12.2023 (${splitDesc}).`
+            };
+        }
+
         return {
+            available: true,
+            missingComponents: [],
             percent,
             coef: percent / 100,
+            scenarioCandidatePercent: percent,
             source: rule2023.unverified2024PlusSource,
             period: `${year} рік (чинний документ МОУ за ${year} р. відсутній; у № 2683/з — ${rule2023.period})`,
             category: rule2023.category,
@@ -493,7 +548,8 @@
             combatMonthlyRate = 0,
             combatDays = 0,
             include70kReward = false,
-            conscriptSalary = 0
+            conscriptSalary = 0,
+            allowScenarioFallback = false
         } = params;
 
         const dateCheck = validateSingleDate(date);
@@ -568,7 +624,62 @@
         const nopsPercent = Math.ceil(65 * specialCoefNum * 10 - 1e-9) / 10;
         const nops = roundCents((po + ovz + nvr) * (nopsPercent / 100));
 
-        const premiumInfo = resolvePremiumRule(date, tariffCategory, experience, customPremiumPercent, rankCoef);
+        const premiumInfo = resolvePremiumRule(
+            date,
+            tariffCategory,
+            experience,
+            customPremiumPercent,
+            rankCoef,
+            { allowScenarioFallback }
+        );
+
+        if (!premiumInfo.available) {
+            return {
+                date,
+                year,
+                month,
+                daysInMonth: dim,
+                serviceCategory,
+                base: baseRule.base,
+                ruleCode: baseRule.ruleCode,
+                ruleLabel: baseRule.ruleLabel,
+                isStatutory481CapActive: baseRule.isStatutory481CapActive,
+                isComparisonScenario: baseRule.isComparisonScenario,
+                missingRate: true,
+                missingComponents: premiumInfo.missingComponents,
+                missingMessage: premiumInfo.missingMessage,
+                scenarioCandidatePercent: premiumInfo.scenarioCandidatePercent,
+                po,
+                ovz,
+                expPercent,
+                nvr,
+                nopsPercent,
+                nops,
+                premiumPercent: null,
+                premiumCoef: null,
+                premium: null,
+                premiumSource: premiumInfo.source,
+                premiumPeriod: premiumInfo.period,
+                premiumCategory: premiumInfo.category,
+                premiumTariffRange: premiumInfo.tariffRange,
+                premiumCalculationBase: premiumInfo.calculationBase,
+                premiumVerificationStatus: premiumInfo.verificationStatus,
+                isScenarioPremium: false,
+                isManualPremium: false,
+                premiumNote: premiumInfo.note,
+                qualificationPercent: resolveQualificationPercent(qualificationGrade, specialCoefNum),
+                qualificationAmount: roundCents(po * (resolveQualificationPercent(qualificationGrade, specialCoefNum) / 100)),
+                baseTotal: null,
+                combatMonthlyPart: 0,
+                combat70kPart: 0,
+                combatPayments: 0,
+                combatDenominator: dim,
+                effectiveCombatDays: 0,
+                combatWarning: null,
+                total: null
+            };
+        }
+
         const premium = roundCents(po * premiumInfo.coef);
 
         const qualificationPercent = resolveQualificationPercent(qualificationGrade, specialCoefNum);
@@ -624,6 +735,9 @@
             premiumCalculationBase: premiumInfo.calculationBase,
             premiumVerificationStatus: premiumInfo.verificationStatus,
             isScenarioPremium: premiumInfo.isScenario,
+            isManualPremium: Boolean(premiumInfo.isManual),
+            missingRate: false,
+            missingComponents: [],
             premiumNote: premiumInfo.note,
             qualificationPercent,
             qualificationAmount,
@@ -709,6 +823,14 @@
                     date: slice.startDate,
                     experience: segmentExp
                 });
+                if (monthlyCalc.missingRate) {
+                    return {
+                        valid: false,
+                        missingRate: true,
+                        missingComponents: monthlyCalc.missingComponents,
+                        error: monthlyCalc.missingMessage
+                    };
+                }
                 const fraction = slice.days / dim;
                 const segmentBaseAmount = roundCents(monthlyCalc.baseTotal * fraction);
                 const segmentCombatAmount = coveredDaysInMonth > 0

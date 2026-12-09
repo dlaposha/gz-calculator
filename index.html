@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Калькулятор грошового забезпечення ЗСУ | Адвокат Дмитро Лапоша</title>
+    <title>Калькулятор грошового забезпечення | Адвокат Дмитро Лапоша</title>
     <style>
         * {
             box-sizing: border-box;
@@ -15,9 +15,10 @@
         body {
             background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
             color: #1f2937;
-            line-height: 1.6;
-            padding: 20px;
+            line-height: 1.55;
+            padding: 16px;
             min-height: 100vh;
+            overflow-x: hidden;
         }
 
         .container {
@@ -32,7 +33,7 @@
         header {
             background: linear-gradient(135deg, #0057b8 0%, #004494 100%);
             color: white;
-            padding: 28px 30px;
+            padding: 26px 28px 22px;
             text-align: center;
             position: relative;
         }
@@ -47,155 +48,158 @@
             background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%);
         }
 
-        .mode-nav {
-            display: inline-flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
-            margin-bottom: 18px;
-        }
-
-        .mode-link {
-            color: white;
-            text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            font-weight: 600;
-            font-size: 14px;
-            transition: background 0.2s ease;
-        }
-
-        .mode-link:hover {
-            background: rgba(255, 255, 255, 0.24);
-        }
-
-        .mode-link.active {
-            background: #ffd700;
-            color: #102a43;
-            border-color: #ffd700;
-        }
-
         h1 {
-            font-size: 30px;
-            margin-bottom: 8px;
+            font-size: clamp(22px, 3.2vw, 30px);
+            margin-bottom: 6px;
             font-weight: 700;
         }
 
         .subtitle {
             font-size: 17px;
             opacity: 0.95;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .contact-info {
             background-color: rgba(255, 255, 255, 0.1);
-            padding: 16px 20px;
+            padding: 14px 18px;
             border-radius: 10px;
-            margin-top: 16px;
             display: flex;
             justify-content: center;
             align-items: center;
             flex-wrap: wrap;
-            gap: 18px;
+            gap: 14px;
         }
 
         .phone-number {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 600;
             color: white;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             text-decoration: none;
-            padding: 8px 14px;
-            background: rgba(255, 255, 255, 0.1);
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.12);
             border-radius: 8px;
-            transition: all 0.2s;
+            transition: background 0.2s;
         }
 
         .phone-number:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.22);
         }
 
         .phone-number::before {
             content: "📞";
-            font-size: 20px;
+            font-size: 18px;
         }
 
         .qr-container {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
             background: rgba(255, 255, 255, 0.15);
-            padding: 10px 14px;
+            padding: 8px 12px;
             border-radius: 10px;
         }
 
         .qr-code {
-            width: 86px;
-            height: 86px;
+            width: 72px;
+            height: 72px;
             background: white;
-            padding: 6px;
-            border-radius: 8px;
+            padding: 5px;
+            border-radius: 6px;
         }
 
         .qr-text {
-            font-size: 14px;
+            font-size: 13px;
             color: white;
-            max-width: 170px;
+            max-width: 160px;
             font-weight: 500;
-            line-height: 1.35;
+            line-height: 1.3;
             text-align: left;
         }
 
+        .agency-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 18px;
+        }
+
+        .agency-tab {
+            border: 1px solid rgba(255, 255, 255, 0.34);
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            padding: 8px 13px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            max-width: 100%;
+            text-align: center;
+        }
+
+        .agency-tab:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .agency-tab.active {
+            background: #ffd700;
+            color: #102a43;
+            border-color: #ffd700;
+        }
+
         .content {
-            padding: 32px;
+            padding: 28px;
+        }
+
+        .tab-panel[hidden] {
+            display: none;
         }
 
         .calculator-section {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 30px;
-        }
-
-        @media (max-width: 900px) {
-            .calculator-section {
-                grid-template-columns: 1fr;
-            }
-            .content {
-                padding: 20px;
-            }
+            gap: 24px;
         }
 
         .input-section {
             background-color: #f8fafc;
             border-radius: 12px;
-            padding: 24px;
+            padding: 22px;
             border: 1px solid #e2e8f0;
+            min-width: 0;
         }
 
         .section-title {
             color: #0057b8;
-            font-size: 21px;
-            margin-bottom: 18px;
-            padding-bottom: 10px;
+            font-size: 19px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
             border-bottom: 2px solid #e2e8f0;
             font-weight: 700;
         }
 
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 16px;
+        }
+
+        .inputs-grid {
+            display: grid;
+            gap: 14px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+            margin-bottom: 16px;
         }
 
         label {
             display: block;
-            margin-bottom: 7px;
+            margin-bottom: 6px;
             font-weight: 600;
             color: #2d3748;
-            font-size: 15px;
+            font-size: 14px;
         }
 
         .field-hint {
@@ -204,14 +208,15 @@
             color: #475569;
         }
 
-        select, input[type="number"], input[type="date"] {
+        select, input[type="number"], input[type="date"], input[type="text"] {
             width: 100%;
-            padding: 12px 14px;
+            min-width: 0;
+            padding: 10px 12px;
             border: 2px solid #cbd5e0;
             border-radius: 8px;
             font-size: 15px;
-            transition: all 0.2s;
             background-color: white;
+            transition: border-color 0.2s;
         }
 
         select:focus, input:focus {
@@ -224,14 +229,7 @@
             background: #f0f9ff;
             border: 2px solid #bae6fd;
             border-radius: 8px;
-            padding: 14px;
-        }
-
-        .premium-info-title {
-            color: #0369a1;
-            font-weight: 600;
-            margin-bottom: 4px;
-            font-size: 14px;
+            padding: 12px 14px;
         }
 
         .premium-info-value {
@@ -241,25 +239,27 @@
         }
 
         .premium-info-description {
-            color: #475569;
+            color: #334155;
             font-size: 13px;
-            margin-top: 6px;
-            line-height: 1.4;
+            margin-top: 4px;
         }
 
         .checkbox-row {
             display: flex;
             align-items: flex-start;
-            gap: 10px;
+            gap: 9px;
             margin-top: 10px;
             font-size: 14px;
-            color: #334155;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
         }
 
         .checkbox-row input[type="checkbox"] {
-            margin-top: 4px;
+            margin-top: 3px;
             width: 16px;
             height: 16px;
+            flex-shrink: 0;
         }
 
         .btn-calculate {
@@ -267,47 +267,41 @@
             background: linear-gradient(135deg, #0057b8 0%, #004494 100%);
             color: white;
             border: none;
-            padding: 16px;
-            font-size: 18px;
+            padding: 14px 18px;
+            font-size: 17px;
             font-weight: 700;
             border-radius: 10px;
             cursor: pointer;
-            transition: all 0.2s;
-            margin-top: 10px;
+            transition: transform 0.15s, box-shadow 0.2s;
+            margin-top: 8px;
         }
 
         .btn-calculate:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 87, 184, 0.35);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(0, 87, 184, 0.3);
         }
 
         .combat-section {
             background-color: #fff8e1;
-            border-radius: 12px;
-            padding: 18px;
-            margin: 18px 0;
-            border-left: 5px solid #ffd700;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 16px 0;
+            border-left: 4px solid #ffd700;
         }
 
         .combat-section h4 {
             color: #b45309;
-            margin-bottom: 12px;
-            font-size: 16px;
+            margin-bottom: 10px;
+            font-size: 15px;
         }
 
         .category-option {
-            margin-bottom: 10px;
-            padding: 12px;
+            margin-bottom: 8px;
+            padding: 10px 12px;
             background-color: white;
             border-radius: 8px;
             cursor: pointer;
             border: 2px solid #e2e8f0;
-            transition: all 0.2s;
-        }
-
-        .category-option:hover {
-            border-color: #0057b8;
-            background-color: #f0f7ff;
         }
 
         .category-option.active {
@@ -321,45 +315,22 @@
             font-size: 14px;
         }
 
-        .category-description {
-            font-size: 13px;
-            color: #64748b;
-        }
-
-        .results-section {
-            background-color: #f0f7ff;
-            border-radius: 12px;
-            padding: 28px;
-            margin-top: 30px;
-            border: 2px solid #b8d4f0;
-            display: none;
-        }
-
-        .results-section.active {
-            display: block;
-        }
-
-        .results-title {
-            color: #0057b8;
-            font-size: 25px;
-            margin-bottom: 10px;
-            text-align: center;
-            font-weight: 700;
-        }
-
-        .rule-banner {
-            background: white;
-            border-left: 5px solid #0057b8;
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            font-size: 14px;
-            color: #1e293b;
-        }
-
-        .rule-banner.warning {
-            border-left-color: #d97706;
+        .notice-banner {
             background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 5px solid #d97706;
+            color: #78350f;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .notice-banner.info {
+            background: #f0f9ff;
+            border-color: #bae6fd;
+            border-left-color: #0057b8;
+            color: #0f172a;
         }
 
         .error-banner {
@@ -367,7 +338,7 @@
             border: 1px solid #fecaca;
             border-left: 5px solid #dc2626;
             color: #991b1b;
-            padding: 12px 16px;
+            padding: 12px 14px;
             border-radius: 8px;
             margin-bottom: 16px;
             font-size: 14px;
@@ -378,18 +349,39 @@
             display: block;
         }
 
+        .results-section {
+            background-color: #f0f7ff;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 24px;
+            border: 2px solid #b8d4f0;
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-title {
+            color: #0057b8;
+            font-size: 22px;
+            margin-bottom: 12px;
+            text-align: center;
+            font-weight: 700;
+        }
+
         .results-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
         }
 
         .result-card {
             background-color: white;
             border-radius: 10px;
-            padding: 18px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
             border-top: 4px solid #0057b8;
         }
 
@@ -399,99 +391,68 @@
         }
 
         .result-label {
-            font-size: 14px;
-            color: #4a5568;
-            margin-bottom: 6px;
+            font-size: 13px;
+            color: #475569;
+            margin-bottom: 5px;
             font-weight: 600;
         }
 
         .result-value {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: 700;
             color: #0057b8;
-        }
-
-        .result-sub {
-            font-size: 13px;
-            color: #475569;
-            margin-top: 6px;
         }
 
         .result-card.total .result-value {
             color: #b45309;
-            font-size: 30px;
+            font-size: 26px;
         }
 
-        .note-box {
-            background-color: #fff8e1;
-            border-radius: 10px;
-            padding: 20px;
-            margin-top: 26px;
-            border-left: 5px solid #ffd700;
+        .result-sub {
+            font-size: 12px;
+            color: #475569;
+            margin-top: 4px;
         }
 
-        .note-title {
-            color: #b45309;
-            font-weight: 700;
-            margin-bottom: 10px;
-            font-size: 17px;
-        }
-
-        .note-content {
-            color: #78350f;
-            line-height: 1.65;
-            font-size: 14px;
-        }
-
-        .year-comparison {
-            background-color: #f8fafc;
-            border-radius: 10px;
-            padding: 22px;
-            margin-top: 28px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .year-comparison h3 {
-            color: #0057b8;
-            margin-bottom: 16px;
-            text-align: center;
-            font-size: 20px;
-        }
-
-        .years-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 14px;
-        }
-
-        .year-item {
+        .dkvs-components {
             background: white;
-            padding: 14px;
-            border-radius: 8px;
-            text-align: center;
-            border: 1px solid #e2e8f0;
-            transition: all 0.2s;
-            cursor: pointer;
+            border-radius: 10px;
+            padding: 16px 20px;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 14px;
         }
 
-        .year-item:hover {
-            border-color: #0057b8;
-            transform: translateY(-2px);
+        .dkvs-components dl {
+            margin: 0;
         }
 
-        .year-item.active {
-            background-color: #e6f2ff;
-            border-color: #0057b8;
+        .dkvs-components dl > div {
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
         }
 
-        .year-label {
-            font-weight: 600;
-            color: #2d3748;
-            margin-bottom: 4px;
-            font-size: 15px;
+        .dkvs-components dl > div:last-child {
+            border-bottom: 0;
         }
 
-        .year-amount {
+        .dkvs-components dt {
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .dkvs-components dd {
+            margin: 0;
+            text-align: right;
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+
+        .dkvs-components .total-row dt,
+        .dkvs-components .total-row dd {
             font-size: 18px;
             font-weight: 700;
             color: #0057b8;
@@ -500,16 +461,16 @@
         .period-section {
             background-color: #f0f9ff;
             border-radius: 12px;
-            padding: 24px;
-            margin-top: 28px;
+            padding: 20px;
+            margin-top: 22px;
             border: 2px solid #bae6fd;
         }
 
         .period-title {
             color: #0369a1;
-            font-size: 21px;
-            margin-bottom: 16px;
-            padding-bottom: 10px;
+            font-size: 19px;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
             border-bottom: 2px solid #bae6fd;
             font-weight: 700;
         }
@@ -517,43 +478,33 @@
         .period-form {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 18px;
-            margin-bottom: 14px;
-        }
-
-        @media (max-width: 768px) {
-            .period-form {
-                grid-template-columns: 1fr;
-            }
+            gap: 14px;
+            margin-bottom: 12px;
         }
 
         .preset-row {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .preset-btn {
             background: white;
             color: #0369a1;
             border: 1px solid #7dd3fc;
-            padding: 6px 12px;
+            padding: 6px 11px;
             border-radius: 6px;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
         }
 
-        .preset-btn:hover {
-            background: #e0f2fe;
-        }
-
         .period-result {
             background: white;
             border-radius: 10px;
-            padding: 22px;
-            margin-top: 20px;
+            padding: 18px;
+            margin-top: 16px;
             border: 2px solid #38bdf8;
             display: none;
         }
@@ -562,24 +513,15 @@
             display: block;
         }
 
-        .period-result-title {
-            color: #0369a1;
-            font-size: 19px;
-            margin-bottom: 16px;
-            text-align: center;
-            font-weight: 700;
-        }
-
         .period-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            margin-bottom: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
         }
 
         .period-item {
             background: #f0f9ff;
-            padding: 16px;
+            padding: 12px;
             border-radius: 8px;
             text-align: center;
             border: 1px solid #bae6fd;
@@ -591,39 +533,34 @@
         }
 
         .period-label {
-            font-size: 13px;
+            font-size: 12px;
             color: #475569;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             font-weight: 600;
         }
 
         .period-value {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 700;
             color: #0369a1;
         }
 
         .period-item.total .period-value {
             color: #ea580c;
-            font-size: 24px;
+            font-size: 22px;
         }
 
         .segments-table {
             width: 100%;
             border-collapse: collapse;
             font-size: 13px;
-            margin-top: 12px;
+            margin-top: 10px;
         }
 
         .segments-table th, .segments-table td {
             border-bottom: 1px solid #e2e8f0;
-            padding: 8px 6px;
+            padding: 7px 6px;
             text-align: left;
-        }
-
-        .segments-table th {
-            background: #f8fafc;
-            color: #1e293b;
         }
 
         .segments-table td.num, .segments-table th.num {
@@ -631,10 +568,85 @@
             white-space: nowrap;
         }
 
+        .year-comparison {
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 22px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .year-comparison h3 {
+            color: #0057b8;
+            margin-bottom: 12px;
+            text-align: center;
+            font-size: 18px;
+        }
+
+        .years-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 10px;
+        }
+
+        .year-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+        }
+
+        .year-item.active {
+            background-color: #e6f2ff;
+            border-color: #0057b8;
+        }
+
+        .year-label {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .year-amount {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0057b8;
+        }
+
+        .methodology-details {
+            margin-top: 22px;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px 16px;
+        }
+
+        .methodology-details summary {
+            cursor: pointer;
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 15px;
+        }
+
+        .methodology-body {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .methodology-body p + p {
+            margin-top: 8px;
+        }
+
+        .methodology-body ul {
+            margin: 6px 0 0 18px;
+        }
+
         footer {
             text-align: center;
-            margin-top: 28px;
-            padding: 22px;
+            padding: 20px;
             border-top: 1px solid #e2e8f0;
             font-size: 14px;
             color: #64748b;
@@ -643,24 +655,53 @@
         .flag {
             display: inline-block;
             width: 24px;
-            height: 16px;
+            height: 15px;
             background: linear-gradient(to bottom, #0057b8 50%, #ffd700 50%);
-            margin: 0 8px;
+            margin: 0 6px;
             vertical-align: middle;
             border-radius: 2px;
         }
+
+        @media (max-width: 900px) {
+            .calculator-section {
+                grid-template-columns: 1fr;
+            }
+            .content {
+                padding: 16px;
+            }
+            .period-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 8px;
+            }
+            header {
+                padding: 20px 14px 18px;
+            }
+            .agency-tab {
+                font-size: 12px;
+                padding: 7px 10px;
+            }
+            .dkvs-components dl > div {
+                flex-direction: column;
+                gap: 2px;
+            }
+            .dkvs-components dd {
+                text-align: left;
+            }
+        }
     </style>
     <script src="zsu.js" defer></script>
+    <script src="dkvs.js" defer></script>
 </head>
 <body>
     <div class="container">
         <header>
-            <nav class="mode-nav" aria-label="Навігація між режимами">
-                <a class="mode-link active" href="./">Калькулятор ЗСУ</a>
-                <a class="mode-link" href="dkvs.html">ДКВС · пенсійна довідка</a>
-            </nav>
-            <h1>Калькулятор грошового забезпечення ЗСУ</h1>
-            <div class="subtitle">Адвокат Дмитро Лапоша | Постанови КМУ № 704, № 481 та наказ МОУ № 260</div>
+            <h1>Калькулятор грошового забезпечення</h1>
+            <div class="subtitle">Адвокат Дмитро Лапоша</div>
 
             <div class="contact-info">
                 <a href="tel:0952347574" class="phone-number">095 234 75 74</a>
@@ -670,198 +711,347 @@
                 <div class="qr-container">
                     <img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=BEGIN%3AVCARD%0AVERSION%3A3.0%0AFN%3A%D0%94%D0%BC%D0%B8%D1%82%D1%80%D0%BE%20%D0%9B%D0%B0%D0%BF%D0%BE%D1%88%D0%B0%0ATEL%3A0952347574%0ATEL%3A0932347574%0ATEL%3A0682347574%0AEMAIL%3Ad.laposha%40gmail.com%0AORG%3A%D0%90%D0%B4%D0%B2%D0%BE%D0%BA%D0%B0%D1%82%0ATITLE%3A%D0%90%D0%B4%D0%B2%D0%BE%D0%BA%D0%B0%D1%82%0ANOTE%3A%D0%90%D0%B4%D0%B2%D0%BE%D0%BA%D0%B0%D1%82%20%D0%B7%D0%B0%20%D0%BF%D1%80%D0%B0%D0%B2%D0%B0%D0%BC%D0%B8%20%D0%B2%D1%96%D0%B9%D1%81%D1%8C%D0%BA%D0%BE%D0%B2%D0%BE%D1%81%D0%BB%D1%83%D0%B6%D0%B1%D0%BE%D0%B2%D1%86%D1%96%D0%B2%0AURL%3Ahttps%3A%2F%2Fdlaposha.github.io%2Fgz-calculator%2F%0AEND%3AVCARD"
                          alt="QR код контактів" />
-                    <div class="qr-text">
-                        Відскануйте QR-код для збереження контактів адвоката
-                    </div>
+                    <div class="qr-text">Відскануйте QR-код для збереження контактів адвоката</div>
                 </div>
             </div>
+
+            <nav class="agency-tabs" id="agencyTabs" role="tablist" aria-label="Органи та структури"></nav>
         </header>
 
         <div class="content">
-            <div id="singleError" class="error-banner" role="alert"></div>
+            <!-- Вкладка: МОУ (ЗСУ) -->
+            <section id="panel-mou" class="tab-panel" role="tabpanel" aria-labelledby="tab-mou">
+                <div id="singleError" class="error-banner" role="alert"></div>
 
-            <div class="calculator-section">
-                <div class="input-section">
-                    <h2 class="section-title">Основні параметри</h2>
+                <div class="calculator-section">
+                    <div class="input-section">
+                        <h2 class="section-title">Основні параметри</h2>
 
-                    <div class="form-group">
-                        <label for="calcDate">Дата розрахунку (визначає редакцію правил):</label>
-                        <input type="date" id="calcDate" min="2018-03-01" max="2026-12-31" value="2026-01-01">
-                        <div class="field-hint">Ключові межі: 29.01.2020 (ШААС), 01.02.2023 (премії МОУ № 2683/з), 20.05.2023 (ПКМУ № 481 — 1 762 грн).</div>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="ruleMode">База розрахунку окладів (ПКМУ № 704 / № 481):</label>
-                        <select id="ruleMode">
-                            <option value="date_rules" selected>За датою (ПКМУ № 704 / № 481: 1 762 грн з 20.05.2023)</option>
-                            <option value="pmpo_comparison">Порівняльний сценарій: за ПМПО на всі роки</option>
-                            <option value="fixed_1762">Фіксована база 1 762 грн (ПМПО на 01.01.2018)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="serviceCategory">Категорія служби (наказ МОУ № 260):</label>
-                        <select id="serviceCategory">
-                            <option value="contract" selected>Контракт / призов під час мобілізації (рядовий, сержантський, офіцерський склад)</option>
-                            <option value="conscript">Строкова військова служба (до 2024 р.)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group" id="conscriptSalaryGroup" style="display: none;">
-                        <label for="conscriptSalary">Посадовий оклад строковика, грн (вручну):</label>
-                        <input type="number" id="conscriptSalary" min="0" step="0.01" value="0">
-                        <div class="field-hint">Додатки 12–13 ПКМУ № 704 не завантажені до довідника; введіть оклад вручну.</div>
-                    </div>
-
-                    <div id="contractFields">
                         <div class="form-group">
-                            <label for="rank">Військове звання (Додаток 14 ПКМУ № 704):</label>
-                            <select id="rank"></select>
+                            <label for="calcDate">Дата розрахунку</label>
+                            <input type="date" id="calcDate" min="2018-03-01" max="2026-12-31" value="2026-01-01">
                         </div>
 
                         <div class="form-group">
-                            <label for="experience">Стаж служби (років):</label>
-                            <input type="number" id="experience" min="0" max="50" step="1" value="5">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="tariffCategory">Тарифний розряд (Додаток 1 ПКМУ № 704):</label>
-                            <select id="tariffCategory"></select>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="specialCondition">Коефіцієнт особливих умов служби (НОПС, розд. VI № 260):</label>
-                            <select id="specialCondition">
-                                <option value="1.00">1.00 — Базовий розмір (65%)</option>
-                                <option value="1.05">1.05 — Медичні умови (68,3%)</option>
-                                <option value="1.10">1.10 — Туберкульозні служби (71,5%)</option>
-                                <option value="1.20">1.20 — Хірурги (78,0%)</option>
-                                <option value="1.25">1.25 — Інструктори (81,3%)</option>
-                                <option value="1.30">1.30 — Екіпажі бронетехніки (84,5%)</option>
-                                <option value="1.35">1.35 — Водолази, флот (87,8%)</option>
-                                <option value="1.45">1.45 — Льотний склад (94,3%)</option>
-                                <option value="1.55">1.55 — Льотно-випробний склад (100,8%)</option>
+                            <label for="ruleMode">База розрахунку окладів</label>
+                            <select id="ruleMode">
+                                <option value="date_rules" selected>За датою (1 762 грн з 20.05.2023)</option>
+                                <option value="pmpo_comparison">Порівняльний сценарій за ПМПО</option>
+                                <option value="fixed_1762">Фіксована база 1 762 грн</option>
                             </select>
                         </div>
+
+                        <div class="form-group">
+                            <label for="serviceCategory">Категорія служби</label>
+                            <select id="serviceCategory">
+                                <option value="contract" selected>Контракт / мобілізація</option>
+                                <option value="conscript">Строкова служба</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="conscriptSalaryGroup" style="display: none;">
+                            <label for="conscriptSalary">Посадовий оклад, грн</label>
+                            <input type="number" id="conscriptSalary" min="0" step="0.01" value="0">
+                            <div class="field-hint">Оклад строковика вводиться вручну.</div>
+                        </div>
+
+                        <div id="contractFields">
+                            <div class="form-group">
+                                <label for="rank">Військове звання</label>
+                                <select id="rank"></select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="experience">Стаж служби (років)</label>
+                                <input type="number" id="experience" min="0" max="50" step="1" value="5">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="tariffCategory">Тарифний розряд</label>
+                                <select id="tariffCategory"></select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="specialCondition">Особливі умови служби (НОПС)</label>
+                                <select id="specialCondition">
+                                    <option value="1.00">1.00 — Базовий (65%)</option>
+                                    <option value="1.05">1.05 — Медичні умови (68,3%)</option>
+                                    <option value="1.10">1.10 — Туберкульозні служби (71,5%)</option>
+                                    <option value="1.20">1.20 — Хірурги (78,0%)</option>
+                                    <option value="1.25">1.25 — Інструктори (81,3%)</option>
+                                    <option value="1.30">1.30 — Екіпажі бронетехніки (84,5%)</option>
+                                    <option value="1.35">1.35 — Водолази, флот (87,8%)</option>
+                                    <option value="1.45">1.45 — Льотний склад (94,3%)</option>
+                                    <option value="1.55">1.55 — Льотно-випробний склад (100,8%)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-section">
+                        <h2 class="section-title">Додаткові параметри</h2>
+
+                        <div class="form-group" id="premiumFields">
+                            <label>Щомісячна премія</label>
+                            <div class="premium-info-box">
+                                <div class="premium-info-value" id="premiumValue">—</div>
+                                <div class="premium-info-description" id="premiumDescription"></div>
+                            </div>
+                            <label class="checkbox-row" id="scenarioToggleRow" style="display: none;">
+                                <input type="checkbox" id="useScenarioPremium">
+                                <span id="scenarioToggleLabel">Застосувати сценарну ставку з іншого періоду</span>
+                            </label>
+                            <div style="margin-top: 10px;">
+                                <label for="customPremium" style="font-size: 13px; font-weight: 600;">Ручне введення премії, %</label>
+                                <input type="number" id="customPremium" min="0" max="2000" step="0.1" placeholder="Залиште порожнім для авто">
+                                <div class="field-hint">За відсутності ставки за період або для точного сценарію введіть % вручну.</div>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="qualificationGroup">
+                            <label for="qualification">Надбавка за кваліфікацію</label>
+                            <select id="qualification">
+                                <option value="none" selected>Без кваліфікації (0%)</option>
+                                <option value="class2">2-й клас (+3% ПО; льотний +5%)</option>
+                                <option value="class1">1-й клас (+5% ПО; льотний +7%)</option>
+                                <option value="master">Майстер / снайпер (+7% ПО; льотний +9%)</option>
+                            </select>
+                        </div>
+
+                        <div class="combat-section">
+                            <h4>Додаткова винагорода</h4>
+                            <div class="category-option active" data-value="0">
+                                <div class="category-title">Без додаткової винагороди</div>
+                            </div>
+                            <div class="category-option" data-value="30000">
+                                <div class="category-title">30 000 грн/міс</div>
+                            </div>
+                            <div class="category-option" data-value="50000">
+                                <div class="category-title">50 000 грн/міс</div>
+                            </div>
+                            <div class="category-option" data-value="100000">
+                                <div class="category-title">100 000 грн/міс</div>
+                            </div>
+
+                            <div class="form-group" style="margin-top: 10px; margin-bottom: 6px;">
+                                <label for="combatDays">Днів у місяці</label>
+                                <input type="number" id="combatDays" min="0" max="31" step="1" value="0">
+                            </div>
+                            <label class="checkbox-row">
+                                <input type="checkbox" id="include70kReward">
+                                <span>Одноразова винагорода +70 000 грн за кожні 30 днів</span>
+                            </label>
+                        </div>
+
+                        <button class="btn-calculate" id="calculateBtn" type="button">РОЗРАХУВАТИ</button>
                     </div>
                 </div>
 
+                <div id="mouMissingBanner" class="notice-banner" hidden style="margin-top: 20px;"></div>
+
+                <div class="results-section" id="resultsSection">
+                    <h2 class="results-title" id="mouResultsTitle">Результати розрахунку</h2>
+                    <div id="ruleBanner" class="notice-banner info"></div>
+                    <div class="results-grid" id="resultsGrid"></div>
+
+                    <div class="period-section">
+                        <h3 class="period-title">Розрахунок за період</h3>
+                        <div class="preset-row">
+                            <button type="button" class="preset-btn" data-start="2023-05-19" data-end="2023-05-19">19.05.2023</button>
+                            <button type="button" class="preset-btn" data-start="2023-05-20" data-end="2023-05-20">20.05.2023</button>
+                            <button type="button" class="preset-btn" data-start="2023-05-01" data-end="2023-05-31">Травень 2023</button>
+                            <button type="button" class="preset-btn" data-start="2024-02-10" data-end="2024-02-15">10–15.02.2024</button>
+                            <button type="button" class="preset-btn" data-start="2024-01-31" data-end="2024-03-01">31.01–01.03.2024</button>
+                        </div>
+                        <div id="periodError" class="error-banner" role="alert"></div>
+                        <div class="period-form">
+                            <div class="form-group">
+                                <label for="startDate">Дата початку</label>
+                                <input type="date" id="startDate" min="2018-03-01" max="2026-12-31" value="2023-05-01">
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate">Дата завершення</label>
+                                <input type="date" id="endDate" min="2018-03-01" max="2026-12-31" value="2023-05-31">
+                            </div>
+                        </div>
+                        <button class="btn-calculate" id="calculatePeriodBtn" type="button">РОЗРАХУВАТИ ЗА ПЕРІОД</button>
+                        <div class="period-result" id="periodResult">
+                            <div class="period-grid" id="periodGrid"></div>
+                        </div>
+                    </div>
+
+                    <div class="year-comparison">
+                        <h3>Порівняння за роками</h3>
+                        <div class="years-grid" id="yearsComparison"></div>
+                    </div>
+                </div>
+
+                <details class="methodology-details" id="mouMethodology">
+                    <summary>Джерела та методика</summary>
+                    <div class="methodology-body" id="mouMethodologyBody">
+                        <p><strong>Оклади та база (постанови КМУ № 704 і № 481):</strong> ПО та ОВЗ обчислюються множенням базової величини на тарифні коефіцієнти (Додаток 1 і Додаток 14) із заокругленням до 10 грн (до 4,99 грн відкидаються, від 5 грн — до 10 грн). Ключові дати: <code>01.03.2018–28.01.2020</code> — 1 762 грн; <code>29.01.2020–19.05.2023</code> — ПМПО на 1 січня року (<code>2020: 2 102</code>, <code>2021: 2 270</code>, <code>2022: 2 481</code>, <code>2023: 2 684 грн</code>); з <code>20.05.2023</code> — фіксована величина <strong>1 762 грн</strong> за постановою КМУ від 12.05.2023 № 481.</p>
+                        <p><strong>Вислуга, НОПС і кваліфікація (наказ МОУ від 07.06.2018 № 260):</strong> НВР (1–5 р: 25%, 5–10: 30%, 10–15: 35%, 15–20: 40%, 20–25: 45%, 25+: 50%) від (ПО + ОВЗ); НОПС (розд. VI) — 65% × коефіцієнт (із заокругленням % вгору до 1 знака після коми) від (ПО + ОВЗ + НВР); класна кваліфікація (розд. VIII) — 3%/5%/7% ПО (льотний склад 5%/7%/9% ПО).</p>
+                        <p><strong>Щомісячні премії МОУ:</strong></p>
+                        <ul>
+                            <li><code>2019–2022</code>: телеграми МОУ № 248/9240 (28.12.2018), № 248/291 (14.01.2020), № 248/612 (27.01.2021), № 248/269 (14.01.2022), п. 1, Додаток 1 (п. I, стор. 1–3) — підтверджено для загальних частин.</li>
+                            <li><code>01.01.2023–31.01.2023</code>: Окреме доручення МОУ від 01.02.2023 № 2683/з, п. 1.2, Додаток 1 (п. I, стор. 10) — підтверджено.</li>
+                            <li><code>01.02.2023–31.12.2023</code>: Окреме доручення МОУ від 01.02.2023 № 2683/з, п. 1 (стор. 1), п. 1.2 (стор. 3), Додаток 2 (п. I, стор. 12) — підтверджено на 2023 рік (зокрема 480% для 12 розряду).</li>
+                            <li><code>2018</code> і <code>2024–2026</code>: документи МОУ на ці роки відсутні; ставка застосовується лише за ручним введенням або явним вибором сценарного розрахунку.</li>
+                        </ul>
+                        <p><strong>Неповний місяць і винагорода (ПКМУ № 168 з 24.02.2022, № 419 з 01.04.2024):</strong> місячне ГЗ і виплати 30/50/100 тис. грн діляться на фактичні календарні дні місяця (28, 29, 30 або 31); виплата 70 000 грн — за кожні 30 сумарних днів. Межа 19–20.05.2023 ділить травень 2023 на відрізки 19/31 (ПМПО 2 684 грн) і 12/31 (1 762 грн).</p>
+                    </div>
+                </details>
+            </section>
+
+            <!-- Вкладка: ДКВС -->
+            <section id="panel-dkvs" class="tab-panel" role="tabpanel" aria-labelledby="tab-dkvs" hidden>
                 <div class="input-section">
-                    <h2 class="section-title">Додаткові параметри (МОУ № 260 / КМУ № 168)</h2>
-
-                    <div class="form-group" id="premiumFields">
-                        <label>Щомісячна премія (правила МОУ окремо від таблиць Мін’юсту):</label>
-                        <div class="premium-info-box">
-                            <div class="premium-info-title">Розмір премії:</div>
-                            <div class="premium-info-value" id="premiumValue">0%</div>
-                            <div class="premium-info-description" id="premiumDescription"></div>
-                        </div>
-                        <div style="margin-top: 10px;">
-                            <label for="customPremium" style="font-size: 13px; font-weight: 500;">Ручний відсоток премії, % (сценарний розрахунок за довідкою/телеграмою — залиште порожнім для авто):</label>
-                            <input type="number" id="customPremium" min="0" max="2000" step="0.1" placeholder="Авто за таблицею МОУ">
-                            <div class="field-hint">Для 2019–2023 років застосовуються підтверджені ставки загальних частин із телеграм МОУ та доручення № 2683/з; для 2018 і 2024–2026 рр. (або окремих родів військ: ССО, ДШВ, МП, плавсклад) введіть точний відсоток премії з довідки/телеграми для сценарного розрахунку.</div>
-                        </div>
-                    </div>
-
-                    <div class="form-group" id="qualificationGroup">
-                        <label for="qualification">Надбавка за кваліфікацію (розд. VIII наказу МОУ № 260):</label>
-                        <select id="qualification">
-                            <option value="none" selected>Без класної кваліфікації (0%)</option>
-                            <option value="class2">2-й клас (+3% ПО; льотний склад +5%)</option>
-                            <option value="class1">1-й клас (+5% ПО; льотний склад +7%)</option>
-                            <option value="master">Клас майстра / снайпер (+7% ПО; льотний склад +9%)</option>
-                        </select>
-                    </div>
-
-                    <div class="combat-section">
-                        <h4>Додаткова винагорода (постанова КМУ № 168 з 24.02.2022):</h4>
-                        <div class="category-option active" data-value="0">
-                            <div class="category-title">Без додаткової винагороди</div>
-                        </div>
-                        <div class="category-option" data-value="30000">
-                            <div class="category-title">30 000 грн/міс</div>
-                            <div class="category-description">Спеціальні / бойові завдання (знаменник — календарні дні місяця)</div>
-                        </div>
-                        <div class="category-option" data-value="50000">
-                            <div class="category-title">50 000 грн/міс</div>
-                            <div class="category-description">Управління у складі органів військового управління</div>
-                        </div>
-                        <div class="category-option" data-value="100000">
-                            <div class="category-title">100 000 грн/міс</div>
-                            <div class="category-description">Безпосередня участь у бойових діях</div>
+                    <h2 class="section-title">ДКВС · пенсійна довідка</h2>
+                    <form id="dkvsForm">
+                        <div class="inputs-grid">
+                            <div>
+                                <label for="dkvsMonth">Період</label>
+                                <select id="dkvsMonth" name="month">
+                                    <option value="2024-01">Січень 2024</option>
+                                    <option value="2025-01">Січень 2025</option>
+                                    <option value="2025-06">Червень 2025</option>
+                                    <option value="2026-01" selected>Січень 2026</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="dkvsPosition">Посада</label>
+                                <select id="dkvsPosition" name="position"></select>
+                            </div>
                         </div>
 
-                        <div class="form-group" style="margin-top: 12px; margin-bottom: 6px;">
-                            <label for="combatDays">Днів виконання завдань у місяці (знаменник = днів у місяці):</label>
-                            <input type="number" id="combatDays" min="0" max="31" step="1" value="0">
-                        </div>
-                        <label class="checkbox-row">
-                            <input type="checkbox" id="include70kReward">
-                            <span>Врахувати одноразову винагороду +70 000 грн за кожні 30 сумарних днів на ЛБЗ (ПКМУ № 419 з 01.04.2024)</span>
+                        <div id="dkvsNotice" class="notice-banner" hidden></div>
+
+                        <label class="checkbox-row" style="margin-bottom: 12px;">
+                            <input type="checkbox" id="dkvsManualMode" name="manualMode">
+                            <span>Ввести ставки ОПС і премії вручну</span>
                         </label>
-                    </div>
 
-                    <button class="btn-calculate" id="calculateBtn">РОЗРАХУВАТИ</button>
-                </div>
-            </div>
-
-            <div class="results-section" id="resultsSection">
-                <h2 class="results-title">Результати розрахунку</h2>
-                <div id="ruleBanner" class="rule-banner"></div>
-                <div class="results-grid" id="resultsGrid"></div>
-
-                <div class="period-section">
-                    <h3 class="period-title">Розрахунок грошового забезпечення за період</h3>
-                    <div class="preset-row">
-                        <button type="button" class="preset-btn" data-start="2023-05-19" data-end="2023-05-19">19.05.2023</button>
-                        <button type="button" class="preset-btn" data-start="2023-05-20" data-end="2023-05-20">20.05.2023</button>
-                        <button type="button" class="preset-btn" data-start="2023-05-01" data-end="2023-05-31">Травень 2023</button>
-                        <button type="button" class="preset-btn" data-start="2024-02-10" data-end="2024-02-15">10–15.02.2024 (6 дн.)</button>
-                        <button type="button" class="preset-btn" data-start="2024-01-31" data-end="2024-03-01">31.01–01.03.2024 (1+29+1)</button>
-                    </div>
-                    <div id="periodError" class="error-banner" role="alert"></div>
-                    <div class="period-form">
-                        <div class="form-group">
-                            <label for="startDate">Дата початку (включно):</label>
-                            <input type="date" id="startDate" min="2018-03-01" max="2026-12-31" value="2023-05-01">
+                        <div id="dkvsManualFields" class="inputs-grid" hidden>
+                            <div>
+                                <label for="dkvsManualSpecial">Надбавка за особливості служби, %</label>
+                                <input id="dkvsManualSpecial" name="manualSpecialRate" type="number" min="0" max="500" step="0.1" placeholder="Напр. 50">
+                            </div>
+                            <div>
+                                <label for="dkvsManualPremium">Щомісячна премія, %</label>
+                                <input id="dkvsManualPremium" name="manualPremiumRate" type="number" min="0" max="2000" step="0.1" placeholder="Напр. 263.2">
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="endDate">Дата завершення (включно):</label>
-                            <input type="date" id="endDate" min="2018-03-01" max="2026-12-31" value="2023-05-31">
+
+                        <div class="inputs-grid">
+                            <div>
+                                <label for="dkvsSalary">Посадовий оклад, грн</label>
+                                <input id="dkvsSalary" name="salary" type="number" min="0.01" step="0.01" required>
+                            </div>
+                            <div>
+                                <label for="dkvsRank">Оклад за спеціальним званням, грн</label>
+                                <input id="dkvsRank" name="rank" type="number" min="0" step="0.01" required>
+                            </div>
+                            <div>
+                                <label for="dkvsSeniority">Надбавка за вислугу, %</label>
+                                <input id="dkvsSeniority" name="seniority" type="number" min="0" max="100" step="0.01" required>
+                            </div>
                         </div>
-                    </div>
-                    <button class="btn-calculate" id="calculatePeriodBtn">РОЗРАХУВАТИ ЗА ПЕРІОД</button>
-                    <div class="period-result" id="periodResult">
-                        <h4 class="period-result-title">Результат розрахунку за період</h4>
-                        <div class="period-grid" id="periodGrid"></div>
-                    </div>
+
+                        <div id="dkvsError" class="error-banner" role="alert"></div>
+                        <button type="submit" class="btn-calculate">РОЗРАХУВАТИ</button>
+                    </form>
                 </div>
 
-                <div class="year-comparison">
-                    <h3>Порівняння за роками (станом на 1 січня / поточний режим бази)</h3>
-                    <div class="years-grid" id="yearsComparison"></div>
+                <div id="dkvsResult" class="results-section" aria-live="polite">
+                    <h2 class="results-title" id="dkvsResultTitle">Результати розрахунку</h2>
+                    <div class="dkvs-components">
+                        <dl id="dkvsComponents"></dl>
+                    </div>
+                    <div id="dkvsCapNotice" class="notice-banner" hidden></div>
                 </div>
 
-                <div class="note-box">
-                    <div class="note-title">⚠️ Методика та нормативні джерела</div>
-                    <div class="note-content">
-                        <p><strong>Оклади (постанова КМУ № 704, ПКМУ № 481):</strong> обчислюються множенням базової розрахункової величини на тарифні коефіцієнти (Додаток 1 і Додаток 14) із заокругленням до 10 грн (до 4,99 грн відкидаються, від 5 грн — до 10 грн). З <strong>20.05.2023</strong> постановою КМУ № 481 у пункті 4 постанови № 704 закріплено базу <strong>1 762 грн</strong>; сценарій за ПМПО відповідного року доступний для порівняння.</p>
-                        <p style="margin-top: 8px;"><strong>Надбавка за вислугу років (НВР):</strong> 1–5 р: 25% | 5–10 р: 30% | 10–15 р: 35% | 15–20 р: 40% | 20–25 р: 45% | 25+ р: 50% від (ПО + ОВЗ).</p>
-                        <p style="margin-top: 8px;"><strong>НОПС (розд. VI наказу МОУ № 260):</strong> 65% × коефіцієнт особливих умов (із заокругленням % вгору до 1 знака після коми) від (ПО + ОВЗ + НВР).</p>
-                        <p style="margin-top: 8px;"><strong>Неповний місяць та бойові виплати:</strong> місячне ГЗ і додаткові винагороди 30/50/100 тис. грн за ПКМУ № 168 діляться на фактичну кількість календарних днів у конкретному місяці (28, 29 у високосному лютому, 30 або 31). Одноразова виплата 70 000 грн рахується за кожні 30 накопичених днів.</p>
+                <details class="methodology-details">
+                    <summary>Джерела та методика</summary>
+                    <div class="methodology-body">
+                        <p><strong>Спільна вибірка ДКВС:</strong> Департамент з питань виконання кримінальних покарань та міжрегіональні управління з питань виконання кримінальних покарань Міністерства юстиції.</p>
+                        <p><strong>Звірені таблиці (стор. 1 кожної):</strong> <code>MRY_01.2024.pdf</code> (січень 2024), <code>MRY_01.2025.pdf</code> (січень 2025), <code>MRY_06.2025.pdf</code> (червень 2025 — 14 рядків, без посади начальника Департаменту / міжрегіонального управління), <code>MRY_01.2026.pdf</code> (січень 2026). Супровідний лист Мін’юсту від <code>26.05.2026 № 76733/16.3.2/32-26</code> (стор. 1–2).</p>
+                        <p><strong>Бази та формула:</strong> оклади обчислено з розміру <code>1 762 грн</code> за п. 4 постанови КМУ № 704 (примітка <code>*</code>). Надбавка за вислугу — від <code>(ПО + ОЗ)</code>; ОПС (кол. 3) — від <code>(ПО + ОЗ + вислуга)</code>; премія (кол. 4) — від <code>ПО</code>.</p>
+                        <p><strong>Межа 50% ОПС:</strong> згідно з п. 1 глави 5 розділу II Порядку № 925/5, Порядком № 45 (постанова КМУ від 13.02.2008 № 45) та листом Мін’юсту від <code>05.06.2026 № 83264/16.3.2/11-26</code> (стор. 1), у разі підготовки на виконання рішень судових інстанцій довідок про грошове забезпечення для перерахунку пенсій особам, які проходили службу в ДКВС і яким призначена пенсія за Законом № 2262-XII, розмір ОПС у довідці не повинен перевищувати 50%.</p>
                     </div>
+                </details>
+            </section>
+
+            <!-- Вкладка: Інші органи (ручне введення) -->
+            <section id="panel-agency" class="tab-panel" role="tabpanel" hidden>
+                <div class="input-section">
+                    <h2 class="section-title" id="agencyTitle">Орган</h2>
+                    <div id="agencyNotice" class="notice-banner"></div>
+
+                    <form id="agencyForm">
+                        <div class="form-group">
+                            <label for="agencyPeriod">Період</label>
+                            <select id="agencyPeriod" name="period">
+                                <option value="2024-01">Січень 2024</option>
+                                <option value="2025-01">Січень 2025</option>
+                                <option value="2025-06">Червень 2025</option>
+                                <option value="2026-01" selected>Січень 2026</option>
+                            </select>
+                        </div>
+
+                        <div class="inputs-grid">
+                            <div>
+                                <label for="agencySalary">Посадовий оклад, грн</label>
+                                <input id="agencySalary" name="salary" type="number" min="0.01" step="0.01" required>
+                            </div>
+                            <div>
+                                <label for="agencyRank">Оклад за спеціальним званням, грн</label>
+                                <input id="agencyRank" name="rank" type="number" min="0" step="0.01" required>
+                            </div>
+                            <div>
+                                <label for="agencySeniority">Надбавка за вислугу, %</label>
+                                <input id="agencySeniority" name="seniority" type="number" min="0" max="100" step="0.01" required>
+                            </div>
+                        </div>
+
+                        <div class="inputs-grid">
+                            <div>
+                                <label for="agencySpecialRate">Надбавка за особливості служби, %</label>
+                                <input id="agencySpecialRate" name="specialRate" type="number" min="0" max="500" step="0.1" required placeholder="Введіть %">
+                            </div>
+                            <div>
+                                <label for="agencyPremiumRate">Щомісячна премія, %</label>
+                                <input id="agencyPremiumRate" name="premiumRate" type="number" min="0" max="2000" step="0.1" required placeholder="Введіть %">
+                            </div>
+                        </div>
+
+                        <div id="agencyError" class="error-banner" role="alert"></div>
+                        <button type="submit" class="btn-calculate">РОЗРАХУВАТИ</button>
+                    </form>
                 </div>
-            </div>
+
+                <div id="agencyResult" class="results-section" aria-live="polite">
+                    <h2 class="results-title" id="agencyResultTitle">Розрахунок за введеними ставками</h2>
+                    <div class="dkvs-components">
+                        <dl id="agencyComponents"></dl>
+                    </div>
+                    <div id="agencyCapNotice" class="notice-banner" hidden></div>
+                </div>
+
+                <details class="methodology-details">
+                    <summary>Джерела та методика</summary>
+                    <div class="methodology-body" id="agencyMethodologyBody"></div>
+                </details>
+            </section>
         </div>
 
         <footer>
-            <p>Адвокат Дмитро Лапоша <span class="flag"></span> Захищаємо права військовослужбовців</p>
-            <p style="margin-top: 6px; font-size: 13px;">© 2026 Калькулятор грошового забезпечення ЗСУ та ДКВС</p>
+            <p>Адвокат Дмитро Лапоша <span class="flag"></span> Калькулятор грошового забезпечення</p>
         </footer>
     </div>
 
     <script>
         let selectedCombatCategory = 0;
+        let activeAgencyId = 'mou';
 
         function el(id) {
             return document.getElementById(id);
@@ -872,6 +1062,10 @@
                 minimumFractionDigits: decimals,
                 maximumFractionDigits: decimals
             }).format(num);
+        }
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('uk-UA', { style: 'currency', currency: 'UAH' }).format(num);
         }
 
         function showError(bannerId, message) {
@@ -885,7 +1079,54 @@
             box.classList.add('active');
         }
 
-        function readFormParams() {
+        /* ---------- Навігація вкладками органів ---------- */
+        function buildAgencyTabs() {
+            const nav = el('agencyTabs');
+            nav.replaceChildren(...DkvsCalculator.AGENCIES.map(agency => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'agency-tab';
+                btn.id = `tab-${agency.id}`;
+                btn.setAttribute('role', 'tab');
+                btn.setAttribute('aria-selected', 'false');
+                btn.dataset.agency = agency.id;
+                btn.textContent = agency.tabLabel;
+                btn.addEventListener('click', () => activateTab(agency.id, true));
+                return btn;
+            }));
+        }
+
+        function activateTab(agencyId, updateHistory) {
+            const agency = DkvsCalculator.AGENCIES.find(a => a.id === agencyId) || DkvsCalculator.AGENCIES[0];
+            activeAgencyId = agency.id;
+
+            document.querySelectorAll('.agency-tab').forEach(btn => {
+                const isActive = btn.dataset.agency === agency.id;
+                btn.classList.toggle('active', isActive);
+                btn.setAttribute('aria-selected', String(isActive));
+            });
+
+            el('panel-mou').hidden = agency.id !== 'mou';
+            el('panel-dkvs').hidden = agency.id !== 'dkvs';
+            el('panel-agency').hidden = agency.id === 'mou' || agency.id === 'dkvs';
+
+            if (agency.id !== 'mou' && agency.id !== 'dkvs') {
+                renderManualAgencyPanel(agency);
+            }
+
+            if (updateHistory && window.history && typeof window.history.replaceState === 'function') {
+                const url = new URL(window.location.href);
+                if (agency.id === 'mou') {
+                    url.searchParams.delete('tab');
+                } else {
+                    url.searchParams.set('tab', agency.id);
+                }
+                window.history.replaceState(null, '', url.toString());
+            }
+        }
+
+        /* ---------- Логіка вкладки МОУ (ЗСУ) ---------- */
+        function readMouParams() {
             const customPremiumRaw = el('customPremium').value.trim();
             return {
                 date: el('calcDate').value,
@@ -898,13 +1139,14 @@
                 specialConditionCoef: Number(el('specialCondition').value),
                 qualificationGrade: el('qualification').value,
                 customPremiumPercent: customPremiumRaw === '' ? null : Number(customPremiumRaw),
+                allowScenarioFallback: el('useScenarioPremium').checked,
                 combatMonthlyRate: selectedCombatCategory,
                 combatDays: Math.max(0, Number(el('combatDays').value) || 0),
                 include70kReward: el('include70kReward').checked
             };
         }
 
-        function toggleServiceCategoryFields() {
+        function toggleMouCategoryFields() {
             const isConscript = el('serviceCategory').value === 'conscript';
             el('contractFields').style.display = isConscript ? 'none' : 'block';
             el('conscriptSalaryGroup').style.display = isConscript ? 'block' : 'none';
@@ -912,78 +1154,131 @@
             el('qualificationGroup').style.display = isConscript ? 'none' : 'block';
         }
 
-        function getPremiumStatusLabel(status) {
-            if (status === 'confirmed') return 'Підтверджена (звірено за першоджерелом МОУ)';
-            if (status === 'manual') return 'Ручне введення (сценарний розрахунок)';
-            return 'Непідтверджена (сценарний розрахунок — відсутній документ МОУ на обраний рік)';
-        }
-
-        function updatePremiumDisplay() {
-            const params = readFormParams();
+        function updateMouPremiumBox() {
+            const params = readMouParams();
             const check = ZsuCalculator.validateSingleDate(params.date);
             if (!check.valid) return;
+
             const info = ZsuCalculator.resolvePremiumRule(
                 params.date,
                 params.tariffCategory,
                 params.experience,
                 params.customPremiumPercent,
-                params.rankCoef
+                params.rankCoef,
+                { allowScenarioFallback: params.allowScenarioFallback }
             );
+
+            const scenarioRow = el('scenarioToggleRow');
+            const scenarioLabel = el('scenarioToggleLabel');
+            const showScenarioToggle = info.verificationStatus === 'missing' || (info.verificationStatus === 'unverified' && !info.isManual);
+            scenarioRow.style.display = showScenarioToggle ? 'flex' : 'none';
+            if (info.scenarioCandidatePercent !== undefined) {
+                scenarioLabel.textContent = `Застосувати сценарну ставку з іншого періоду (${formatNumber(info.scenarioCandidatePercent, info.scenarioCandidatePercent % 1 === 0 ? 0 : 1)}%)`;
+            } else {
+                scenarioLabel.textContent = 'Застосувати сценарну ставку з іншого періоду';
+            }
+
+            if (!info.available) {
+                el('premiumValue').textContent = 'Ставка відсутня';
+                el('premiumDescription').textContent = info.missingMessage;
+                return;
+            }
+
             el('premiumValue').textContent = `${formatNumber(info.percent, info.percent % 1 === 0 ? 0 : 1)}% від ПО`;
-            el('premiumDescription').innerHTML = [
-                `<strong>Статус:</strong> ${getPremiumStatusLabel(info.verificationStatus)}`,
-                `<strong>Джерело:</strong> ${info.source}`,
-                `<strong>Період дії:</strong> ${info.period}`,
-                `<strong>Категорія:</strong> ${info.category}`,
-                `<strong>Діапазон розрядів:</strong> ${info.tariffRange}`,
-                `<strong>База обчислення:</strong> ${info.calculationBase}`,
-                info.note
-            ].join('<br>');
+            if (info.verificationStatus === 'confirmed') {
+                el('premiumDescription').textContent = 'Підтверджена ставка для обраного періоду.';
+            } else if (info.verificationStatus === 'manual') {
+                el('premiumDescription').textContent = 'Розрахунок за введеною ставкою.';
+            } else {
+                el('premiumDescription').textContent = 'Сценарний розрахунок (ставку взято з іншого періоду).';
+            }
         }
 
-        function displayResults(result, comparisonResult) {
+        function calculateMouAllowance() {
+            toggleMouCategoryFields();
+            const params = readMouParams();
+            const check = ZsuCalculator.validateSingleDate(params.date);
+            if (!check.valid) {
+                showError('singleError', check.error);
+                el('resultsSection').classList.remove('active');
+                el('mouMissingBanner').hidden = true;
+                return;
+            }
+            showError('singleError', null);
+            updateMouPremiumBox();
+
+            const result = ZsuCalculator.calculateForDate(params);
+            if (result.missingRate) {
+                el('mouMissingBanner').hidden = false;
+                el('mouMissingBanner').textContent = result.missingMessage;
+                el('resultsSection').classList.remove('active');
+                return;
+            }
+            el('mouMissingBanner').hidden = true;
+
+            let comparisonResult = null;
+            if (params.ruleMode === 'date_rules' && params.date >= ZsuCalculator.KMU_481_START_DATE) {
+                const pmpoAlt = ZsuCalculator.calculateForDate({ ...params, ruleMode: 'pmpo_comparison' });
+                if (!pmpoAlt.missingRate) {
+                    comparisonResult = { label: `ПМПО ${pmpoAlt.base} грн`, total: pmpoAlt.total };
+                }
+            } else if (params.ruleMode === 'pmpo_comparison' && params.date >= ZsuCalculator.KMU_481_START_DATE) {
+                const normAlt = ZsuCalculator.calculateForDate({ ...params, ruleMode: 'date_rules' });
+                if (!normAlt.missingRate) {
+                    comparisonResult = { label: '1 762 грн', total: normAlt.total };
+                }
+            }
+
+            el('mouResultsTitle').textContent = result.isManualPremium
+                ? 'Розрахунок за введеними ставками'
+                : (result.isScenarioPremium ? 'Сценарний розрахунок' : 'Результати розрахунку');
+
             const banner = el('ruleBanner');
             banner.classList.toggle('warning', Boolean(result.isComparisonScenario || result.combatWarning || result.isScenarioPremium));
-            let bannerHtml = `<strong>Застосоване правило на ${ZsuCalculator.formatDisplayDate(result.date)}:</strong> ${result.ruleLabel}.<br><strong>Премія:</strong> ${getPremiumStatusLabel(result.premiumVerificationStatus)} · Джерело: ${result.premiumSource} · Період: ${result.premiumPeriod} · Діапазон: ${result.premiumTariffRange} · База: ${result.premiumCalculationBase}.`;
+            const statusText = result.isManualPremium
+                ? 'Розрахунок за введеними ставками'
+                : (result.isScenarioPremium ? 'Сценарний розрахунок' : 'Підтверджена ставка');
+            let bannerHtml = `<strong>${ZsuCalculator.formatDisplayDate(result.date)}:</strong> база окладів ${formatNumber(result.base, 0)} грн · ${statusText}.`;
             if (result.combatWarning) {
-                bannerHtml += `<br><strong>Увага:</strong> ${result.combatWarning}`;
+                bannerHtml += ` <strong>Увага:</strong> ${result.combatWarning}`;
             }
             banner.innerHTML = bannerHtml;
 
             const rankSelect = el('rank');
             const rankText = rankSelect.options[rankSelect.selectedIndex]?.text || '';
             const cards = [
-                `<div class="result-card"><div class="result-label">Дата та днів у місяці</div><div class="result-value">${ZsuCalculator.formatDisplayDate(result.date)}</div><div class="result-sub">Календарних днів у місяці: ${result.daysInMonth}</div></div>`,
-                `<div class="result-card"><div class="result-label">Розрахункова база</div><div class="result-value">${formatNumber(result.base, 0)} грн</div><div class="result-sub">${result.isStatutory481CapActive ? 'Фіксована база ПКМУ № 481' : 'База ПМПО / редакції № 704'}</div></div>`,
-                `<div class="result-card"><div class="result-label">Посадовий оклад (ПО)</div><div class="result-value">${formatNumber(result.po, 0)} грн</div><div class="result-sub">${result.serviceCategory === 'conscript' ? 'Введено вручну' : `Тарифний коеф. ${ZsuCalculator.TARIFF_COEFFICIENTS[Number(el('tariffCategory').value)]}`}</div></div>`
+                `<div class="result-card"><div class="result-label">Розрахункова база</div><div class="result-value">${formatNumber(result.base, 0)} грн</div><div class="result-sub">${result.daysInMonth} к. дн. у місяці</div></div>`,
+                `<div class="result-card"><div class="result-label">Посадовий оклад (ПО)</div><div class="result-value">${formatNumber(result.po, 0)} грн</div></div>`
             ];
 
             if (result.serviceCategory !== 'conscript') {
                 cards.push(
                     `<div class="result-card"><div class="result-label">Оклад за званням (ОВЗ)</div><div class="result-value">${formatNumber(result.ovz, 0)} грн</div><div class="result-sub">${rankText}</div></div>`,
                     `<div class="result-card"><div class="result-label">Надбавка за вислугу (НВР)</div><div class="result-value">${formatNumber(result.nvr, 2)} грн</div><div class="result-sub">${(result.expPercent * 100).toFixed(0)}% від (ПО + ОВЗ)</div></div>`,
-                    `<div class="result-card"><div class="result-label">НОПС (особливі умови)</div><div class="result-value">${formatNumber(result.nops, 2)} грн</div><div class="result-sub">${formatNumber(result.nopsPercent, 1)}% від (ПО + ОВЗ + НВР)</div></div>`,
-                    `<div class="result-card"><div class="result-label">Премія (${formatNumber(result.premiumPercent, 1)}% від ПО)${result.isScenarioPremium ? ' · сценарно' : ''}</div><div class="result-value">${formatNumber(result.premium, 2)} грн</div><div class="result-sub">${getPremiumStatusLabel(result.premiumVerificationStatus)}. ${result.premiumNote}</div></div>`
+                    `<div class="result-card"><div class="result-label">НОПС</div><div class="result-value">${formatNumber(result.nops, 2)} грн</div><div class="result-sub">${formatNumber(result.nopsPercent, 1)}% від (ПО + ОВЗ + НВР)</div></div>`,
+                    `<div class="result-card"><div class="result-label">Щомісячна премія (${formatNumber(result.premiumPercent, 1)}%)</div><div class="result-value">${formatNumber(result.premium, 2)} грн</div></div>`
                 );
             }
 
             if (result.qualificationAmount > 0) {
-                cards.push(`<div class="result-card"><div class="result-label">Надбавка за кваліфікацію</div><div class="result-value">${formatNumber(result.qualificationAmount, 2)} грн</div><div class="result-sub">${result.qualificationPercent}% від ПО (розд. VIII № 260)</div></div>`);
+                cards.push(`<div class="result-card"><div class="result-label">Надбавка за кваліфікацію</div><div class="result-value">${formatNumber(result.qualificationAmount, 2)} грн</div><div class="result-sub">${result.qualificationPercent}% від ПО</div></div>`);
             }
 
             cards.push(`<div class="result-card"><div class="result-label">Базове місячне ГЗ</div><div class="result-value">${formatNumber(result.baseTotal, 2)} грн</div><div class="result-sub">Денна ставка: ${formatNumber(result.baseTotal / result.daysInMonth, 2)} грн/день</div></div>`);
 
             if (result.combatPayments > 0) {
-                cards.push(`<div class="result-card"><div class="result-label">Додаткова винагорода (№ 168)</div><div class="result-value">${formatNumber(result.combatPayments, 2)} грн</div><div class="result-sub">${result.effectiveCombatDays} / ${result.combatDenominator} дн.${result.combat70kPart > 0 ? ` + 70k (${formatNumber(result.combat70kPart, 0)} грн)` : ''}</div></div>`);
+                cards.push(`<div class="result-card"><div class="result-label">Додаткова винагорода</div><div class="result-value">${formatNumber(result.combatPayments, 2)} грн</div><div class="result-sub">${result.effectiveCombatDays} / ${result.combatDenominator} дн.</div></div>`);
             }
 
             cards.push(`<div class="result-card total"><div class="result-label">ЗАГАЛЬНА СУМА ЗА МІСЯЦЬ</div><div class="result-value">${formatNumber(result.total, 2)} грн</div>${comparisonResult ? `<div class="result-sub">Порівняння (${comparisonResult.label}): ${formatNumber(comparisonResult.total, 2)} грн</div>` : ''}</div>`);
 
             el('resultsGrid').innerHTML = cards.join('');
+            calculateYearComparison();
+            el('resultsSection').classList.add('active');
         }
 
         function calculateYearComparison() {
-            const params = readFormParams();
+            const params = readMouParams();
             const currentCheck = ZsuCalculator.validateSingleDate(params.date);
             if (!currentCheck.valid) return;
             const currentYear = currentCheck.parsed.year;
@@ -994,13 +1289,14 @@
                 const compareDate = year === currentYear ? params.date : `${year}-06-01`;
                 const res = ZsuCalculator.calculateForDate({ ...params, date: compareDate, experience: exp });
                 const isActive = year === currentYear;
+                const amountHtml = res.missingRate
+                    ? '<div class="year-amount" style="font-size:13px;color:#b45309;">Ставка відсутня</div>'
+                    : `<div class="year-amount">${formatNumber(res.total, 0)} грн</div>`;
                 return `
                     <div class="year-item ${isActive ? 'active' : ''}" data-date="${compareDate}">
                         <div class="year-label">${year} рік</div>
-                        <div class="year-amount">${formatNumber(res.total, 0)} грн</div>
-                        <div style="font-size: 12px; color: #475569; margin-top: 4px;">
-                            база: ${formatNumber(res.base, 0)} грн | стаж: ${exp} р.
-                        </div>
+                        ${amountHtml}
+                        <div style="font-size: 12px; color: #475569; margin-top: 3px;">база: ${formatNumber(res.base, 0)} грн</div>
                     </div>
                 `;
             });
@@ -1009,13 +1305,13 @@
             document.querySelectorAll('.year-item').forEach(item => {
                 item.addEventListener('click', function () {
                     el('calcDate').value = this.getAttribute('data-date');
-                    calculateAllowance();
+                    calculateMouAllowance();
                 });
             });
         }
 
         function calculatePeriodAmount() {
-            const params = readFormParams();
+            const params = readMouParams();
             const period = ZsuCalculator.calculatePeriod({
                 ...params,
                 startDate: el('startDate').value,
@@ -1035,111 +1331,274 @@
                     <td>${ZsuCalculator.formatDisplayDate(seg.startDate)} – ${ZsuCalculator.formatDisplayDate(seg.endDate)}</td>
                     <td class="num">${seg.days} / ${seg.denominator}</td>
                     <td class="num">${formatNumber(seg.base, 0)} грн</td>
-                    <td>${seg.ruleLabel}</td>
                     <td class="num">${formatNumber(seg.monthlyTotal, 2)} грн</td>
                     <td class="num"><strong>${formatNumber(seg.amount, 2)} грн</strong></td>
                 </tr>
             `).join('');
 
-            const boundaryNote = period.spans481Boundary
-                ? `<div class="rule-banner warning" style="margin-top: 12px;">Період охоплює межу <strong>19–20.05.2023</strong>. Для режиму «За датою» травень 2023 автоматично поділено на відрізки: до 19.05.2023 включно (база ПМПО 2 684 грн) та з 20.05.2023 (база 1 762 грн за постановою КМУ № 481).</div>`
-                : '';
-
             el('periodGrid').innerHTML = `
                 <div class="period-item">
-                    <div class="period-label">Період розрахунку (включно)</div>
+                    <div class="period-label">Період</div>
                     <div class="period-value">${ZsuCalculator.formatDisplayDate(period.startDate)} – ${ZsuCalculator.formatDisplayDate(period.endDate)}</div>
                 </div>
                 <div class="period-item">
-                    <div class="period-label">Тривалість</div>
+                    <div class="period-label">Днів</div>
                     <div class="period-value">${period.totalDays} дн.</div>
-                    <div style="font-size: 12px; color: #475569; margin-top: 4px;">${period.totalMonthsEquivalent.toFixed(4)} міс. еквівалента</div>
                 </div>
                 <div class="period-item">
-                    <div class="period-label">Застосовані бази</div>
+                    <div class="period-label">Бази</div>
                     <div class="period-value">${period.basesApplied.map(b => `${formatNumber(b, 0)} грн`).join(' / ')}</div>
-                </div>
-                <div class="period-item">
-                    <div class="period-label">Середньоденна сума</div>
-                    <div class="period-value">${formatNumber(period.averageDaily, 2)} грн</div>
                 </div>
                 <div class="period-item total">
                     <div class="period-label">СУМА ЗА ПЕРІОД</div>
                     <div class="period-value">${formatNumber(period.totalAmount, 2)} грн</div>
                 </div>
-                <div style="grid-column: 1 / -1;">
-                    ${boundaryNote}
-                    <div style="overflow-x: auto;">
-                        <table class="segments-table">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Відрізок</th>
-                                    <th class="num">Днів / міс.</th>
-                                    <th class="num">База</th>
-                                    <th>Правило</th>
-                                    <th class="num">Місячне ГЗ</th>
-                                    <th class="num">Сума за відрізок</th>
-                                </tr>
-                            </thead>
-                            <tbody>${rowsHtml}</tbody>
-                        </table>
-                    </div>
+                <div style="grid-column: 1 / -1; overflow-x: auto;">
+                    <table class="segments-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Відрізок</th>
+                                <th class="num">Днів / міс.</th>
+                                <th class="num">База</th>
+                                <th class="num">Місячне ГЗ</th>
+                                <th class="num">Сума</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
                 </div>
             `;
-
             el('periodResult').classList.add('active');
         }
 
-        function calculateAllowance() {
-            toggleServiceCategoryFields();
-            const params = readFormParams();
-            const check = ZsuCalculator.validateSingleDate(params.date);
-            if (!check.valid) {
-                showError('singleError', check.error);
-                el('resultsSection').classList.remove('active');
-                return;
+        /* ---------- Логіка вкладки ДКВС ---------- */
+        function syncDkvsSelectionState() {
+            const periodId = el('dkvsMonth').value;
+            const posSelect = el('dkvsPosition');
+            const manualCheck = el('dkvsManualMode');
+            const previous = posSelect.value;
+
+            const positions = DkvsCalculator.getPositionsForPeriod(periodId);
+            posSelect.replaceChildren(new Option('Оберіть посаду', ''));
+            positions.forEach(item => {
+                const suffix = item.hasRate ? '' : ' (ставка відсутня)';
+                posSelect.add(new Option(`${item.title}${suffix}`, String(item.index)));
+            });
+            if (previous !== '' && positions.some(p => String(p.index) === previous)) {
+                posSelect.value = previous;
+            } else {
+                posSelect.selectedIndex = 0;
             }
-            showError('singleError', null);
-
-            updatePremiumDisplay();
-            const result = ZsuCalculator.calculateForDate(params);
-
-            let comparisonResult = null;
-            if (params.ruleMode === 'date_rules' && params.date >= ZsuCalculator.KMU_481_START_DATE) {
-                const pmpoAlt = ZsuCalculator.calculateForDate({ ...params, ruleMode: 'pmpo_comparison' });
-                comparisonResult = { label: `за ПМПО ${pmpoAlt.base} грн`, total: pmpoAlt.total };
-            } else if (params.ruleMode === 'pmpo_comparison' && params.date >= ZsuCalculator.KMU_481_START_DATE) {
-                const normAlt = ZsuCalculator.calculateForDate({ ...params, ruleMode: 'date_rules' });
-                comparisonResult = { label: 'за нормою № 481 — 1 762 грн', total: normAlt.total };
-            }
-
-            displayResults(result, comparisonResult);
-            calculateYearComparison();
-            el('resultsSection').classList.add('active');
+            updateDkvsNoticeAndInputs(manualCheck.checked);
         }
 
-        function populateSelects() {
-            const rankSelect = el('rank');
-            rankSelect.innerHTML = ZsuCalculator.RANK_OPTIONS.map(r =>
+        function updateDkvsNoticeAndInputs(manualRequested) {
+            const periodId = el('dkvsMonth').value;
+            const posIndex = el('dkvsPosition').value;
+            const notice = el('dkvsNotice');
+            const manualFields = el('dkvsManualFields');
+            const manualSpecial = el('dkvsManualSpecial');
+            const manualPremium = el('dkvsManualPremium');
+
+            el('dkvsResult').classList.remove('active');
+            showError('dkvsError', null);
+
+            if (manualRequested) {
+                manualFields.hidden = false;
+                manualSpecial.required = true;
+                manualPremium.required = true;
+                notice.hidden = false;
+                notice.textContent = 'Увімкнено ручне введення ставок ОПС та премії.';
+                return;
+            }
+
+            if (posIndex === '') {
+                manualFields.hidden = true;
+                manualSpecial.required = false;
+                manualPremium.required = false;
+                notice.hidden = true;
+                return;
+            }
+
+            const check = DkvsCalculator.checkRatesAvailability('dkvs', periodId, posIndex);
+            if (!check.available) {
+                manualFields.hidden = false;
+                manualSpecial.required = true;
+                manualPremium.required = true;
+                notice.hidden = false;
+                notice.textContent = check.message;
+                return;
+            }
+
+            manualFields.hidden = true;
+            manualSpecial.required = false;
+            manualPremium.required = false;
+            notice.hidden = true;
+        }
+
+        function renderComponentsList(dlElement, calc, percentageFmt, isCapApplied) {
+            const rows = [
+                ['Посадовий оклад', calc.salary, false],
+                ['Оклад за спеціальним званням', calc.rank, false],
+                [`Надбавка за вислугу`, calc.seniorityAmount, false],
+                [`Надбавка за особливості служби (${percentageFmt.format(calc.appliedSpecialRate)} %${isCapApplied ? `, у таблиці ${percentageFmt.format(calc.publishedSpecialRate)} %` : ''})`, calc.specialAmount, false],
+                [`Щомісячна премія (${percentageFmt.format(calc.premiumRate)} %)`, calc.premiumAmount, false],
+                ['Разом', calc.total, true]
+            ];
+
+            dlElement.replaceChildren(...rows.map(([labelText, amount, isTotal]) => {
+                const row = document.createElement('div');
+                if (isTotal) row.className = 'total-row';
+                const dt = document.createElement('dt');
+                const dd = document.createElement('dd');
+                dt.textContent = labelText;
+                dd.textContent = formatCurrency(amount);
+                row.append(dt, dd);
+                return row;
+            }));
+        }
+
+        function handleDkvsSubmit(event) {
+            event.preventDefault();
+            showError('dkvsError', null);
+            const periodId = el('dkvsMonth').value;
+            const posIndex = el('dkvsPosition').value;
+            const isManualMode = el('dkvsManualMode').checked;
+            const availability = DkvsCalculator.checkRatesAvailability('dkvs', periodId, posIndex);
+            const useManualRates = isManualMode || !availability.available;
+
+            let specialRate;
+            let premiumRate;
+            if (useManualRates) {
+                const spRaw = el('dkvsManualSpecial').value.trim();
+                const prRaw = el('dkvsManualPremium').value.trim();
+                if (spRaw === '' || prRaw === '') {
+                    showError('dkvsError', availability.available ? 'Введіть відсотки надбавки та премії.' : availability.message);
+                    return;
+                }
+                specialRate = Number(spRaw);
+                premiumRate = Number(prRaw);
+            } else {
+                specialRate = availability.entry.publishedSpecialRate;
+                premiumRate = availability.entry.premiumRate;
+            }
+
+            try {
+                const calc = DkvsCalculator.calculateAllowance({
+                    salary: el('dkvsSalary').valueAsNumber,
+                    rank: el('dkvsRank').valueAsNumber,
+                    seniority: el('dkvsSeniority').valueAsNumber,
+                    publishedSpecialRate: specialRate,
+                    premiumRate,
+                    applyCap50: true
+                });
+
+                const percentageFmt = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
+                el('dkvsResultTitle').textContent = useManualRates
+                    ? 'Розрахунок за введеними ставками'
+                    : 'Результати розрахунку';
+                renderComponentsList(el('dkvsComponents'), calc, percentageFmt, calc.capApplied);
+
+                const capNotice = el('dkvsCapNotice');
+                capNotice.hidden = !calc.capApplied;
+                if (calc.capApplied) {
+                    capNotice.textContent = `У таблиці зазначено ${percentageFmt.format(calc.publishedSpecialRate)} %, застосовано межу ${DkvsCalculator.SPECIAL_RATE_CAP} % (довідково без обмеження: ${formatCurrency(calc.uncappedTotal)}).`;
+                }
+                el('dkvsResult').classList.add('active');
+            } catch (err) {
+                showError('dkvsError', err.message);
+            }
+        }
+
+        /* ---------- Логіка вкладок інших органів ---------- */
+        function renderManualAgencyPanel(agency) {
+            el('agencyTitle').textContent = agency.fullName;
+            const check = DkvsCalculator.checkRatesAvailability(agency.id, el('agencyPeriod').value, null);
+            el('agencyNotice').textContent = check.message;
+
+            // Ізоляція: при перемиканні органу очищаємо попередній результат та помилки
+            el('agencyResult').classList.remove('active');
+            el('agencyComponents').replaceChildren();
+            el('agencyCapNotice').hidden = true;
+            showError('agencyError', null);
+
+            const body = el('agencyMethodologyBody');
+            body.replaceChildren(
+                ...agency.sources.map(src => {
+                    const p = document.createElement('p');
+                    p.textContent = `Джерело: ${src}`;
+                    return p;
+                }),
+                (() => {
+                    const p = document.createElement('p');
+                    p.textContent = agency.methodologyNote;
+                    return p;
+                })()
+            );
+        }
+
+        function handleAgencySubmit(event) {
+            event.preventDefault();
+            showError('agencyError', null);
+
+            const spRaw = el('agencySpecialRate').value.trim();
+            const prRaw = el('agencyPremiumRate').value.trim();
+            if (spRaw === '' || prRaw === '') {
+                showError('agencyError', 'Введіть відсотки надбавки та щомісячної премії.');
+                return;
+            }
+
+            try {
+                const calc = DkvsCalculator.calculateAllowance({
+                    salary: el('agencySalary').valueAsNumber,
+                    rank: el('agencyRank').valueAsNumber,
+                    seniority: el('agencySeniority').valueAsNumber,
+                    publishedSpecialRate: Number(spRaw),
+                    premiumRate: Number(prRaw),
+                    applyCap50: true
+                });
+
+                const percentageFmt = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
+                el('agencyResultTitle').textContent = 'Розрахунок за введеними ставками';
+                renderComponentsList(el('agencyComponents'), calc, percentageFmt, calc.capApplied);
+
+                const capNotice = el('agencyCapNotice');
+                capNotice.hidden = !calc.capApplied;
+                if (calc.capApplied) {
+                    capNotice.textContent = `Введено ${percentageFmt.format(calc.publishedSpecialRate)} %, застосовано межу ${DkvsCalculator.SPECIAL_RATE_CAP} % за Порядком № 925/5 (без обмеження: ${formatCurrency(calc.uncappedTotal)}).`;
+                }
+                el('agencyResult').classList.add('active');
+            } catch (err) {
+                showError('agencyError', err.message);
+            }
+        }
+
+        function populateMouSelects() {
+            el('rank').innerHTML = ZsuCalculator.RANK_OPTIONS.map(r =>
                 `<option value="${r.coef.toFixed(2)}"${r.code === 'lieutenant' ? ' selected' : ''}>${r.label} (${r.coef.toFixed(2)})</option>`
             ).join('');
 
-            const tariffSelect = el('tariffCategory');
             let html = '';
             for (let i = 1; i <= 60; i++) {
-                html += `<option value="${i}">${i} розряд (коефіцієнт: ${ZsuCalculator.TARIFF_COEFFICIENTS[i].toFixed(2)})</option>`;
+                html += `<option value="${i}">${i} розряд (${ZsuCalculator.TARIFF_COEFFICIENTS[i].toFixed(2)})</option>`;
             }
-            tariffSelect.innerHTML = html;
-            tariffSelect.value = '12';
+            el('tariffCategory').innerHTML = html;
+            el('tariffCategory').value = '12';
         }
 
         document.addEventListener('DOMContentLoaded', function () {
-            populateSelects();
-            calculateAllowance();
-            calculatePeriodAmount();
+            buildAgencyTabs();
+            populateMouSelects();
+            syncDkvsSelectionState();
 
-            el('calculateBtn').addEventListener('click', calculateAllowance);
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialTab = urlParams.get('tab') || 'mou';
+            activateTab(initialTab, false);
+            calculateMouAllowance();
+
+            // МОУ слухачі
+            el('calculateBtn').addEventListener('click', calculateMouAllowance);
             el('calculatePeriodBtn').addEventListener('click', calculatePeriodAmount);
 
             document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -1155,14 +1614,14 @@
                     document.querySelectorAll('.category-option').forEach(o => o.classList.remove('active'));
                     this.classList.add('active');
                     selectedCombatCategory = Number(this.getAttribute('data-value')) || 0;
-                    calculateAllowance();
+                    calculateMouAllowance();
                 });
             });
 
-            ['calcDate', 'ruleMode', 'serviceCategory', 'conscriptSalary', 'rank', 'tariffCategory', 'experience', 'specialCondition', 'qualification', 'customPremium', 'combatDays', 'include70kReward'].forEach(id => {
-                el(id).addEventListener('change', calculateAllowance);
+            ['calcDate', 'ruleMode', 'serviceCategory', 'conscriptSalary', 'rank', 'tariffCategory', 'experience', 'specialCondition', 'qualification', 'customPremium', 'useScenarioPremium', 'combatDays', 'include70kReward'].forEach(id => {
+                el(id).addEventListener('change', calculateMouAllowance);
                 if (id === 'experience' || id === 'customPremium' || id === 'conscriptSalary') {
-                    el(id).addEventListener('input', calculateAllowance);
+                    el(id).addEventListener('input', calculateMouAllowance);
                 }
             });
 
@@ -1170,8 +1629,25 @@
                 const days = Number(this.value);
                 if (days > 31) this.value = '31';
                 if (days < 0) this.value = '0';
-                calculateAllowance();
+                calculateMouAllowance();
             });
+
+            // ДКВС слухачі
+            el('dkvsMonth').addEventListener('change', syncDkvsSelectionState);
+            el('dkvsPosition').addEventListener('change', () => updateDkvsNoticeAndInputs(el('dkvsManualMode').checked));
+            el('dkvsManualMode').addEventListener('change', () => updateDkvsNoticeAndInputs(el('dkvsManualMode').checked));
+            el('dkvsForm').addEventListener('input', () => {
+                el('dkvsResult').classList.remove('active');
+                showError('dkvsError', null);
+            });
+            el('dkvsForm').addEventListener('submit', handleDkvsSubmit);
+
+            // Інші органи слухачі
+            el('agencyForm').addEventListener('input', () => {
+                el('agencyResult').classList.remove('active');
+                showError('agencyError', null);
+            });
+            el('agencyForm').addEventListener('submit', handleAgencySubmit);
         });
     </script>
 </body>
