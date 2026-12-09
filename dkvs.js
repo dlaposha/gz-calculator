@@ -834,6 +834,255 @@
         };
     }
 
+    function findScenarioCandidate(institutionGroup, periodId, personnelCategory, positionId) {
+        const subtab = getSubtabMeta(institutionGroup);
+        const dataset = getGroupDataset(institutionGroup);
+        if (!subtab || !subtab.dataFile || !dataset || !dataset.categories) {
+            return null;
+        }
+        const catId = personnelCategory || subtab.defaultCategory;
+        const category = dataset.categories[catId];
+        if (!category || !category.periods || !positionId) {
+            return null;
+        }
+
+        const orderedIds = Object.keys(PERIODS);
+        const targetIdx = orderedIds.indexOf(periodId);
+        const priorIds = [];
+        const laterIds = [];
+        for (let i = orderedIds.length - 1; i >= 0; i -= 1) {
+            if (orderedIds[i] !== periodId && (targetIdx === -1 || i < targetIdx)) {
+                priorIds.push(orderedIds[i]);
+            }
+        }
+        for (let i = 0; i < orderedIds.length; i += 1) {
+            if (orderedIds[i] !== periodId && targetIdx !== -1 && i > targetIdx) {
+                laterIds.push(orderedIds[i]);
+            }
+        }
+
+        for (const candidatePeriodId of [...priorIds, ...laterIds]) {
+            const entry = lookupRate({
+                agency: 'dkvs',
+                institutionGroup,
+                period: candidatePeriodId,
+                personnelCategory: catId,
+                positionId,
+                applyCap50: true
+            });
+            if (entry && entry.available) {
+                return {
+                    periodId: candidatePeriodId,
+                    periodLabel: entry.periodLabel,
+                    publishedSpecialRate: entry.publishedSpecialRate,
+                    appliedSpecialRate: entry.appliedSpecialRate,
+                    capApplied: entry.capApplied,
+                    premiumRate: entry.premiumRate,
+                    source: entry.source,
+                    page: entry.page
+                };
+            }
+        }
+        return null;
+    }
+
+    function normalizeManualRateInput(value) {
+        if (value === undefined || value === null || value === '') return null;
+        const num = Number(value);
+        return Number.isFinite(num) && num >= 0 ? num : null;
+    }
+
+    function resolveDkvsRates({
+        institutionGroup,
+        periodId,
+        personnelCategory = null,
+        positionId = null,
+        manualSpecialRate = null,
+        manualPremiumRate = null,
+        allowScenarioFallback = false
+    }) {
+        const subtab = getSubtabMeta(institutionGroup);
+        if (!subtab) {
+            return {
+                available: false,
+                mode: 'missing',
+                missingComponents: ['special', 'premium'],
+                missingMessage: 'Невідома група установ ДКВС.',
+                scenarioCandidate: null
+            };
+        }
+
+        const manualSp = normalizeManualRateInput(manualSpecialRate);
+        const manualPr = normalizeManualRateInput(manualPremiumRate);
+        const hasManualSp = manualSp !== null;
+        const hasManualPr = manualPr !== null;
+        const hasAnyManual = hasManualSp || hasManualPr;
+
+        if (!subtab.dataFile) {
+            if (hasManualSp && hasManualPr) {
+                const capApplied = manualSp > SPECIAL_RATE_CAP;
+                return {
+                    available: true,
+                    mode: 'manual',
+                    publishedSpecialRate: manualSp,
+                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
+                    capApplied,
+                    premiumRate: manualPr,
+                    specialSource: 'Введено вручну',
+                    premiumSource: 'Введено вручну',
+                    missingComponents: [],
+                    scenarioCandidate: null
+                };
+            }
+            const missingComponents = [];
+            if (!hasManualSp) missingComponents.push('special');
+            if (!hasManualPr) missingComponents.push('premium');
+            return {
+                available: false,
+                mode: 'missing',
+                missingComponents,
+                missingMessage: `Для установи «${subtab.tabLabel}» таблиця середніх ставок не завантажена. Введіть відомі ставки ОПС та премії вручну.`,
+                scenarioCandidate: null
+            };
+        }
+
+        const loadErr = getGroupLoadError(institutionGroup);
+        if (loadErr || !getGroupDataset(institutionGroup)) {
+            if (hasManualSp && hasManualPr) {
+                const capApplied = manualSp > SPECIAL_RATE_CAP;
+                return {
+                    available: true,
+                    mode: 'manual',
+                    publishedSpecialRate: manualSp,
+                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
+                    capApplied,
+                    premiumRate: manualPr,
+                    specialSource: 'Введено вручну',
+                    premiumSource: 'Введено вручну',
+                    missingComponents: [],
+                    scenarioCandidate: null
+                };
+            }
+            return {
+                available: false,
+                loadFailed: true,
+                mode: 'missing',
+                missingComponents: ['special', 'premium'],
+                missingMessage: loadErr || `Довідник ставок для «${subtab.tabLabel}» ще не завантажено.`,
+                scenarioCandidate: null
+            };
+        }
+
+        if (!positionId) {
+            if (hasManualSp && hasManualPr) {
+                const capApplied = manualSp > SPECIAL_RATE_CAP;
+                return {
+                    available: true,
+                    mode: 'manual',
+                    publishedSpecialRate: manualSp,
+                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
+                    capApplied,
+                    premiumRate: manualPr,
+                    specialSource: 'Введено вручну',
+                    premiumSource: 'Введено вручну',
+                    missingComponents: [],
+                    scenarioCandidate: null
+                };
+            }
+            return {
+                available: false,
+                mode: 'select_position',
+                missingComponents: [],
+                missingMessage: 'Оберіть посаду зі списку.',
+                scenarioCandidate: null
+            };
+        }
+
+        const entry = lookupRate({
+            agency: 'dkvs',
+            institutionGroup,
+            period: periodId,
+            personnelCategory: personnelCategory || subtab.defaultCategory,
+            positionId,
+            applyCap50: true
+        });
+
+        if (entry && entry.available) {
+            const sp = hasManualSp ? manualSp : entry.publishedSpecialRate;
+            const pr = hasManualPr ? manualPr : entry.premiumRate;
+            const capApplied = sp > SPECIAL_RATE_CAP;
+            return {
+                available: true,
+                mode: hasAnyManual ? 'manual' : 'confirmed',
+                publishedSpecialRate: sp,
+                appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : sp,
+                capApplied,
+                premiumRate: pr,
+                entry,
+                specialSource: hasManualSp ? 'Введено вручну' : `${entry.source} (стор. ${entry.page})`,
+                premiumSource: hasManualPr ? 'Введено вручну' : `${entry.source} (стор. ${entry.page})`,
+                missingComponents: [],
+                scenarioCandidate: null
+            };
+        }
+
+        const scenarioCandidate = findScenarioCandidate(institutionGroup, periodId, personnelCategory, positionId);
+        if (hasManualSp && hasManualPr) {
+            const capApplied = manualSp > SPECIAL_RATE_CAP;
+            return {
+                available: true,
+                mode: 'manual',
+                publishedSpecialRate: manualSp,
+                appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
+                capApplied,
+                premiumRate: manualPr,
+                entry,
+                specialSource: 'Введено вручну',
+                premiumSource: 'Введено вручну',
+                missingComponents: [],
+                scenarioCandidate
+            };
+        }
+
+        if (allowScenarioFallback && scenarioCandidate) {
+            const sp = hasManualSp ? manualSp : scenarioCandidate.publishedSpecialRate;
+            const pr = hasManualPr ? manualPr : scenarioCandidate.premiumRate;
+            const capApplied = sp > SPECIAL_RATE_CAP;
+            return {
+                available: true,
+                mode: hasAnyManual ? 'manual' : 'scenario',
+                publishedSpecialRate: sp,
+                appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : sp,
+                capApplied,
+                premiumRate: pr,
+                entry,
+                scenarioCandidate,
+                specialSource: hasManualSp ? 'Введено вручну' : `Сценарій (${scenarioCandidate.periodLabel}, ${scenarioCandidate.source}, стор. ${scenarioCandidate.page})`,
+                premiumSource: hasManualPr ? 'Введено вручну' : `Сценарій (${scenarioCandidate.periodLabel}, ${scenarioCandidate.source}, стор. ${scenarioCandidate.page})`,
+                missingComponents: []
+            };
+        }
+
+        const missingComponents = [];
+        if (!hasManualSp) missingComponents.push('special');
+        if (!hasManualPr) missingComponents.push('premium');
+        const baseMsg = entry && entry.missingMessage
+            ? entry.missingMessage
+            : `Для цієї посади за обраний період ставки відсутні`;
+        const scenarioHint = scenarioCandidate
+            ? ` Введіть відомі ставки вручну або увімкніть сценарний розрахунок.`
+            : ` Введіть відомі ставки вручну.`;
+
+        return {
+            available: false,
+            mode: 'missing',
+            missingComponents,
+            missingMessage: `${baseMsg}.${scenarioHint}`,
+            entry,
+            scenarioCandidate
+        };
+    }
+
     function calculateAllowance({
         salary,
         rank,
@@ -931,6 +1180,8 @@
         getUvpSizoCategories,
         getUvpSizoPositionsForPeriod,
         getUvpSizoRateEntry,
+        findScenarioCandidate,
+        resolveDkvsRates,
         checkRatesAvailability,
         calculateAllowance
     };

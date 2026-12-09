@@ -1,5 +1,7 @@
 *.pdf
 *.zip
 *.bundle
+*.accdb
+*.mdb
 node_modules/
 gz-calculator-sources/

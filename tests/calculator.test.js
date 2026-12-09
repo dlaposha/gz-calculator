@@ -515,3 +515,82 @@ test('loadGroupData reports concise Ukrainian error when JSON fetch fails', asyn
         globalThis.fetch = origFetch;
     }
 });
+
+test('Unified missing-rate resolution, scenario source period, and manual 0% override priority', () => {
+    // ЗСУ: ручний 0% має пріоритет навіть при відсутній ставці 2026 та увімкненому сценарії
+    const zsuMissing = Zsu.resolvePremiumRule('2026-01-01', 12, 5, null, 0.64, { allowScenarioFallback: false });
+    assert.equal(zsuMissing.available, false);
+    assert.equal(zsuMissing.scenarioCandidatePeriod, 'лютий–грудень 2023');
+
+    const zsuManualZero = Zsu.resolvePremiumRule('2026-01-01', 12, 5, 0, 0.64, { allowScenarioFallback: true });
+    assert.equal(zsuManualZero.available, true);
+    assert.equal(zsuManualZero.percent, 0);
+    assert.equal(zsuManualZero.isManual, true);
+    assert.equal(zsuManualZero.verificationStatus, 'manual');
+
+    // ДКВС: findScenarioCandidate шукає лише зіставну ставку тієї самої групи, категорії й посади
+    const deptCandidate = Dkvs.findScenarioCandidate('dept_mru', '2025-06', 'joint', 'head_dept_mru');
+    assert.ok(deptCandidate);
+    assert.equal(deptCandidate.periodId, '2025-01');
+    assert.equal(deptCandidate.periodLabel, 'Січень 2025');
+    assert.equal(deptCandidate.appliedSpecialRate, 50);
+    assert.equal(deptCandidate.premiumRate, 498.9);
+
+    const masterCandidate = Dkvs.findScenarioCandidate('uvp_sizo', '2025-06', 'senior_middle', 'senior_master');
+    assert.ok(masterCandidate);
+    assert.equal(masterCandidate.periodId, '2025-01');
+    assert.equal(masterCandidate.appliedSpecialRate, 50);
+    assert.equal(masterCandidate.premiumRate, 0);
+
+    assert.equal(Dkvs.findScenarioCandidate('academy', '2026-01', null, null), null);
+
+    // resolveDkvsRates: без сценарію і ручного -> missing; зі сценарієм -> scenario; із ручним 0% -> manual
+    const missingDept = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2025-06',
+        personnelCategory: 'joint',
+        positionId: 'head_dept_mru'
+    });
+    assert.equal(missingDept.available, false);
+    assert.equal(missingDept.mode, 'missing');
+    assert.deepEqual(missingDept.missingComponents, ['special', 'premium']);
+
+    const scenarioDept = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2025-06',
+        personnelCategory: 'joint',
+        positionId: 'head_dept_mru',
+        allowScenarioFallback: true
+    });
+    assert.equal(scenarioDept.available, true);
+    assert.equal(scenarioDept.mode, 'scenario');
+    assert.equal(scenarioDept.appliedSpecialRate, 50);
+    assert.equal(scenarioDept.premiumRate, 498.9);
+
+    const manualZeroOverride = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2025-06',
+        personnelCategory: 'joint',
+        positionId: 'head_dept_mru',
+        manualSpecialRate: 0,
+        manualPremiumRate: 0,
+        allowScenarioFallback: true
+    });
+    assert.equal(manualZeroOverride.available, true);
+    assert.equal(manualZeroOverride.mode, 'manual');
+    assert.equal(manualZeroOverride.publishedSpecialRate, 0);
+    assert.equal(manualZeroOverride.appliedSpecialRate, 0);
+    assert.equal(manualZeroOverride.premiumRate, 0);
+
+    const confirmedManualZero = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2025-01',
+        personnelCategory: 'joint',
+        positionId: 'deputy_head_division_in_dir',
+        manualPremiumRate: 0
+    });
+    assert.equal(confirmedManualZero.available, true);
+    assert.equal(confirmedManualZero.mode, 'manual');
+    assert.equal(confirmedManualZero.appliedSpecialRate, 50);
+    assert.equal(confirmedManualZero.premiumRate, 0);
+});
