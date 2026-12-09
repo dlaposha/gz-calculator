@@ -119,25 +119,25 @@
             searchAliases: ['НПУ', 'Нацполіція', 'поліція', 'міліція'],
             status: 'salaries_only',
             hasSalaryDirectory: true,
-            hasVerifiedFormula: false,
+            hasVerifiedFormula: true,
             capApplies: null,
             dataFile: 'npu-salaries.json',
             origin: 'added',
             missingDetails: {
-                salary: 'Оклади: підключено довідник ПО та ОЗ НПУ за постановою КМУ від 11.11.2015 № 988 (Додатки 1, 3–10) із локальної бази.',
-                allowances: 'Надбавки: ставка відсутня (у базі немає підтверджених середніх фактично виплачених ставок надбавки за специфічні умови).',
-                premium: 'Премія: ставка відсутня (відсутні підтверджені середні ставки та фіксована база преміювання за Наказом МВС № 260).',
-                formula: 'Правило обчислення: підсумок ГЗ не формується до підтвердження бази преміювання та середніх ставок.'
+                salary: 'Оклади: підключено довідник ПО та ОЗ НПУ зі звіркою редакцій ПКМУ № 988 (02.12.2015–08.06.2026) у data/npu-salaries.json.',
+                allowances: 'Надбавка за специфічні умови: формулу та межу «до 100%» підтверджено розд. II п. 4 Наказу МВС № 260; середньої ставки в базі немає, вводиться вручну.',
+                premium: 'Щомісячна премія: базу нарахування (ГЗ постійного характеру) підтверджено розд. II п. 12 Наказу МВС № 260 (у ред. № 539); відсоток за положенням про преміювання / довідкою вводиться вручну.',
+                formula: 'Правило обчислення: вислуга за Додатком 11 ПКМУ № 988 (від ПО + ОЗ), специфічні умови (від ПО + ОЗ + вислуга), премія (від ПО + ОЗ + вислуга + специфічні умови).'
             },
             requiredDocuments: [
-                'Листи/довідки підрозділів НПУ та рішення ЄДРСР про середні фактично виплачені розміри надбавки за специфічні умови та премії',
-                'Підтвердження чинної бази преміювання за Наказом МВС від 06.04.2016 № 260 (зі змінами за наказом № 539)'
+                'Індивідуальні накази / довідки органу поліції про розмір надбавки за специфічні умови проходження служби та щомісячної премії або відповідні середні ставки за посадою',
+                'Затверджене положення про преміювання конкретного органу поліції (розд. II п. 12 Наказу МВС № 260)'
             ],
             sources: [
-                'Постанова КМУ від 11.11.2015 № 988 «Про грошове забезпечення поліцейських Національної поліції» (Додатки 1, 3–10 — ПО та ОЗ у data/npu-salaries.json)',
-                'Наказ МВС від 06.04.2016 № 260 (Порядок № 260, Мін’юст № 669/28799)'
+                'Постанова КМУ від 11.11.2015 № 988 «Про грошове забезпечення поліцейських Національної поліції» (Додатки 1, 3–11; ред. 02.12.2015, 26.09.2020 № 865, 10.11.2021 № 1145)',
+                'Наказ МВС від 06.04.2016 № 260 (реєстр. Мін’юсту № 669/28799, у т.ч. Наказ МВС від 17.07.2020 № 539) — розд. II п. 3, п. 4, п. 12'
             ],
-            methodologyNote: 'Для Нацполіції підключено лише довідник посадових окладів і окладів за спеціальними званнями за ПКМУ № 988; надбавки й премія перебувають у стані «Ставка відсутня».'
+            methodologyNote: 'Для НПУ підключено звірений за датами довідник ПО/ОЗ (ПКМУ № 988) та перевірені формули за Наказом МВС № 260 (вислуга, специфічні умови, премія); ставки надбавки за специфічні умови та премії вводяться вручну.'
         },
         {
             id: 'ngu',
@@ -597,6 +597,298 @@
             }));
     }
 
+    const NPU_SENIORITY_BRACKETS = [
+        { id: 'lt1', label: 'До 1 року (0%)', minYears: 0, maxYearsExclusive: 1, rate: 0 },
+        { id: '1_2', label: 'Від 1 до 2 років (5%)', minYears: 1, maxYearsExclusive: 2, rate: 5 },
+        { id: '2_4', label: 'Від 2 до 4 років (10%)', minYears: 2, maxYearsExclusive: 4, rate: 10 },
+        { id: '4_7', label: 'Від 4 до 7 років (15%)', minYears: 4, maxYearsExclusive: 7, rate: 15 },
+        { id: '7_10', label: 'Від 7 до 10 років (20%)', minYears: 7, maxYearsExclusive: 10, rate: 20 },
+        { id: '10_13', label: 'Від 10 до 13 років (25%)', minYears: 10, maxYearsExclusive: 13, rate: 25 },
+        { id: '13_16', label: 'Від 13 до 16 років (30%)', minYears: 13, maxYearsExclusive: 16, rate: 30 },
+        { id: '16_19', label: 'Від 16 до 19 років (35%)', minYears: 16, maxYearsExclusive: 19, rate: 35 },
+        { id: '19_22', label: 'Від 19 до 22 років (40%)', minYears: 19, maxYearsExclusive: 22, rate: 40 },
+        { id: '22_25', label: 'Від 22 до 25 років (45%)', minYears: 22, maxYearsExclusive: 25, rate: 45 },
+        { id: '25plus', label: 'Від 25 років і більше (50%)', minYears: 25, maxYearsExclusive: null, rate: 50 }
+    ];
+
+    function getNpuSeniorityScale() {
+        if (npuSalariesDataset && Array.isArray(npuSalariesDataset.seniorityScale)) {
+            return npuSalariesDataset.seniorityScale.slice();
+        }
+        return NPU_SENIORITY_BRACKETS.slice();
+    }
+
+    function getNpuSeniorityRate(yearsOrScaleId) {
+        const scale = getNpuSeniorityScale();
+        if (typeof yearsOrScaleId === 'string') {
+            const byId = scale.find(item => item.id === yearsOrScaleId);
+            if (byId) return byId.rate;
+            if (yearsOrScaleId.trim() !== '' && Number.isFinite(Number(yearsOrScaleId))) {
+                yearsOrScaleId = Number(yearsOrScaleId);
+            } else {
+                return 0;
+            }
+        }
+        const years = Number(yearsOrScaleId);
+        if (!Number.isFinite(years) || years < 0) {
+            return 0;
+        }
+        const bracket = scale.find(
+            item => years >= item.minYears && (item.maxYearsExclusive === null || years < item.maxYearsExclusive)
+        );
+        return bracket ? bracket.rate : 50;
+    }
+
+    function getNpuEditions() {
+        return npuSalariesDataset && Array.isArray(npuSalariesDataset.editions)
+            ? npuSalariesDataset.editions.slice()
+            : [];
+    }
+
+    function resolveNpuEdition(dateStr) {
+        if (!dateStr || typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr.trim())) {
+            return null;
+        }
+        const cleanDate = dateStr.trim();
+        const editions = getNpuEditions();
+        return editions.find(ed => cleanDate >= ed.effectiveFrom && cleanDate <= ed.effectiveTo) || null;
+    }
+
+    function resolveNpuSalary({
+        date,
+        organCode,
+        regionCode = 0,
+        posCode,
+        rankId
+    }) {
+        if (!npuSalariesDataset) {
+            return {
+                confirmed: false,
+                message: 'Оклад на обрану дату не підтверджено',
+                reason: 'Довідник окладів НПУ не завантажено.',
+                edition: null,
+                annex: null,
+                salary: null,
+                rankSalary: null
+            };
+        }
+
+        const orgNum = Number(organCode);
+        const regNum = Number(regionCode || 0);
+        const posNum = Number(posCode);
+        const organ = npuSalariesDataset.organs.find(o => o.code === orgNum) || null;
+        const region = regNum === 0
+            ? { code: 0, title: 'Загальні / апаратні посади (без територіальної групи)' }
+            : (npuSalariesDataset.regions.find(r => r.code === regNum) || null);
+        const pos = npuSalariesDataset.positions.find(
+            p => p.organCode === orgNum && p.regionCode === regNum && p.posCode === posNum
+        ) || null;
+        const rank = typeof rankId === 'string' && !/^\d+$/.test(rankId)
+            ? (npuSalariesDataset.ranks.find(r => r.title === rankId) || null)
+            : (npuSalariesDataset.ranks.find(r => r.id === Number(rankId)) || null);
+        const annexInfo = npuSalariesDataset.annexMap ? (npuSalariesDataset.annexMap[String(orgNum)] || null) : null;
+
+        if (!organ || !pos || !rank) {
+            return {
+                confirmed: false,
+                message: 'Оклад на обрану дату не підтверджено',
+                reason: 'Не знайдено обраний орган, посаду або спеціальне звання у довіднику.',
+                edition: null,
+                annex: annexInfo,
+                salary: null,
+                rankSalary: rank ? rank.salary : null,
+                organCode: orgNum,
+                organTitle: organ ? organ.title : '',
+                regionCode: regNum,
+                regionTitle: region ? region.title : '',
+                posCode: posNum,
+                posTitle: pos ? pos.title : '',
+                rankId: rank ? rank.id : null,
+                rankTitle: rank ? rank.title : ''
+            };
+        }
+
+        const edition = resolveNpuEdition(date);
+        const posKey = `${orgNum}:${regNum}:${pos.posCode}`;
+        const baseResult = {
+            edition,
+            annex: annexInfo,
+            organCode: orgNum,
+            organTitle: organ.title,
+            regionCode: regNum,
+            regionTitle: region ? region.title : '',
+            posCode: pos.posCode,
+            posTitle: pos.title,
+            posKey,
+            rankId: rank.id,
+            rankTitle: rank.title,
+            snapshotSalary: pos.salary,
+            rankSalary: rank.salary
+        };
+
+        if (!edition) {
+            return {
+                ...baseResult,
+                confirmed: false,
+                message: 'Оклад на обрану дату не підтверджено',
+                reason: 'Обрана дата поза діапазоном звірених редакцій ПКМУ № 988 (02.12.2015 – 08.06.2026).'
+            };
+        }
+
+        if (annexInfo && Array.isArray(edition.unconfirmedAnnexes) && edition.unconfirmedAnnexes.includes(annexInfo.annexNumber)) {
+            return {
+                ...baseResult,
+                confirmed: false,
+                message: 'Оклад на обрану дату не підтверджено',
+                reason: edition.unconfirmedAnnexReason || `${annexInfo.annex} змінювався у цій редакції та не підтверджений наявним знімком.`
+            };
+        }
+
+        if (Array.isArray(edition.excludedPosKeys) && edition.excludedPosKeys.includes(posKey)) {
+            return {
+                ...baseResult,
+                confirmed: false,
+                message: 'Оклад на обрану дату не підтверджено',
+                reason: edition.excludedReason || 'Посада була відсутня у цій редакції ПКМУ № 988.'
+            };
+        }
+
+        const override = edition.positionOverrides ? edition.positionOverrides[posKey] : null;
+        return {
+            ...baseResult,
+            confirmed: true,
+            message: null,
+            salary: override ? override.salary : pos.salary,
+            isOverridden: Boolean(override),
+            rowNote: override ? override.note : null
+        };
+    }
+
+    function calculateNpuAllowance({
+        date,
+        organCode,
+        regionCode = 0,
+        posCode,
+        rankId,
+        seniorityYears = 0,
+        seniorityScaleId = null,
+        specificRate = null,
+        premiumRate = null
+    }) {
+        const spRaw = specificRate === undefined || specificRate === '' ? null : specificRate;
+        const prRaw = premiumRate === undefined || premiumRate === '' ? null : premiumRate;
+        if (spRaw !== null) {
+            const spNum = Number(spRaw);
+            if (!Number.isFinite(spNum) || spNum < 0 || spNum > 100) {
+                throw new Error('Надбавка за специфічні умови за Наказом МВС № 260 має бути від 0 до 100%.');
+            }
+        }
+        if (prRaw !== null) {
+            const prNum = Number(prRaw);
+            if (!Number.isFinite(prNum) || prNum < 0) {
+                throw new Error('Відсоток щомісячної премії не може бути від’ємним.');
+            }
+        }
+
+        const salaryInfo = resolveNpuSalary({ date, organCode, regionCode, posCode, rankId });
+        if (!salaryInfo.confirmed) {
+            return {
+                ok: true,
+                confirmedSalary: false,
+                complete: false,
+                title: 'Оклад на обрану дату не підтверджено',
+                salaryInfo,
+                total: null,
+                knownSubtotal: null,
+                missingItems: [salaryInfo.reason ? `${salaryInfo.message}: ${salaryInfo.reason}` : salaryInfo.message],
+                hasAppliedRules: false,
+                acts: [],
+                formulas: []
+            };
+        }
+
+        const seniorityRate = getNpuSeniorityRate(seniorityScaleId || seniorityYears);
+        const spNorm = normalizeManualRateInput(spRaw);
+        const prNorm = normalizeManualRateInput(prRaw);
+
+        const salaryCents = Math.round(salaryInfo.salary * 100);
+        const rankCents = Math.round(salaryInfo.rankSalary * 100);
+        const seniorityBaseCents = salaryCents + rankCents;
+        const seniorityCents = Math.round(seniorityBaseCents * seniorityRate / 100);
+
+        const specificBaseCents = salaryCents + rankCents + seniorityCents;
+        const specialCents = spNorm !== null ? Math.round(specificBaseCents * spNorm / 100) : null;
+
+        const premiumBaseCents = specialCents !== null ? (salaryCents + rankCents + seniorityCents + specialCents) : null;
+        const premiumCents = (premiumBaseCents !== null && prNorm !== null)
+            ? Math.round(premiumBaseCents * prNorm / 100)
+            : null;
+
+        const missingItems = [];
+        if (spNorm === null) {
+            missingItems.push('Надбавка за специфічні умови проходження служби: ставка відсутня (встановлюється наказом керівника / дозволом МВС / Голови НПУ або за довідкою; введіть відсоток від 0 до 100 вручну).');
+        }
+        if (prNorm === null) {
+            missingItems.push('Щомісячна премія: ставка відсутня (розмір встановлюється наказом керівника відповідно до положення про преміювання та наявного фонду ГЗ або за довідкою; введіть відсоток вручну).');
+        } else if (specialCents === null) {
+            missingItems.push('Щомісячна премія: неможливо обчислити без відсотка надбавки за специфічні умови, оскільки вона входить до бази преміювання.');
+        }
+
+        const complete = specialCents !== null && premiumCents !== null;
+        const totalCents = complete ? (salaryCents + rankCents + seniorityCents + specialCents + premiumCents) : null;
+        const knownSubtotalCents = salaryCents + rankCents + seniorityCents + (specialCents || 0);
+        const isPost539 = Boolean(date && date >= '2020-08-21');
+        const premiumActNote = isPost539
+            ? 'Наказ МВС від 06.04.2016 № 260, розд. II п. 12 (у ред. Наказу МВС від 17.07.2020 № 539, чинна з 21.08.2020)'
+            : 'Наказ МВС від 06.04.2016 № 260, розд. II п. 12 (первинна редакція від 06.04.2016, чинна з 27.05.2016)';
+
+        const acts = [
+            salaryInfo.edition.label,
+            `${salaryInfo.annex ? `${salaryInfo.annex.annex} (${salaryInfo.annex.title})` : 'Схема ПО'}, рядок ${salaryInfo.posCode}: «${salaryInfo.posTitle}»; Додаток 1: «${salaryInfo.rankTitle}»`,
+            'Додаток 11 ПКМУ № 988; Наказ МВС від 06.04.2016 № 260 (реєстр. Мін’юсту № 669/28799), розд. II п. 3 (стаж з 02.12.2015 / 27.05.2016)',
+            'ПКМУ № 988 пп. 1 п. 4; Наказ МВС № 260, розд. II п. 4 (специфічні умови до 100% за наказом керівника)',
+            premiumActNote
+        ];
+        if (salaryInfo.rowNote) {
+            acts.push(salaryInfo.rowNote);
+        }
+
+        const formulas = [
+            `Посадовий оклад (ПО): ${salaryInfo.salary} грн (${salaryInfo.annex ? salaryInfo.annex.annex : 'ПКМУ № 988'}, код ${salaryInfo.posCode}).`,
+            `Оклад за спеціальним званням (ОЗ): ${salaryInfo.rankSalary} грн (Додаток 1 ПКМУ № 988).`,
+            `Надбавка за стаж служби: ${seniorityRate}% від бази (ПО + ОЗ) = ${(seniorityCents / 100).toFixed(2)} грн (Додаток 11 ПКМУ № 988; розд. II п. 3 Наказу МВС № 260).`,
+            spNorm !== null
+                ? `Надбавка за специфічні умови: ${spNorm}% (введено вручну; межа до 100%) від бази (ПО + ОЗ + стаж) = ${(specialCents / 100).toFixed(2)} грн (розд. II п. 4 Наказу МВС № 260).`
+                : 'Надбавка за специфічні умови: ставка не введена (база: ПО + ОЗ + стаж; розд. II п. 4 Наказу МВС № 260).',
+            premiumCents !== null
+                ? `Щомісячна премія: ${prNorm}% (введено вручну) від бази (ПО + ОЗ + стаж + специфічні умови) = ${(premiumCents / 100).toFixed(2)} грн (${premiumActNote}).`
+                : 'Щомісячна премія: ставка або повна база ще не введені (база за абз. 6 п. 12 розд. II: ПО + ОЗ + щомісячні додаткові види ГЗ постійного характеру).'
+        ];
+
+        return {
+            ok: true,
+            confirmedSalary: true,
+            complete,
+            usedManual: spNorm !== null || prNorm !== null,
+            title: complete ? 'Розрахунок за введеними ставками' : 'Відомі складові (очікується ручне введення відсутніх ставок)',
+            salaryInfo,
+            salary: salaryCents / 100,
+            rank: rankCents / 100,
+            seniorityRate,
+            seniorityAmount: seniorityCents / 100,
+            specificRate: spNorm,
+            specialAmount: specialCents !== null ? specialCents / 100 : null,
+            premiumRate: prNorm,
+            premiumAmount: premiumCents !== null ? premiumCents / 100 : null,
+            knownSubtotal: knownSubtotalCents / 100,
+            total: totalCents !== null ? totalCents / 100 : null,
+            missingItems,
+            hasAppliedRules: true,
+            acts,
+            formulas
+        };
+    }
+
     if (typeof require === 'function' && typeof module === 'object') {
         try {
             registerGroupData(require('./data/dkvs-dept-mru.json'));
@@ -902,8 +1194,8 @@
             return {
                 available: false,
                 salaryDirectoryOnly: true,
-                missingComponents: ['allowances', 'premium', 'formula'],
-                message: `Для органу «${topAgency.tabLabel}» підключено лише довідник окладів (ПО та ОЗ за ПКМУ № 988). Надбавки та премія — ставка відсутня.`
+                missingComponents: ['special', 'premium'],
+                message: `Для органу «${topAgency.tabLabel}» підключено довідник окладів за редакціями ПКМУ № 988 і формули за Наказом МВС № 260. Середні ставки надбавки за специфічні умови та премії відсутні — введіть їх вручну.`
             };
         }
 
@@ -1266,6 +1558,13 @@
         getNpuOrgans,
         getNpuRegionsForOrgan,
         getNpuPositions,
+        NPU_SENIORITY_BRACKETS,
+        getNpuSeniorityScale,
+        getNpuSeniorityRate,
+        getNpuEditions,
+        resolveNpuEdition,
+        resolveNpuSalary,
+        calculateNpuAllowance,
         getSubtabMeta,
         getGroupDataset,
         getGroupLoadError,

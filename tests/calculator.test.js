@@ -298,7 +298,7 @@ test('STRUCTURES, historical DKVS search alias, DKVS_SUBTABS and resolveRoutePar
     const npuAgency = Dkvs.STRUCTURES.find(a => a.id === 'npu');
     assert.equal(npuAgency.status, 'salaries_only');
     assert.equal(npuAgency.hasSalaryDirectory, true);
-    assert.equal(npuAgency.hasVerifiedFormula, false);
+    assert.equal(npuAgency.hasVerifiedFormula, true);
 });
 
 test('Public ЄДРСР database distinguishes actual_average, individual_certificate and statutory_cap without 50% MJU cap', () => {
@@ -600,10 +600,12 @@ test('Unified missing-rate resolution, scenario source period, and manual 0% ove
     assert.equal(confirmedManualZero.premiumRate, 0);
 });
 
-test('NPU salary directory covers 14 ranks, 16 organs, 26 regions, 655 positions and keeps allowances missing', () => {
+test('NPU salary directory covers 14 ranks, 16 organs, 26 regions, 655 positions, PKMU 988 editions, and MVS 260 formulas', () => {
     const npuJson = require('../data/npu-salaries.json');
     assert.equal(npuJson.agency, 'npu');
-    assert.equal(npuJson.source.dataType, 'salaries_only');
+    assert.equal(npuJson.schemaVersion, 2);
+    assert.equal(npuJson.source.dataType, 'salaries_and_formulas');
+    assert.equal(npuJson.editions.length, 3);
     assert.equal(npuJson.ranks.length, 14);
     assert.equal(npuJson.organs.length, 16);
     assert.equal(npuJson.regions.length, 26);
@@ -635,9 +637,137 @@ test('NPU salary directory covers 14 ranks, 16 organs, 26 regions, 655 positions
     assert.equal(interRegions[0].code, 0);
     assert.equal(interRegions.length, 7);
 
-    // Надбавки та премія залишаються відсутніми
+    // Середні ставки НПУ залишаються відсутніми до ручного введення
     const npuAvail = Dkvs.checkRatesAvailability('npu', '2025-01', null);
     assert.equal(npuAvail.available, false);
     assert.equal(npuAvail.salaryDirectoryOnly, true);
-    assert.deepEqual(npuAvail.missingComponents, ['allowances', 'premium', 'formula']);
+    assert.deepEqual(npuAvail.missingComponents, ['special', 'premium']);
+
+    // 1. Різні редакції ПКМУ № 988: дізнавач (Додаток 7, м. Київ) до і після 26.09.2020
+    const diznavachMay2020 = Dkvs.resolveNpuSalary({
+        date: '2020-05-01',
+        organCode: 7,
+        regionCode: 71,
+        posCode: 27,
+        rankId: 8 // капітан (1800)
+    });
+    assert.equal(diznavachMay2020.confirmed, false);
+    assert.equal(diznavachMay2020.message, 'Оклад на обрану дату не підтверджено');
+
+    const diznavachJan2021 = Dkvs.resolveNpuSalary({
+        date: '2021-01-15',
+        organCode: 7,
+        regionCode: 71,
+        posCode: 27,
+        rankId: 8
+    });
+    assert.equal(diznavachJan2021.confirmed, true);
+    assert.equal(diznavachJan2021.salary, 2500);
+    assert.equal(diznavachJan2021.rankSalary, 1800);
+    assert.equal(diznavachJan2021.annex.annex, 'Додаток 7');
+
+    // 2. Різні редакції ПКМУ № 988: начальник відділу поліції (Додаток 7, м. Київ) до і після 10.11.2021 (ПКМУ № 1145)
+    const headDeptJan2021 = Dkvs.resolveNpuSalary({
+        date: '2021-01-15',
+        organCode: 7,
+        regionCode: 71,
+        posCode: 2,
+        rankId: 10 // підполковник (2200)
+    });
+    assert.equal(headDeptJan2021.confirmed, true);
+    assert.equal(headDeptJan2021.salary, 3800);
+
+    const headDeptJan2022 = Dkvs.resolveNpuSalary({
+        date: '2022-01-15',
+        organCode: 7,
+        regionCode: 71,
+        posCode: 2,
+        rankId: 10
+    });
+    assert.equal(headDeptJan2022.confirmed, true);
+    assert.equal(headDeptJan2022.salary, 3450);
+    assert.equal(headDeptJan2022.isOverridden, true);
+
+    // 3. Незвірені дати (до 02.12.2015, після 08.06.2026 і Додаток 9 після 10.11.2021)
+    for (const badDate of ['2015-11-01', '2026-07-01']) {
+        const res = Dkvs.calculateNpuAllowance({
+            date: badDate,
+            organCode: 3,
+            regionCode: 0,
+            posCode: 1,
+            rankId: 14,
+            seniorityScaleId: '25plus',
+            specificRate: 0,
+            premiumRate: 0
+        });
+        assert.equal(res.confirmedSalary, false);
+        assert.equal(res.total, null);
+        assert.equal(res.title, 'Оклад на обрану дату не підтверджено');
+        assert.equal(res.hasAppliedRules, false);
+    }
+
+    const annex9Post2021 = Dkvs.resolveNpuSalary({
+        date: '2022-05-01',
+        organCode: 19,
+        regionCode: 0,
+        posCode: 1,
+        rankId: 11
+    });
+    assert.equal(annex9Post2021.confirmed, false);
+    assert.equal(annex9Post2021.message, 'Оклад на обрану дату не підтверджено');
+
+    // 4. Ручний 0% є дійсним значенням і дає «Розрахунок за введеними ставками»
+    const npuZero = Dkvs.calculateNpuAllowance({
+        date: '2025-01-15',
+        organCode: 7,
+        regionCode: 71,
+        posCode: 27, // дізнавач, 2500
+        rankId: 8,   // капітан, 1800
+        seniorityScaleId: '10_13', // 25% від 4300 = 1075
+        specificRate: 0,
+        premiumRate: 0
+    });
+    assert.equal(npuZero.confirmedSalary, true);
+    assert.equal(npuZero.complete, true);
+    assert.equal(npuZero.title, 'Розрахунок за введеними ставками');
+    assert.equal(npuZero.seniorityAmount, 1075);
+    assert.equal(npuZero.specialAmount, 0);
+    assert.equal(npuZero.premiumAmount, 0);
+    assert.equal(npuZero.total, 5375);
+
+    // 5. Повний ручний розрахунок з базами за Наказом МВС № 260
+    const npuFull = Dkvs.calculateNpuAllowance({
+        date: '2025-01-15',
+        organCode: 7,
+        regionCode: 71,
+        posCode: 27, // 2500
+        rankId: 8,   // 1800
+        seniorityScaleId: '10_13', // 25% -> 1075
+        specificRate: 50,  // 50% від (2500 + 1800 + 1075 = 5375) -> 2687.50
+        premiumRate: 100   // 100% від (5375 + 2687.50 = 8062.50) -> 8062.50
+    });
+    assert.equal(npuFull.complete, true);
+    assert.equal(npuFull.specialAmount, 2687.5);
+    assert.equal(npuFull.premiumAmount, 8062.5);
+    assert.equal(npuFull.total, 16125);
+    assert.equal(npuFull.hasAppliedRules, true);
+
+    // 6. Частковий стан: специфічні умови введені, премія відсутня -> відомі суми є, total = null
+    const npuPartial = Dkvs.calculateNpuAllowance({
+        date: '2025-01-15',
+        organCode: 7,
+        regionCode: 71,
+        posCode: 27,
+        rankId: 8,
+        seniorityScaleId: '10_13',
+        specificRate: 50,
+        premiumRate: null
+    });
+    assert.equal(npuPartial.confirmedSalary, true);
+    assert.equal(npuPartial.complete, false);
+    assert.equal(npuPartial.total, null);
+    assert.equal(npuPartial.seniorityAmount, 1075);
+    assert.equal(npuPartial.specialAmount, 2687.5);
+    assert.equal(npuPartial.premiumAmount, null);
+    assert.ok(npuPartial.missingItems.some(msg => msg.includes('Щомісячна премія: ставка відсутня')));
 });
