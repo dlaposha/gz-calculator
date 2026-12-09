@@ -167,35 +167,68 @@ test('ZSU combat payments use calendar days of the month as denominator and 0 da
 });
 
 test('ZSU MOU premium metadata covers source, period, category, tariffRange, calculationBase and verificationStatus', () => {
-    const soldierNew = Zsu.resolvePremiumRule('2023-05-20', 1, 0);
-    assert.equal(soldierNew.percent, 633);
-    assert.equal(soldierNew.verificationStatus, 'confirmed');
-    assert.equal(soldierNew.isScenario, false);
-    assert.equal(soldierNew.period, 'з 01.02.2023');
-    assert.equal(soldierNew.tariffRange, '1–5 тарифні розряди');
-    assert.equal(soldierNew.calculationBase, 'Посадовий оклад (ПО)');
-    assert.ok(soldierNew.source.includes('2683/з'));
-    assert.ok(soldierNew.category.includes('контрактом'));
+    // 2018: телеграми МОУ за 2018 рік немає -> unverified (сценарна)
+    const year2018 = Zsu.resolvePremiumRule('2018-06-01', 12, 5);
+    assert.equal(year2018.percent, 87);
+    assert.equal(year2018.verificationStatus, 'unverified');
+    assert.equal(year2018.isScenario, true);
+    assert.equal(year2018.period, '01.03.2018 — 31.12.2018');
 
-    const soldierExp = Zsu.resolvePremiumRule('2023-05-20', 1, 2);
-    assert.equal(soldierExp.percent, 590);
-    assert.equal(soldierExp.verificationStatus, 'confirmed');
+    // 2019–2022: підтверджено за п. I Додатка 1 телеграм МОУ (№ 248/9240, 248/291, 248/612, 248/269)
+    const year2022 = Zsu.resolvePremiumRule('2022-06-01', 12, 5);
+    assert.equal(year2022.percent, 87);
+    assert.equal(year2022.verificationStatus, 'confirmed');
+    assert.equal(year2022.isScenario, false);
+    assert.equal(year2022.period, '01.01.2022 — 31.12.2022');
+    assert.ok(year2022.source.includes('248/269'));
+    assert.equal(year2022.calculationBase, 'Посадовий оклад (ПО)');
 
-    const tariff12 = Zsu.resolvePremiumRule('2023-05-20', 12, 5);
-    assert.equal(tariff12.percent, 480);
-    assert.equal(tariff12.verificationStatus, 'unverified');
-    assert.equal(tariff12.isScenario, true);
-    assert.equal(tariff12.tariffRange, '6–20 тарифні розряди');
+    const soldier2022New = Zsu.resolvePremiumRule('2022-06-01', 1, 0);
+    assert.equal(soldier2022New.percent, 210);
+    assert.equal(soldier2022New.verificationStatus, 'confirmed');
+    const soldier2022Exp = Zsu.resolvePremiumRule('2022-06-01', 1, 2);
+    assert.equal(soldier2022Exp.percent, 161);
+    assert.equal(soldier2022Exp.verificationStatus, 'confirmed');
 
-    const pre2023 = Zsu.resolvePremiumRule('2022-06-01', 12, 5);
-    assert.equal(pre2023.percent, 198);
-    assert.equal(pre2023.verificationStatus, 'unverified');
-    assert.equal(pre2023.isScenario, true);
-    assert.equal(pre2023.period, '01.03.2018 — 31.01.2023');
-    assert.equal(pre2023.tariffRange, '1–29 тарифні розряди');
-    assert.equal(pre2023.calculationBase, 'Посадовий оклад (ПО)');
+    // Січень 2023: Додаток 1 (п. I, стор. 10) доручення МОУ № 2683/з
+    const jan2023 = Zsu.resolvePremiumRule('2023-01-15', 12, 5);
+    assert.equal(jan2023.percent, 208);
+    assert.equal(jan2023.verificationStatus, 'confirmed');
+    assert.equal(jan2023.isScenario, false);
+    assert.equal(jan2023.period, '01.01.2023 — 31.01.2023');
+    assert.ok(jan2023.source.includes('Додаток 1'));
 
-    const manual = Zsu.resolvePremiumRule('2022-06-01', 12, 5, 250);
+    const jan2023Recruit = Zsu.resolvePremiumRule('2023-01-15', 1, 0, null, 0.25);
+    assert.equal(jan2023Recruit.percent, 348.5);
+    assert.equal(jan2023Recruit.verificationStatus, 'confirmed');
+
+    // З 01.02.2023 по 31.12.2023: підтверджено за Додатком 2 (п. I, стор. 12) доручення МОУ № 2683/з для всіх розрядів 1–60
+    const soldier2023New = Zsu.resolvePremiumRule('2023-05-20', 1, 0);
+    assert.equal(soldier2023New.percent, 633);
+    assert.equal(soldier2023New.verificationStatus, 'confirmed');
+    assert.equal(soldier2023New.isScenario, false);
+    assert.equal(soldier2023New.period, '01.02.2023 — 31.12.2023');
+    assert.ok(soldier2023New.source.includes('2683/з'));
+    assert.ok(soldier2023New.category.includes('контрактом'));
+
+    const soldier2023Exp = Zsu.resolvePremiumRule('2023-05-20', 1, 2);
+    assert.equal(soldier2023Exp.percent, 590);
+    assert.equal(soldier2023Exp.verificationStatus, 'confirmed');
+
+    const tariff12_2023 = Zsu.resolvePremiumRule('2023-05-20', 12, 5);
+    assert.equal(tariff12_2023.percent, 480);
+    assert.equal(tariff12_2023.verificationStatus, 'confirmed');
+    assert.equal(tariff12_2023.isScenario, false);
+    assert.ok(tariff12_2023.source.includes('Додаток 2'));
+
+    // 2024–2026 (зокрема 01.01.2026): відсоток із № 2683/з, але дія на 2026 р. не підтверджена документом МОУ -> unverified (сценарна)
+    const tariff12_2026 = Zsu.resolvePremiumRule('2026-01-01', 12, 5);
+    assert.equal(tariff12_2026.percent, 480);
+    assert.equal(tariff12_2026.verificationStatus, 'unverified');
+    assert.equal(tariff12_2026.isScenario, true);
+    assert.ok(tariff12_2026.source.includes('2683/з'));
+
+    const manual = Zsu.resolvePremiumRule('2026-01-01', 12, 5, 250);
     assert.equal(manual.percent, 250);
     assert.equal(manual.verificationStatus, 'manual');
     assert.equal(manual.isScenario, true);
@@ -209,7 +242,7 @@ test('DKVS uses a single joint table for Department and MRU without duplication'
     assert.deepEqual(Object.keys(Dkvs.RATE_TABLES), ['2024-01', '2025-01', '2025-06', '2026-01']);
 });
 
-test('DKVS Jan 2025 Deputy Head of Division in Department preserves control result 25 760 UAH', () => {
+test('DKVS Jan 2025 Deputy Head of Division in Department preserves control result 25 760 UAH and verified PDF metadata', () => {
     const entry = Dkvs.getRateEntry('2025-01', 8);
     assert.ok(entry);
     assert.equal(entry.available, true);
@@ -217,11 +250,17 @@ test('DKVS Jan 2025 Deputy Head of Division in Department preserves control resu
     assert.equal(entry.periodId, '2025-01');
     assert.equal(entry.category, 'Керівний склад структурних підрозділів');
     assert.equal(entry.source, 'MRY_01.2025.pdf');
+    assert.equal(entry.page, 1);
+    assert.ok(entry.coveringLetter.includes('76733/16.3.2/32-26'));
+    assert.ok(entry.specialRateBase.includes('вислугу'));
+    assert.ok(entry.premiumRateBase.includes('Посадовий оклад'));
+    assert.ok(entry.salaryBaseNote.includes('1 762'));
     assert.equal(entry.publishedSpecialRate, 56.9);
     assert.equal(entry.appliedSpecialRate, 50);
     assert.equal(entry.capApplied, true);
     assert.equal(entry.premiumRate, 263.2);
-    assert.ok(entry.capScope.includes('Департаменту та міжрегіональних управлінь ДКВС'));
+    assert.ok(entry.capBasis.includes('83264/16.3.2/11-26'));
+    assert.ok(entry.capScope.includes('Законом № 2262-XII'));
 
     const calc = Dkvs.calculateAllowance({
         salary: 5000,

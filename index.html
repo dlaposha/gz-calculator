@@ -759,7 +759,7 @@
                         <div style="margin-top: 10px;">
                             <label for="customPremium" style="font-size: 13px; font-weight: 500;">Ручний відсоток премії, % (сценарний розрахунок за довідкою/телеграмою — залиште порожнім для авто):</label>
                             <input type="number" id="customPremium" min="0" max="2000" step="0.1" placeholder="Авто за таблицею МОУ">
-                            <div class="field-hint">Якщо автоматична ставка позначена як непідтверджена (відсутні оригінали телеграм МОУ за 2020–01.2023 або № 2683/з для 6–60 розрядів), розрахунок за нею є сценарним; введіть власний % із довідки для точного сценарію.</div>
+                            <div class="field-hint">Для 2019–2023 років застосовуються підтверджені ставки загальних частин із телеграм МОУ та доручення № 2683/з; для 2018 і 2024–2026 рр. (або окремих родів військ: ССО, ДШВ, МП, плавсклад) введіть точний відсоток премії з довідки/телеграми для сценарного розрахунку.</div>
                         </div>
                     </div>
 
@@ -913,9 +913,9 @@
         }
 
         function getPremiumStatusLabel(status) {
-            if (status === 'confirmed') return 'Підтверджена (офіційний довідник МОУ)';
+            if (status === 'confirmed') return 'Підтверджена (звірено за першоджерелом МОУ)';
             if (status === 'manual') return 'Ручне введення (сценарний розрахунок)';
-            return 'Непідтверджена (сценарний розрахунок — оригінал документа МОУ відсутній)';
+            return 'Непідтверджена (сценарний розрахунок — відсутній документ МОУ на обраний рік)';
         }
 
         function updatePremiumDisplay() {
@@ -926,9 +926,10 @@
                 params.date,
                 params.tariffCategory,
                 params.experience,
-                params.customPremiumPercent
+                params.customPremiumPercent,
+                params.rankCoef
             );
-            el('premiumValue').textContent = `${formatNumber(info.percent, 0)}% від ПО`;
+            el('premiumValue').textContent = `${formatNumber(info.percent, info.percent % 1 === 0 ? 0 : 1)}% від ПО`;
             el('premiumDescription').innerHTML = [
                 `<strong>Статус:</strong> ${getPremiumStatusLabel(info.verificationStatus)}`,
                 `<strong>Джерело:</strong> ${info.source}`,

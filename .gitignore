@@ -2,3 +2,4 @@
 *.zip
 *.bundle
 node_modules/
+gz-calculator-sources/

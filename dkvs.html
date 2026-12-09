@@ -96,8 +96,8 @@
         </section>
 
         <div class="sources">
-            <p><strong>Джерела методики та межа 50%:</strong> <a href="https://zakon.rada.gov.ua/laws/show/z0377-18#Text">наказ Мін’юсту від 28.03.2018 № 925/5</a> (глава 5 розділу II — ОПС до 50%), <a href="https://zakon.rada.gov.ua/laws/show/45-2008-%D0%BF#Text">Порядок № 45 (постанова КМУ від 13.02.2008 № 45)</a>, <a href="https://zakon.rada.gov.ua/laws/show/704-2017-%D0%BF#Text">постанова КМУ № 704</a>, спільні таблиці середніх ставок Мін’юсту (<code>MRY_01.2024.pdf</code>, <code>MRY_01.2025.pdf</code>, <code>MRY_06.2025.pdf</code>, <code>MRY_01.2026.pdf</code>) та лист Мін’юсту від 05.06.2026 № 83264. Межа 50% застосовується до довідок про розмір грошового забезпечення для перерахунку пенсій колишнім працівникам Департаменту та міжрегіональних управлінь ДКВС.</p>
-            <p><strong>Незвірені документи (доступ до PDF обмежений):</strong> оригінали файлів <code>MRY_01.2024.pdf</code>, <code>MRY_01.2025.pdf</code>, <code>MRY_06.2025.pdf</code>, <code>MRY_01.2026.pdf</code> (заголовки й примітки таблиць, а також причина відсутності ставки начальника Департаменту / міжрегіонального управління у червні 2025 року) та повний текст листа Мін’юсту від 05.06.2026 № 83264.</p>
+            <p><strong>Звірені джерела методики та межа 50%:</strong> <a href="https://zakon.rada.gov.ua/laws/show/z0377-18#Text">наказ Мін’юсту від 28.03.2018 № 925/5</a> (п. 1 гл. 5 розд. II — ОПС до 50%), <a href="https://zakon.rada.gov.ua/laws/show/45-2008-%D0%BF#Text">Порядок № 45 (постанова КМУ від 13.02.2008 № 45)</a>, <a href="https://zakon.rada.gov.ua/laws/show/704-2017-%D0%BF#Text">постанова КМУ № 704</a> (п. 4 — оклади з 1 762 грн).</p>
+            <p><strong>Звірені таблиці та листи Мін’юсту:</strong> спільні таблиці середніх ставок <code>MRY_01.2024.pdf</code> (стор. 1), <code>MRY_01.2025.pdf</code> (стор. 1), <code>MRY_06.2025.pdf</code> (стор. 1 — 14 рядків, без посади начальника Департаменту / міжрегіонального управління), <code>MRY_01.2026.pdf</code> (стор. 1), супровідний лист Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26 (стор. 1–2) та лист від 05.06.2026 № 83264/16.3.2/11-26 (стор. 1). Межа 50% застосовується у разі підготовки на виконання рішень судових інстанцій довідок про грошове забезпечення для перерахунку пенсій особам, які проходили службу в ДКВС (Департамент та МРУ) і яким призначена пенсія за Законом № 2262-XII.</p>
         </div>
     </main>
 
@@ -128,27 +128,37 @@
                     rateMetaList.replaceChildren();
                     return;
                 }
+                const sourceDisplay = entry.page ? `${entry.source}, стор. ${entry.page}` : entry.source;
                 const rows = [
                     ['Вибірка / установа', entry.institutionName],
                     ['Період', `${entry.periodLabel} (${entry.periodId})`],
                     ['Категорія', entry.category],
                     ['Посада', entry.positionTitle],
-                    ['Джерело', entry.source]
+                    ['Джерело', sourceDisplay]
                 ];
+
+                if (entry.coveringLetter) {
+                    rows.push(['Супровідний лист', entry.coveringLetter]);
+                }
 
                 if (entry.available !== false) {
                     rows.push(
                         ['Табличний % ОПС', `${percentage.format(entry.publishedSpecialRate)} %`],
+                        ['База % ОПС', entry.specialRateBase || 'Посадовий оклад + оклад за званням + вислуга'],
                         ['Застосований % ОПС', `${percentage.format(entry.appliedSpecialRate)} %${entry.capApplied ? ' (обмежено межею 50 %)' : ''}`],
                         ['Застосування межі 50%', entry.capScope || DkvsCalculator.CAP_SCOPE],
-                        ['Премія', `${percentage.format(entry.premiumRate)} %`]
+                        ['Премія', `${percentage.format(entry.premiumRate)} %`],
+                        ['База % премії', entry.premiumRateBase || 'Посадовий оклад']
                     );
+                    if (entry.salaryBaseNote) {
+                        rows.push(['Примітка * до таблиці', entry.salaryBaseNote]);
+                    }
                 } else {
                     rows.push(['Статус у таблиці', entry.missingMessage]);
                 }
 
                 if (entry.pdfNote) {
-                    rows.push(['Примітка щодо звірки PDF', entry.pdfNote]);
+                    rows.push(['Звірка PDF', entry.pdfNote]);
                 }
 
                 rateMetaList.replaceChildren(...rows.map(([labelText, valueText]) => {

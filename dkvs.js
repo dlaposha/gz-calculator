@@ -8,14 +8,14 @@
     'use strict';
 
     const SPECIAL_RATE_CAP = 50;
-    const CAP_BASIS = 'Глава 5 розділу II Порядку № 925/5, Порядок № 45, лист Мін’юсту від 05.06.2026 № 83264';
-    const CAP_SCOPE = 'Застосовується до довідок про розмір грошового забезпечення для перерахунку пенсій колишнім працівникам Департаменту та міжрегіональних управлінь ДКВС (повний текст листа Мін’юсту від 05.06.2026 № 83264 не звірено за оригіналом PDF).';
+    const CAP_BASIS = 'Пункт 1 глави 5 розділу II Порядку № 925/5, Порядок № 45, лист Мін’юсту від 05.06.2026 № 83264/16.3.2/11-26 (додатково до листа від 26.05.2026 № 76733/16.3.2/32-26)';
+    const CAP_SCOPE = 'У разі підготовки на виконання рішень судових інстанцій довідок про грошове забезпечення для перерахунку пенсій особам, які проходили службу в ДКВС (Департамент та МРУ) і яким призначена пенсія за Законом № 2262-XII, максимальний розмір ОПС у цих довідках не повинен перевищувати 50% (з урахуванням ОЗ та вислуги).';
     const MISSING_JUNE_2025_MESSAGE = 'У таблиці за червень 2025 ставка для цієї посади відсутня';
-    const PDF_UNVERIFIED_NOTE = 'Заголовки та примітки оригіналу PDF не звірено (файл недоступний локально та в Google Drive; дані збережено з коміту f3cb11f).';
+    const VERIFIED_PDF_NOTE = 'Звірено за оригіналом PDF (стор. 1): бази відсотків — ОПС від (ПО + ОЗ + вислуга), премія від ПО; розраховано з бази 1 762 грн відповідно до п. 4 ПКМУ № 704 (примітка *).';
 
     const JOINT_INSTITUTION = {
         id: 'joint',
-        name: 'Департамент з питань виконання кримінальних покарань та міжрегіональні управління Мін’юсту (спільна таблиця)',
+        name: 'Департамент з питань виконання кримінальних покарань, міжрегіональні управління з питань виконання кримінальних покарань Міністерства юстиції (спільна таблиця)',
         shortName: 'Департамент і МРУ (спільна таблиця)'
     };
 
@@ -45,12 +45,21 @@
     ];
 
     // Спільна таблиця середніх ставок Мін’юсту для Департаменту та міжрегіональних управлінь (окремо від правил/телеграм МОУ).
-    // Пари у відсотках: [табличний % ОПС, % премії]. Джерела з коміту f3cb11f: MRY_01.2024.pdf – MRY_01.2026.pdf.
+    // Пари у відсотках: [табличний % ОПС, % премії]. Звірено за оригіналами MRY_01.2024.pdf – MRY_01.2026.pdf (стор. 1).
+    const RATE_TABLE_SHARED_META = {
+        page: 1,
+        specialRateBase: 'Посадовий оклад з урахуванням окладу за спеціальним званням та надбавки за вислугу років (колонка 3, примітка *)',
+        premiumRateBase: 'Посадовий оклад (колонка 4, примітка *)',
+        salaryBaseNote: 'Оклади розраховані з розміру 1 762 грн відповідно до п. 4 постанови КМУ від 30.08.2017 № 704 (примітка *)',
+        coveringLetter: 'Лист Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26 (стор. 1–2)',
+        pdfNote: VERIFIED_PDF_NOTE
+    };
+
     const RATE_TABLES = {
         '2024-01': {
             available: true,
             source: 'MRY_01.2024.pdf',
-            pdfNote: PDF_UNVERIFIED_NOTE,
+            ...RATE_TABLE_SHARED_META,
             rates: [
                 [50, 517.5], [50, 385.2], [50, 352], [47.6, 236.1], [50, 328.7],
                 [46, 147.1], [45.5, 130.1], [48.9, 217.7], [49, 326.6], [46.3, 189.9],
@@ -60,7 +69,7 @@
         '2025-01': {
             available: true,
             source: 'MRY_01.2025.pdf',
-            pdfNote: PDF_UNVERIFIED_NOTE,
+            ...RATE_TABLE_SHARED_META,
             rates: [
                 [50, 498.9], [50, 523.5], [50, 467], [50, 371.3], [50, 304.7],
                 [50, 253.1], [50, 217.5], [50, 275.1], [56.9, 263.2], [50, 211.3],
@@ -70,7 +79,7 @@
         '2025-06': {
             available: true,
             source: 'MRY_06.2025.pdf',
-            pdfNote: PDF_UNVERIFIED_NOTE,
+            ...RATE_TABLE_SHARED_META,
             rates: [
                 null, [50, 540.9], [50, 540.3], [50, 348.8], [50, 290.5],
                 [50, 260.8], [50, 224.1], [50, 336.2], [50, 330.5], [50.1, 266.2],
@@ -80,7 +89,7 @@
         '2026-01': {
             available: true,
             source: 'MRY_01.2026.pdf',
-            pdfNote: PDF_UNVERIFIED_NOTE,
+            ...RATE_TABLE_SHARED_META,
             rates: [
                 [50, 575.1], [50, 385.1], [47.1, 340.1], [50, 366.2], [50, 315.3],
                 [50, 266.5], [50, 279.7], [50, 312.9], [50, 307.1], [50, 272.1],
@@ -114,34 +123,7 @@
         }
 
         const pair = table.rates[idx];
-        if (!pair) {
-            return {
-                available: false,
-                institutionId: JOINT_INSTITUTION.id,
-                institutionName: JOINT_INSTITUTION.name,
-                institutionShortName: JOINT_INSTITUTION.shortName,
-                periodId,
-                periodLabel: period.label,
-                category: pos.category,
-                positionIndex: idx,
-                positionTitle: pos.title,
-                source: table.source,
-                pdfNote: table.pdfNote,
-                missingMessage: periodId === '2025-06'
-                    ? MISSING_JUNE_2025_MESSAGE
-                    : 'У таблиці за обраний період ставка для цієї посади відсутня',
-                capLimit: SPECIAL_RATE_CAP,
-                capBasis: CAP_BASIS,
-                capScope: CAP_SCOPE
-            };
-        }
-
-        const [publishedSpecialRate, premiumRate] = pair;
-        const capApplied = publishedSpecialRate > SPECIAL_RATE_CAP;
-        const appliedSpecialRate = capApplied ? SPECIAL_RATE_CAP : publishedSpecialRate;
-
-        return {
-            available: true,
+        const sharedFields = {
             institutionId: JOINT_INSTITUTION.id,
             institutionName: JOINT_INSTITUTION.name,
             institutionShortName: JOINT_INSTITUTION.shortName,
@@ -151,13 +133,37 @@
             positionIndex: idx,
             positionTitle: pos.title,
             source: table.source,
+            page: table.page,
+            specialRateBase: table.specialRateBase,
+            premiumRateBase: table.premiumRateBase,
+            salaryBaseNote: table.salaryBaseNote,
+            coveringLetter: table.coveringLetter,
             pdfNote: table.pdfNote,
+            capLimit: SPECIAL_RATE_CAP,
+            capBasis: CAP_BASIS,
+            capScope: CAP_SCOPE
+        };
+
+        if (!pair) {
+            return {
+                available: false,
+                ...sharedFields,
+                missingMessage: periodId === '2025-06'
+                    ? MISSING_JUNE_2025_MESSAGE
+                    : 'У таблиці за обраний період ставка для цієї посади відсутня'
+            };
+        }
+
+        const [publishedSpecialRate, premiumRate] = pair;
+        const capApplied = publishedSpecialRate > SPECIAL_RATE_CAP;
+        const appliedSpecialRate = capApplied ? SPECIAL_RATE_CAP : publishedSpecialRate;
+
+        return {
+            available: true,
+            ...sharedFields,
             publishedSpecialRate,
             appliedSpecialRate,
             capApplied,
-            capLimit: SPECIAL_RATE_CAP,
-            capBasis: CAP_BASIS,
-            capScope: CAP_SCOPE,
             premiumRate
         };
     }
@@ -234,7 +240,7 @@
         CAP_BASIS,
         CAP_SCOPE,
         MISSING_JUNE_2025_MESSAGE,
-        PDF_UNVERIFIED_NOTE,
+        VERIFIED_PDF_NOTE,
         JOINT_INSTITUTION,
         PERIODS,
         POSITIONS,

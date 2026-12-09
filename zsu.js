@@ -65,36 +65,100 @@
     ];
 
     // Правила щомісячної премії МОУ ведуться окремо від таблиць Мін’юсту (ДКВС).
-    // Джерело для 2023+ (з 01.02.2023): окреме доручення Міністра оборони України № 2683/з та Довідник МОУ.
-    const CONTRACT_SERVICE_CATEGORY_LABEL = 'Військовослужбовці ЗСУ за контрактом / призовом під час мобілізації (крім строкової служби)';
+    // Звірено за оригіналами телеграм МОУ № 248/9240 (2019), № 248/291 (2020), № 248/612 (2021), № 248/269 (2022)
+    // та окремим дорученням МОУ від 01.02.2023 № 2683/з (Додатки 1 та 2).
+    const CONTRACT_SERVICE_CATEGORY_LABEL = 'Військовослужбовці ЗСУ за контрактом / призовом під час мобілізації (загальні частини, крім ССО, ДШВ, МП, плавскладу та окремих в/ч п. II)';
     const PREMIUM_CALCULATION_BASE_LABEL = 'Посадовий оклад (ПО)';
 
+    const TELEGRAMS_2019_2022_BY_YEAR = {
+        2019: {
+            period: '01.01.2019 — 31.12.2019',
+            source: 'Телеграма МОУ від 28.12.2018 № 248/9240 (п. 1, Додаток 1, п. I, стор. 1–3)'
+        },
+        2020: {
+            period: '01.01.2020 — 31.12.2020',
+            source: 'Телеграма МОУ від 14.01.2020 № 248/291 (п. 1, Додаток 1, п. I, стор. 1–3)'
+        },
+        2021: {
+            period: '01.01.2021 — 31.12.2021',
+            source: 'Телеграма МОУ від 27.01.2021 № 248/612 (п. 1, Додаток 1, п. I, стор. 1–3)'
+        },
+        2022: {
+            period: '01.01.2022 — 31.12.2022',
+            source: 'Телеграма МОУ від 14.01.2022 № 248/269 (п. 1, Додаток 1, п. I, стор. 1–3)'
+        }
+    };
+
     const MOU_PREMIUM_RULES = {
-        pre2023_02: {
-            period: '01.03.2018 — 31.01.2023',
+        scale2019_2022: {
             category: CONTRACT_SERVICE_CATEGORY_LABEL,
             calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
-            source: 'Непідтверджена шкала з базової версії калькулятора (оригінали телеграм МОУ за 2020–01.2023 недоступні)',
-            less1year: { range1_29: 218, range30_60: 35 },
-            more1year: { range1_29: 198, range30_60: 35 }
+            unverified2018Source: 'Телеграма МОУ за 2018 рік у джерелах відсутня (сценарно застосовано шкалу п. I Додатка 1 телеграми від 28.12.2018 № 248/9240)',
+            byTariff: {
+                1: { less1year: 210, more1year: 161 },
+                2: { less1year: 199, more1year: 150 },
+                3: { less1year: 187, more1year: 138 },
+                4: { less1year: 176, more1year: 130 },
+                5: { less1year: 166, more1year: 123 },
+                6: { less1year: 156, more1year: 116 },
+                7: { less1year: 147, more1year: 110 },
+                8: { less1year: 139, more1year: 105 },
+                9: { less1year: 131, more1year: 100 },
+                10: { less1year: 123, more1year: 95 },
+                11: { less1year: 116, more1year: 91 },
+                12: { less1year: 109, more1year: 87 },
+                13: { less1year: 103, more1year: 84 },
+                14: { less1year: 93, more1year: 77 },
+                15: { less1year: 83, more1year: 70 },
+                16: { less1year: 75, more1year: 65 },
+                17: { less1year: 67, more1year: 60 },
+                18: { less1year: 60, more1year: 57 },
+                19: { less1year: 53, more1year: 53 },
+                20: { less1year: 47, more1year: 47 },
+                21: { less1year: 41, more1year: 41 },
+                22: { less1year: 40, more1year: 40 }
+            },
+            default23_60: { less1year: 35, more1year: 35 }
+        },
+        january2023: {
+            period: '01.01.2023 — 31.01.2023',
+            category: CONTRACT_SERVICE_CATEGORY_LABEL,
+            calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+            source: 'Окреме доручення МОУ від 01.02.2023 № 2683/з, п. 1.2, Додаток 1 (п. I, стор. 10)',
+            recruitTariff1Less1Year: 348.5,
+            split1_11: {
+                1: { less1year: 343, more1year: 294 },
+                2: { less1year: 330, more1year: 282 },
+                3: { less1year: 317, more1year: 270 },
+                4: { less1year: 306, more1year: 260 },
+                5: { less1year: 297, more1year: 251 },
+                6: { less1year: 289, more1year: 243 },
+                7: { less1year: 281, more1year: 235 },
+                8: { less1year: 275, more1year: 229 },
+                9: { less1year: 267, more1year: 221 },
+                10: { less1year: 260, more1year: 216 },
+                11: { less1year: 257, more1year: 214 }
+            },
+            flat12_20: {
+                12: 208, 13: 204, 14: 195, 15: 184, 16: 176,
+                17: 168, 18: 163, 19: 160, 20: 153
+            },
+            default21_60: 140
         },
         from2023_02: {
-            period: 'з 01.02.2023',
+            period: '01.02.2023 — 31.12.2023',
             category: CONTRACT_SERVICE_CATEGORY_LABEL,
             calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
-            confirmedSource: 'Довідник МОУ (mil.gov.ua) за окремим дорученням МОУ від 01.02.2023 № 2683/з',
-            unverifiedSource: 'Доручення МОУ від 01.02.2023 № 2683/з (оригінал PDF недоступний; ставка потребує звірки)',
-            // Розряди 1–5 підтверджені з Довідника МОУ (mil.gov.ua) у розрізі стажу до/понад 1 рік.
-            confirmedWithSenioritySplit: {
+            confirmedSource: 'Окреме доручення МОУ від 01.02.2023 № 2683/з, п. 1.2, Додаток 2 (п. I, стор. 12)',
+            unverified2024PlusSource: 'Відсоток із Додатка 2 (п. I, стор. 12) доручення МОУ від 01.02.2023 № 2683/з (діє на 2023 р.); документ МОУ про дію у 2024–2026 рр. відсутній',
+            split1_5: {
                 1: { less1year: 633, more1year: 590 },
                 2: { less1year: 603, more1year: 567 },
                 3: { less1year: 578, more1year: 544 },
                 4: { less1year: 556, more1year: 535 },
                 5: { less1year: 534, more1year: 523 }
             },
-            // Розряди 6–20 за шкалою базової версії / доручення № 2683/з; 21–60 — 390 %.
-            baseByTariff: {
-                1: 633, 2: 603, 3: 578, 4: 556, 5: 534,
+            flat6_20: {
                 6: 513, 7: 505, 8: 492, 9: 489, 10: 486,
                 11: 483, 12: 480, 13: 467, 14: 455, 15: 443,
                 16: 429, 17: 420, 18: 412, 19: 405, 20: 395
@@ -260,9 +324,10 @@
         };
     }
 
-    function resolvePremiumRule(isoDate, tariffCategory, experience, customPremiumPercent = null) {
+    function resolvePremiumRule(isoDate, tariffCategory, experience, customPremiumPercent = null, rankCoef = 0.64) {
         const tariff = Number(tariffCategory);
         const exp = Number(experience) || 0;
+        const seniorityLabel = exp < 1 ? 'вислуга до 1 року' : 'вислуга понад 1 рік';
 
         if (customPremiumPercent !== null && customPremiumPercent !== '' && Number.isFinite(Number(customPremiumPercent))) {
             const pct = Math.max(0, Number(customPremiumPercent));
@@ -281,59 +346,128 @@
             };
         }
 
-        if (isoDate < MOU_2683_START_DATE) {
-            const rule = MOU_PREMIUM_RULES.pre2023_02;
-            const set = exp < 1 ? rule.less1year : rule.more1year;
-            const percent = tariff <= 29 ? set.range1_29 : set.range30_60;
+        const parsed = parseIsoDate(isoDate);
+        const year = parsed ? parsed.year : Number(String(isoDate).slice(0, 4));
+
+        if (isoDate < '2023-01-01') {
+            const rule = MOU_PREMIUM_RULES.scale2019_2022;
+            const pair = rule.byTariff[tariff] || rule.default23_60;
+            const percent = exp < 1 ? pair.less1year : pair.more1year;
+            const telegram = TELEGRAMS_2019_2022_BY_YEAR[year];
+            const tariffRange = tariff <= 22 ? `${tariff} розряд (сітка 1–22)` : '23–60 тарифні розряди';
+
+            if (telegram) {
+                return {
+                    percent,
+                    coef: percent / 100,
+                    source: telegram.source,
+                    period: telegram.period,
+                    category: rule.category,
+                    tariffRange,
+                    calculationBase: rule.calculationBase,
+                    verificationStatus: 'confirmed',
+                    isScenario: false,
+                    isManual: false,
+                    note: `Підтверджено за п. I Додатка 1 телеграми МОУ на ${year} рік (${seniorityLabel}).`
+                };
+            }
+
             return {
                 percent,
                 coef: percent / 100,
-                source: rule.source,
-                period: rule.period,
+                source: rule.unverified2018Source,
+                period: '01.03.2018 — 31.12.2018',
                 category: rule.category,
-                tariffRange: tariff <= 29 ? '1–29 тарифні розряди' : '30–60 тарифні розряди',
+                tariffRange,
                 calculationBase: rule.calculationBase,
                 verificationStatus: 'unverified',
                 isScenario: true,
                 isManual: false,
-                note: `Непідтверджена ставка до 01.02.2023 (${exp < 1 ? 'вислуга до 1 року' : 'вислуга понад 1 рік'}); результат має сценарний характер — за потреби введіть відсоток із довідки вручну.`
+                note: `Непідтверджена ставка для 2018 року (${seniorityLabel}) — телеграма МОУ за 2018 рік відсутня; результат сценарний.`
+            };
+        }
+
+        if (isoDate < MOU_2683_START_DATE) {
+            const ruleJan = MOU_PREMIUM_RULES.january2023;
+            let percent;
+            let tariffRange;
+            if (tariff === 1 && Number(rankCoef) === 0.25 && exp < 1) {
+                percent = ruleJan.recruitTariff1Less1Year;
+                tariffRange = '1 розряд (рекрут, до 1 року)';
+            } else if (ruleJan.split1_11[tariff]) {
+                const pair = ruleJan.split1_11[tariff];
+                percent = exp < 1 ? pair.less1year : pair.more1year;
+                tariffRange = '1–11 тарифні розряди (з поділом за вислугою)';
+            } else if (ruleJan.flat12_20[tariff] !== undefined) {
+                percent = ruleJan.flat12_20[tariff];
+                tariffRange = '12–20 тарифні розряди (єдина колонка)';
+            } else {
+                percent = ruleJan.default21_60;
+                tariffRange = '21–60 тарифні розряди (єдина колонка)';
+            }
+
+            return {
+                percent,
+                coef: percent / 100,
+                source: ruleJan.source,
+                period: ruleJan.period,
+                category: ruleJan.category,
+                tariffRange,
+                calculationBase: ruleJan.calculationBase,
+                verificationStatus: 'confirmed',
+                isScenario: false,
+                isManual: false,
+                note: `Підтверджено за Додатком 1 (п. I, стор. 10) до доручення МОУ № 2683/з на січень 2023 року (${tariff <= 11 ? seniorityLabel : 'незалежно від вислуги'}).`
             };
         }
 
         const rule2023 = MOU_PREMIUM_RULES.from2023_02;
-        const confirmedSplit = rule2023.confirmedWithSenioritySplit[tariff];
-        if (confirmedSplit) {
-            const percent = exp < 1 ? confirmedSplit.less1year : confirmedSplit.more1year;
+        let percent;
+        let tariffRange;
+        let splitDesc;
+        if (rule2023.split1_5[tariff]) {
+            const pair = rule2023.split1_5[tariff];
+            percent = exp < 1 ? pair.less1year : pair.more1year;
+            tariffRange = '1–5 тарифні розряди (з поділом за вислугою)';
+            splitDesc = seniorityLabel;
+        } else if (rule2023.flat6_20[tariff] !== undefined) {
+            percent = rule2023.flat6_20[tariff];
+            tariffRange = '6–20 тарифні розряди (єдина колонка)';
+            splitDesc = 'єдина колонка незалежно від вислуги';
+        } else {
+            percent = rule2023.default21_60;
+            tariffRange = '21–60 тарифні розряди (єдина колонка)';
+            splitDesc = 'єдина колонка незалежно від вислуги';
+        }
+
+        if (year === 2023) {
             return {
                 percent,
                 coef: percent / 100,
                 source: rule2023.confirmedSource,
                 period: rule2023.period,
                 category: rule2023.category,
-                tariffRange: '1–5 тарифні розряди',
+                tariffRange,
                 calculationBase: rule2023.calculationBase,
                 verificationStatus: 'confirmed',
                 isScenario: false,
                 isManual: false,
-                note: `Підтверджена ставка для ${tariff} розряду (${exp < 1 ? 'вислуга до 1 року' : 'вислуга понад 1 рік'}).`
+                note: `Підтверджено за Додатком 2 (п. I, стор. 12) до доручення МОУ № 2683/з для ${tariff} розряду (${splitDesc}).`
             };
         }
 
-        const percent = rule2023.baseByTariff[tariff] ?? rule2023.default21_60;
         return {
             percent,
             coef: percent / 100,
-            source: rule2023.unverifiedSource,
-            period: rule2023.period,
+            source: rule2023.unverified2024PlusSource,
+            period: `${year} рік (чинний документ МОУ за ${year} р. відсутній; у № 2683/з — ${rule2023.period})`,
             category: rule2023.category,
-            tariffRange: tariff <= 20 ? '6–20 тарифні розряди' : '21–60 тарифні розряди',
+            tariffRange,
             calculationBase: rule2023.calculationBase,
             verificationStatus: 'unverified',
             isScenario: true,
             isManual: false,
-            note: tariff <= 20
-                ? 'Непідтверджена ставка для 6–20 розрядів (відсутній оригінал PDF № 2683/з із поділом за вислугою); результат має сценарний характер — за потреби введіть відсоток вручну.'
-                : 'Непідтверджена базова ставка 390 % для 21–60 розрядів (відсутній оригінал PDF № 2683/з); результат має сценарний характер — за потреби введіть відсоток вручну.'
+            note: `Сценарно застосовано відсоток з Додатка 2 (п. I, стор. 12) доручення МОУ № 2683/з (${splitDesc}); дія на ${year} рік документом не підтверджена.`
         };
     }
 
@@ -434,7 +568,7 @@
         const nopsPercent = Math.ceil(65 * specialCoefNum * 10 - 1e-9) / 10;
         const nops = roundCents((po + ovz + nvr) * (nopsPercent / 100));
 
-        const premiumInfo = resolvePremiumRule(date, tariffCategory, experience, customPremiumPercent);
+        const premiumInfo = resolvePremiumRule(date, tariffCategory, experience, customPremiumPercent, rankCoef);
         const premium = roundCents(po * premiumInfo.coef);
 
         const qualificationPercent = resolveQualificationPercent(qualificationGrade, specialCoefNum);
