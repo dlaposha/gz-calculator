@@ -50,106 +50,146 @@
 
         h1 {
             font-size: clamp(22px, 3.2vw, 30px);
-            margin-bottom: 6px;
+            margin-bottom: 14px;
             font-weight: 700;
         }
 
-        .subtitle {
-            font-size: 17px;
-            opacity: 0.95;
-            margin-bottom: 16px;
+        .contact-info {
+            background-color: rgba(255, 255, 255, 0.12);
+            padding: 18px 20px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            max-width: 760px;
+            margin: 0 auto;
         }
 
-        .contact-info {
-            background-color: rgba(255, 255, 255, 0.1);
-            padding: 14px 18px;
-            border-radius: 10px;
+        .contact-name {
+            font-size: clamp(20px, 2.5vw, 25px);
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            color: #ffffff;
+        }
+
+        .phones-row {
             display: flex;
+            flex-wrap: wrap;
             justify-content: center;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 14px;
+            gap: 10px 14px;
+            width: 100%;
+        }
+
+        .phone-sep {
+            color: rgba(255, 255, 255, 0.45);
+            font-weight: 400;
+            user-select: none;
         }
 
         .phone-number {
-            font-size: 16px;
+            font-size: 18px;
             font-weight: 600;
             color: white;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             text-decoration: none;
-            padding: 8px 12px;
-            background: rgba(255, 255, 255, 0.12);
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.14);
             border-radius: 8px;
-            transition: background 0.2s;
+            transition: background 0.2s, transform 0.2s;
+            white-space: nowrap;
         }
 
         .phone-number:hover {
-            background: rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.24);
+            transform: translateY(-1px);
         }
 
         .phone-number::before {
             content: "📞";
-            font-size: 18px;
+            font-size: 20px;
         }
 
         .qr-container {
             display: flex;
             align-items: center;
-            gap: 12px;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 8px 12px;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.16);
+            padding: 12px 16px;
             border-radius: 10px;
+            max-width: 100%;
         }
 
         .qr-code {
-            width: 72px;
-            height: 72px;
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0;
             background: white;
-            padding: 5px;
-            border-radius: 6px;
+            padding: 6px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
         }
 
         .qr-text {
-            font-size: 13px;
+            font-size: 15px;
             color: white;
-            max-width: 160px;
+            max-width: 210px;
             font-weight: 500;
-            line-height: 1.3;
+            line-height: 1.4;
             text-align: left;
         }
 
-        .agency-tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            justify-content: center;
-            margin-top: 18px;
+        .structure-picker {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 18px 20px;
+            margin-bottom: 22px;
         }
 
-        .agency-tab {
-            border: 1px solid rgba(255, 255, 255, 0.34);
-            background: rgba(255, 255, 255, 0.12);
-            color: white;
-            padding: 8px 13px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-            max-width: 100%;
+        .structure-picker > label {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0057b8;
+            margin-bottom: 10px;
+        }
+
+        .structure-controls {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 12px;
+        }
+
+        .placeholder-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 26px 22px;
             text-align: center;
+            color: #475569;
+            font-size: 15px;
         }
 
-        .agency-tab:hover {
-            background: rgba(255, 255, 255, 0.24);
+        .ref-list {
+            margin-top: 8px;
+            display: grid;
+            gap: 10px;
         }
 
-        .agency-tab.active {
-            background: #ffd700;
-            color: #102a43;
-            border-color: #ffd700;
+        .ref-item {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #0284c7;
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .ref-item a {
+            color: #0369a1;
+            font-weight: 600;
         }
 
         .subtabs-bar {
@@ -269,7 +309,7 @@
             color: #475569;
         }
 
-        select, input[type="number"], input[type="date"], input[type="text"] {
+        select, input[type="number"], input[type="date"], input[type="text"], input[type="search"] {
             width: 100%;
             min-width: 0;
             padding: 10px 12px;
@@ -724,7 +764,7 @@
         }
 
         @media (max-width: 900px) {
-            .calculator-section {
+            .calculator-section, .structure-controls {
                 grid-template-columns: 1fr;
             }
             .content {
@@ -735,16 +775,33 @@
             }
         }
 
-        @media (max-width: 520px) {
+        @media (max-width: 580px) {
             body {
                 padding: 8px;
             }
             header {
                 padding: 20px 14px 18px;
             }
-            .agency-tab {
-                font-size: 12px;
-                padding: 7px 10px;
+            .contact-info {
+                padding: 14px 12px;
+            }
+            .phone-sep {
+                display: none;
+            }
+            .phone-number {
+                font-size: 16px;
+                padding: 8px 12px;
+            }
+            .qr-container {
+                gap: 12px;
+                padding: 10px 12px;
+            }
+            .qr-code {
+                width: 96px;
+                height: 96px;
+            }
+            .qr-text {
+                font-size: 14px;
             }
             .subtab-btn {
                 font-size: 12px;
@@ -766,12 +823,17 @@
     <div class="container">
         <header>
             <h1>Калькулятор грошового забезпечення</h1>
-            <div class="subtitle">Адвокат Дмитро Лапоша</div>
 
             <div class="contact-info">
-                <a href="tel:0952347574" class="phone-number">095 234 75 74</a>
-                <a href="tel:0932347574" class="phone-number">093 234 75 74</a>
-                <a href="tel:0682347574" class="phone-number">068 234 75 74</a>
+                <div class="contact-name">Адвокат Дмитро Лапоша</div>
+
+                <div class="phones-row">
+                    <a href="tel:0952347574" class="phone-number">095 234 75 74</a>
+                    <span class="phone-sep" aria-hidden="true">|</span>
+                    <a href="tel:0932347574" class="phone-number">093 234 75 74</a>
+                    <span class="phone-sep" aria-hidden="true">|</span>
+                    <a href="tel:0682347574" class="phone-number">068 234 75 74</a>
+                </div>
 
                 <div class="qr-container">
                     <img class="qr-code" src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=BEGIN%3AVCARD%0AVERSION%3A3.0%0AFN%3A%D0%94%D0%BC%D0%B8%D1%82%D1%80%D0%BE%20%D0%9B%D0%B0%D0%BF%D0%BE%D1%88%D0%B0%0ATEL%3A0952347574%0ATEL%3A0932347574%0ATEL%3A0682347574%0AEMAIL%3Ad.laposha%40gmail.com%0AORG%3A%D0%90%D0%B4%D0%B2%D0%BE%D0%BA%D0%B0%D1%82%0ATITLE%3A%D0%90%D0%B4%D0%B2%D0%BE%D0%BA%D0%B0%D1%82%0ANOTE%3A%D0%90%D0%B4%D0%B2%D0%BE%D0%BA%D0%B0%D1%82%20%D0%B7%D0%B0%20%D0%BF%D1%80%D0%B0%D0%B2%D0%B0%D0%BC%D0%B8%20%D0%B2%D1%96%D0%B9%D1%81%D1%8C%D0%BA%D0%BE%D0%B2%D0%BE%D1%81%D0%BB%D1%83%D0%B6%D0%B1%D0%BE%D0%B2%D1%86%D1%96%D0%B2%0AURL%3Ahttps%3A%2F%2Fdlaposha.github.io%2Fgz-calculator%2F%0AEND%3AVCARD"
@@ -779,13 +841,25 @@
                     <div class="qr-text">Відскануйте QR-код для збереження контактів адвоката</div>
                 </div>
             </div>
-
-            <nav class="agency-tabs" id="agencyTabs" role="tablist" aria-label="Органи та структури"></nav>
         </header>
 
         <div class="content">
+            <div class="structure-picker">
+                <label for="structureSelect">Ваша структура</label>
+                <div class="structure-controls">
+                    <select id="structureSelect" name="structure" aria-label="Ваша структура"></select>
+                    <input type="search" id="structureSearch" placeholder="Пошук (напр. Державна пенітенціарна служба, ДСНС, НГУ)..." aria-label="Пошук структури">
+                </div>
+            </div>
+
+            <section id="panel-placeholder" class="tab-panel" role="region" aria-label="Вибір структури">
+                <div class="placeholder-box">
+                    Оберіть вашу структуру зі списку <strong>«Ваша структура»</strong> вище, щоб відкрити відповідний калькулятор, підвкладки установ або статус підтверджених джерел.
+                </div>
+            </section>
+
             <!-- Вкладка: МОУ (ЗСУ) -->
-            <section id="panel-mou" class="tab-panel" role="tabpanel" aria-labelledby="tab-mou">
+            <section id="panel-mou" class="tab-panel" role="tabpanel" hidden>
                 <div id="singleError" class="error-banner" role="alert"></div>
 
                 <div class="calculator-section">
@@ -1048,7 +1122,65 @@
                 </details>
             </section>
 
-            <!-- Вкладка: Органи без підтвердженої формули (СБУ, ДСНС, ДПСУ) -->
+            <!-- Вкладка: Органи з частково підтвердженими публічними ставками (ДСНС, НГУ) -->
+            <section id="panel-public-agency" class="tab-panel" role="tabpanel" hidden>
+                <div id="publicLoadError" class="error-banner" role="alert"></div>
+
+                <div class="input-section">
+                    <h2 class="section-title" id="publicAgencyTitle">Орган</h2>
+                    <form id="publicForm">
+                        <div class="form-group">
+                            <label for="publicRecordSelect">Підтверджений запис (ЄДРСР) або режим</label>
+                            <select id="publicRecordSelect" name="publicRecord"></select>
+                        </div>
+
+                        <div id="publicNotice" class="notice-banner info"></div>
+
+                        <div id="publicManualFields" class="inputs-grid" hidden>
+                            <div>
+                                <label for="publicManualSpecial">Надбавка за особливості проходження служби, %</label>
+                                <input id="publicManualSpecial" name="manualSpecialRate" type="number" min="0" max="500" step="0.01" placeholder="Напр. 50">
+                            </div>
+                            <div>
+                                <label for="publicManualPremium">Щомісячна премія, %</label>
+                                <input id="publicManualPremium" name="manualPremiumRate" type="number" min="0" max="2000" step="0.01" placeholder="Напр. 101.43">
+                            </div>
+                        </div>
+
+                        <div class="inputs-grid">
+                            <div>
+                                <label for="publicSalary">Посадовий оклад, грн</label>
+                                <input id="publicSalary" name="salary" type="number" min="0.01" step="0.01" required>
+                            </div>
+                            <div>
+                                <label for="publicRank">Оклад за званням, грн</label>
+                                <input id="publicRank" name="rank" type="number" min="0" step="0.01" required>
+                            </div>
+                            <div>
+                                <label for="publicSeniority">Надбавка за вислугу, %</label>
+                                <input id="publicSeniority" name="seniority" type="number" min="0" max="100" step="0.01" required>
+                            </div>
+                        </div>
+
+                        <div id="publicError" class="error-banner" role="alert"></div>
+                        <button type="submit" class="btn-calculate">РОЗРАХУВАТИ</button>
+                    </form>
+                </div>
+
+                <div id="publicResult" class="results-section" aria-live="polite">
+                    <h2 class="results-title" id="publicResultTitle">Результати розрахунку</h2>
+                    <div class="dkvs-components">
+                        <dl id="publicComponents"></dl>
+                    </div>
+                </div>
+
+                <details class="methodology-details" id="publicMethodology">
+                    <summary>Джерела та методика</summary>
+                    <div class="methodology-body" id="publicMethodologyBody"></div>
+                </details>
+            </section>
+
+            <!-- Вкладка: Органи без підтвердженої формули -->
             <section id="panel-unverified-agency" class="tab-panel" role="tabpanel" hidden>
                 <div class="input-section">
                     <h2 class="section-title" id="unverifiedAgencyTitle">Орган</h2>
@@ -1072,7 +1204,7 @@
 
     <script>
         let selectedCombatCategory = 0;
-        let activeAgencyId = 'mou';
+        let activeAgencyId = '';
         let activeDkvsSubtabId = 'dept_mru';
         let lastDkvsGroupForCategory = '';
         let lastDkvsCategoryId = '';
@@ -1103,23 +1235,26 @@
             box.classList.add('active');
         }
 
-        /* ---------- Навігація вкладками органів та підвкладками ДКВС ---------- */
-        function buildAgencyTabs() {
-            const nav = el('agencyTabs');
-            nav.replaceChildren(...DkvsCalculator.TOP_AGENCIES.map(agency => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'agency-tab';
-                btn.id = `tab-${agency.id}`;
-                btn.setAttribute('role', 'tab');
-                btn.setAttribute('aria-selected', 'false');
-                btn.dataset.agency = agency.id;
-                btn.textContent = agency.tabLabel;
-                btn.addEventListener('click', () => {
-                    activateRoute(agency.id, agency.id === 'dkvs' ? activeDkvsSubtabId : null, 'push');
-                });
-                return btn;
-            }));
+        /* ---------- Навігація через селектор «Ваша структура» та підвкладки ДКВС ---------- */
+        function populateStructureSelect(query = '') {
+            const select = el('structureSelect');
+            const matches = DkvsCalculator.filterStructures(query);
+            select.replaceChildren(new Option('Оберіть структуру', ''));
+            if (matches.length === 0) {
+                const emptyOpt = new Option('Збігів не знайдено', '__none__');
+                emptyOpt.disabled = true;
+                select.add(emptyOpt);
+                select.value = '';
+                return;
+            }
+            matches.forEach(item => {
+                select.add(new Option(item.tabLabel, item.id));
+            });
+            if (activeAgencyId && matches.some(item => item.id === activeAgencyId)) {
+                select.value = activeAgencyId;
+            } else {
+                select.value = '';
+            }
         }
 
         function buildDkvsSubtabs() {
@@ -1147,31 +1282,42 @@
             showError('dkvsError', null);
         }
 
+        function clearPublicResult() {
+            el('publicResult').classList.remove('active');
+            el('publicComponents').replaceChildren();
+            showError('publicError', null);
+        }
+
         async function activateRoute(rawTabId, rawSubtabId, historyMode = 'push') {
             const route = DkvsCalculator.resolveRouteParams(rawTabId, rawSubtabId);
-            const agency = DkvsCalculator.TOP_AGENCIES.find(a => a.id === route.tab) || DkvsCalculator.TOP_AGENCIES[0];
-            activeAgencyId = agency.id;
+            const agency = DkvsCalculator.STRUCTURES.find(a => a.id === route.tab) || null;
+            activeAgencyId = agency ? agency.id : '';
             if (route.subtab) {
                 activeDkvsSubtabId = route.subtab;
             }
 
-            // Ізоляція: очищаємо чужий результат ДКВС при будь-якому переході між органами або підвкладками
+            // Ізоляція: очищаємо чужі результати при будь-якому переході між структурами чи підвкладками
             clearDkvsResult();
+            clearPublicResult();
             showError('dkvsLoadError', null);
+            showError('publicLoadError', null);
 
-            document.querySelectorAll('.agency-tab').forEach(btn => {
-                const isActive = btn.dataset.agency === agency.id;
-                btn.classList.toggle('active', isActive);
-                btn.setAttribute('aria-selected', String(isActive));
-            });
+            const select = el('structureSelect');
+            if (activeAgencyId && !Array.from(select.options).some(opt => opt.value === activeAgencyId)) {
+                el('structureSearch').value = '';
+                populateStructureSelect('');
+            }
+            select.value = activeAgencyId;
 
-            el('panel-mou').hidden = agency.id !== 'mou';
-            el('panel-dkvs').hidden = agency.id !== 'dkvs';
-            el('panel-unverified-agency').hidden = agency.id === 'mou' || agency.id === 'dkvs';
+            el('panel-placeholder').hidden = Boolean(agency);
+            el('panel-mou').hidden = !agency || agency.id !== 'mou';
+            el('panel-dkvs').hidden = !agency || agency.id !== 'dkvs';
+            el('panel-public-agency').hidden = !agency || agency.status !== 'partial_public';
+            el('panel-unverified-agency').hidden = !agency || agency.status !== 'missing_rules';
 
             if (historyMode !== 'none' && window.history) {
                 const url = new URL(window.location.href);
-                if (agency.id === 'mou') {
+                if (!agency) {
                     url.searchParams.delete('tab');
                     url.searchParams.delete('subtab');
                 } else if (agency.id === 'dkvs') {
@@ -1184,16 +1330,21 @@
                 const nextUrl = url.toString();
                 if (nextUrl !== window.location.href) {
                     if (historyMode === 'push' && typeof window.history.pushState === 'function') {
-                        window.history.pushState({ tab: agency.id, subtab: route.subtab }, '', nextUrl);
+                        window.history.pushState({ tab: activeAgencyId, subtab: route.subtab }, '', nextUrl);
                     } else if (typeof window.history.replaceState === 'function') {
-                        window.history.replaceState({ tab: agency.id, subtab: route.subtab }, '', nextUrl);
+                        window.history.replaceState({ tab: activeAgencyId, subtab: route.subtab }, '', nextUrl);
                     }
                 }
             }
 
+            if (!agency) {
+                return;
+            }
             if (agency.id === 'dkvs') {
                 await activateDkvsSubtab(activeDkvsSubtabId);
-            } else if (agency.id !== 'mou') {
+            } else if (agency.status === 'partial_public') {
+                await activatePublicAgencyPanel(agency);
+            } else if (agency.status === 'missing_rules') {
                 renderUnverifiedAgencyPanel(agency);
             }
         }
@@ -1713,7 +1864,168 @@
             }
         }
 
-        /* ---------- Логіка вкладок без підтвердженої формули (СБУ, ДСНС, ДПСУ) ---------- */
+        /* ---------- Логіка органів із публічними ставками ЄДРСР (ДСНС, НГУ) ---------- */
+        const RATE_TYPE_LABELS = {
+            actual_average: 'фактично виплачене середнє',
+            statutory_cap: 'гранична ставка',
+            individual_certificate: 'індивідуальна довідка'
+        };
+
+        async function activatePublicAgencyPanel(agency) {
+            el('publicAgencyTitle').textContent = agency.fullName;
+            el('publicMethodology').open = false;
+            clearPublicResult();
+
+            const loadRes = await DkvsCalculator.loadPublicRatesData('./data');
+            if (activeAgencyId !== agency.id) {
+                return;
+            }
+            if (!loadRes.ok) {
+                showError('publicLoadError', loadRes.error);
+            }
+
+            const { autoRecords, referenceRecords } = DkvsCalculator.getPublicRatesForAgency(agency.id);
+            const recSelect = el('publicRecordSelect');
+            recSelect.replaceChildren(
+                ...autoRecords.map(rec => new Option(
+                    `${rec.periodLabel}: ${rec.position} — ${rec.unitOrRegion} (ЄДРСР № ${rec.source.caseNumber})`,
+                    rec.id
+                )),
+                new Option('Ввести ставки ОПС і премії вручну (інша посада / період)', 'manual')
+            );
+
+            updatePublicSelectionState(agency);
+            renderPublicMethodology(agency, autoRecords, referenceRecords);
+        }
+
+        function updatePublicSelectionState(agency) {
+            const { autoRecords } = DkvsCalculator.getPublicRatesForAgency(agency.id);
+            const selectedId = el('publicRecordSelect').value;
+            const rec = autoRecords.find(item => item.id === selectedId) || null;
+            const manualFields = el('publicManualFields');
+            const manualSpecial = el('publicManualSpecial');
+            const manualPremium = el('publicManualPremium');
+            const notice = el('publicNotice');
+
+            clearPublicResult();
+
+            if (!rec) {
+                manualFields.hidden = false;
+                manualSpecial.required = true;
+                manualPremium.required = true;
+                notice.className = 'notice-banner warning';
+                notice.textContent = 'Для інших посад і періодів підтверджені середні ставки не завантажені. Введіть відомі ставки ОПС та премії вручну (межа 50% Мін’юсту тут не застосовується).';
+                return;
+            }
+
+            manualFields.hidden = true;
+            manualSpecial.required = false;
+            manualPremium.required = false;
+            notice.className = 'notice-banner info';
+            notice.textContent = `Підтверджено (${RATE_TYPE_LABELS[rec.payments.special.rateType]}): ОПС ${formatNumber(rec.payments.special.percent, rec.payments.special.percent % 1 === 0 ? 0 : 2)}%, премія ${formatNumber(rec.payments.premium.percent, rec.payments.premium.percent % 1 === 0 ? 0 : 2)}% ПО. ${rec.source.legalStatus}.`;
+        }
+
+        function renderPublicMethodology(agency, autoRecords, referenceRecords) {
+            const body = el('publicMethodologyBody');
+            const nodes = [];
+
+            const formulaP = document.createElement('p');
+            formulaP.textContent = `Методика і бази: ${agency.formulaBasis}`;
+            nodes.push(formulaP);
+
+            const makeRecordCard = (rec, badgeText) => {
+                const box = document.createElement('div');
+                box.className = 'ref-item';
+
+                const line1 = document.createElement('p');
+                const strong = document.createElement('strong');
+                strong.textContent = `${badgeText} · ЄДРСР № ${rec.source.caseNumber} (${rec.source.legalStatus})`;
+                line1.appendChild(strong);
+
+                const line2 = document.createElement('p');
+                line2.textContent = `Підрозділ/орган: ${rec.unitOrRegion}. Посада: ${rec.position}${rec.equivalentPosition ? ` (прирівняна: ${rec.equivalentPosition})` : ''}. Період: ${rec.periodLabel}.`;
+
+                const line3 = document.createElement('p');
+                const sp = rec.payments.special;
+                const pr = rec.payments.premium;
+                line3.textContent = `ОПС: ${sp.percent}% (${RATE_TYPE_LABELS[sp.rateType] || sp.rateType}, база: ${sp.base}); премія: ${pr.percent}% (${RATE_TYPE_LABELS[pr.rateType] || pr.rateType}, база: ${pr.base}). Джерело: ${rec.source.agencyLetter}; ${rec.source.court}.`;
+
+                const line4 = document.createElement('p');
+                line4.textContent = `${rec.notes} `;
+                const link = document.createElement('a');
+                link.href = rec.source.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.textContent = 'Відкрити рішення в ЄДРСР';
+                line4.appendChild(link);
+
+                box.append(line1, line2, line3, line4);
+                return box;
+            };
+
+            if (autoRecords.length > 0 || referenceRecords.length > 0) {
+                const list = document.createElement('div');
+                list.className = 'ref-list';
+                autoRecords.forEach(rec => list.appendChild(makeRecordCard(rec, 'Підтверджене середнє (авто)')));
+                referenceRecords.forEach(rec => list.appendChild(makeRecordCard(rec, 'Довідковий приклад (не підставляється автоматично)')));
+                nodes.push(list);
+            }
+
+            const noteP = document.createElement('p');
+            noteP.textContent = agency.methodologyNote;
+            nodes.push(noteP);
+            body.replaceChildren(...nodes);
+        }
+
+        function handlePublicSubmit(event) {
+            event.preventDefault();
+            showError('publicError', null);
+            const agency = DkvsCalculator.STRUCTURES.find(a => a.id === activeAgencyId);
+            if (!agency) return;
+
+            const { autoRecords } = DkvsCalculator.getPublicRatesForAgency(agency.id);
+            const selectedId = el('publicRecordSelect').value;
+            const rec = autoRecords.find(item => item.id === selectedId) || null;
+            const isManual = !rec;
+
+            let specialRate;
+            let premiumRate;
+            if (isManual) {
+                const spRaw = el('publicManualSpecial').value.trim();
+                const prRaw = el('publicManualPremium').value.trim();
+                if (spRaw === '' || prRaw === '') {
+                    showError('publicError', 'Введіть відсотки ОПС та щомісячної премії.');
+                    return;
+                }
+                specialRate = Number(spRaw);
+                premiumRate = Number(prRaw);
+            } else {
+                specialRate = rec.payments.special.percent;
+                premiumRate = rec.payments.premium.percent;
+            }
+
+            try {
+                const calc = DkvsCalculator.calculateAllowance({
+                    salary: el('publicSalary').valueAsNumber,
+                    rank: el('publicRank').valueAsNumber,
+                    seniority: el('publicSeniority').valueAsNumber,
+                    publishedSpecialRate: specialRate,
+                    premiumRate,
+                    applyCap50: false
+                });
+
+                const percentageFmt = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
+                el('publicResultTitle').textContent = isManual
+                    ? 'Розрахунок за введеними ставками'
+                    : 'Результати розрахунку';
+                renderComponentsList(el('publicComponents'), calc, percentageFmt, false);
+                el('publicResult').classList.add('active');
+            } catch (err) {
+                showError('publicError', err.message);
+            }
+        }
+
+        /* ---------- Логіка вкладок без підтвердженої формули ---------- */
         function renderUnverifiedAgencyPanel(agency) {
             el('unverifiedAgencyTitle').textContent = agency.fullName;
             el('unverifiedAgencyNotice').textContent = `Для органу «${agency.tabLabel}» формула та ставки ще не підтверджені джерелами, тому підсумок не формується.`;
@@ -1763,17 +2075,26 @@
         }
 
         document.addEventListener('DOMContentLoaded', function () {
-            buildAgencyTabs();
+            populateStructureSelect('');
             buildDkvsSubtabs();
             populateMouSelects();
 
             const urlParams = new URLSearchParams(window.location.search);
-            activateRoute(urlParams.get('tab') || 'mou', urlParams.get('subtab'), 'replace');
+            activateRoute(urlParams.get('tab') || '', urlParams.get('subtab'), 'replace');
             calculateMouAllowance();
 
             window.addEventListener('popstate', function () {
                 const params = new URLSearchParams(window.location.search);
-                activateRoute(params.get('tab') || 'mou', params.get('subtab'), 'none');
+                activateRoute(params.get('tab') || '', params.get('subtab'), 'none');
+            });
+
+            el('structureSelect').addEventListener('change', function () {
+                if (this.value === '__none__') return;
+                activateRoute(this.value, this.value === 'dkvs' ? activeDkvsSubtabId : null, 'push');
+            });
+
+            el('structureSearch').addEventListener('input', function () {
+                populateStructureSelect(this.value);
             });
 
             // МОУ слухачі
@@ -1818,6 +2139,14 @@
             el('dkvsManualMode').addEventListener('change', () => updateDkvsNoticeAndInputs(el('dkvsManualMode').checked, true));
             el('dkvsForm').addEventListener('input', clearDkvsResult);
             el('dkvsForm').addEventListener('submit', handleDkvsSubmit);
+
+            // ДСНС / НГУ (публічні ставки ЄДРСР) слухачі
+            el('publicRecordSelect').addEventListener('change', () => {
+                const agency = DkvsCalculator.STRUCTURES.find(a => a.id === activeAgencyId);
+                if (agency) updatePublicSelectionState(agency);
+            });
+            el('publicForm').addEventListener('input', clearPublicResult);
+            el('publicForm').addEventListener('submit', handlePublicSubmit);
         });
     </script>
 </body>

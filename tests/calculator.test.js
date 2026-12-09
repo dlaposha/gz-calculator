@@ -256,27 +256,31 @@ test('ZSU MOU premium metadata covers source, period, category, tariffRange, cal
     assert.equal(manual.isScenario, true);
 });
 
-test('TOP_AGENCIES, DKVS_SUBTABS and resolveRouteParams cover 5 agencies, 7 DKVS subtabs and legacy links', () => {
+test('STRUCTURES, historical DKVS search alias, DKVS_SUBTABS and resolveRouteParams cover all 11 structures and legacy links', () => {
     assert.deepEqual(
-        Dkvs.TOP_AGENCIES.map(a => a.id),
-        ['mou', 'dkvs', 'sbu', 'dsns', 'dpsu']
+        Dkvs.STRUCTURES.map(a => a.id),
+        ['mou', 'dsns', 'dpsu', 'sbu', 'npu', 'ngu', 'dkvs', 'dfs', 'dsst', 'szru', 'dso']
     );
     assert.deepEqual(
         Dkvs.DKVS_SUBTABS.map(s => s.id),
         ['dept_mru', 'uvp_sizo', 'academy', 'gd', 'vf', 'probation', 'training']
     );
 
+    const searchHistoric = Dkvs.filterStructures('Державна пенітенціарна служба');
+    assert.deepEqual(searchHistoric.map(item => item.id), ['dkvs']);
+
+    assert.deepEqual(Dkvs.resolveRouteParams('', null), { tab: '', subtab: null });
+    assert.deepEqual(Dkvs.resolveRouteParams(null, null), { tab: '', subtab: null });
     assert.deepEqual(Dkvs.resolveRouteParams('mou', null), { tab: 'mou', subtab: null });
     assert.deepEqual(Dkvs.resolveRouteParams('dkvs', null), { tab: 'dkvs', subtab: 'dept_mru' });
     assert.deepEqual(Dkvs.resolveRouteParams('dkvs', 'uvp_sizo'), { tab: 'dkvs', subtab: 'uvp_sizo' });
     assert.deepEqual(Dkvs.resolveRouteParams('uvp_sizo', null), { tab: 'dkvs', subtab: 'uvp_sizo' });
     assert.deepEqual(Dkvs.resolveRouteParams('academy', null), { tab: 'dkvs', subtab: 'academy' });
-    assert.deepEqual(Dkvs.resolveRouteParams('sbu', null), { tab: 'sbu', subtab: null });
     assert.deepEqual(Dkvs.resolveRouteParams('dsns', null), { tab: 'dsns', subtab: null });
-    assert.deepEqual(Dkvs.resolveRouteParams('dpsu', null), { tab: 'dpsu', subtab: null });
+    assert.deepEqual(Dkvs.resolveRouteParams('ngu', null), { tab: 'ngu', subtab: null });
 
-    for (const id of ['sbu', 'dsns', 'dpsu']) {
-        const agency = Dkvs.TOP_AGENCIES.find(a => a.id === id);
+    for (const id of ['dpsu', 'sbu', 'npu', 'dfs', 'dsst', 'szru', 'dso']) {
+        const agency = Dkvs.STRUCTURES.find(a => a.id === id);
         assert.equal(agency.status, 'missing_rules');
         assert.equal(agency.hasVerifiedFormula, false);
         assert.ok(agency.missingDetails.salary);
@@ -290,6 +294,59 @@ test('TOP_AGENCIES, DKVS_SUBTABS and resolveRouteParams cover 5 agencies, 7 DKVS
         assert.equal(check.missingFormula, true);
         assert.deepEqual(check.missingComponents, ['salary', 'allowances', 'premium', 'formula']);
     }
+});
+
+test('Public ЄДРСР database distinguishes actual_average, individual_certificate and statutory_cap without 50% MJU cap', () => {
+    const publicJson = require('../data/public-rates.json');
+    assert.equal(publicJson.records.length, 4);
+    assert.deepEqual(
+        publicJson.records.map(r => r.id),
+        ['dsns_300_7373_24', 'dsns_600_810_26a', 'ngu_520_8582_26', 'ngu_620_4346_24']
+    );
+
+    const dsns = Dkvs.getPublicRatesForAgency('dsns');
+    assert.equal(dsns.autoRecords.length, 1);
+    assert.equal(dsns.referenceRecords.length, 1);
+    assert.equal(dsns.autoRecords[0].id, 'dsns_300_7373_24');
+    assert.equal(dsns.autoRecords[0].payments.special.rateType, 'actual_average');
+    assert.equal(dsns.autoRecords[0].payments.premium.rateType, 'actual_average');
+    assert.equal(dsns.referenceRecords[0].id, 'dsns_600_810_26a');
+    assert.equal(dsns.referenceRecords[0].payments.special.rateType, 'individual_certificate');
+
+    const ngu = Dkvs.getPublicRatesForAgency('ngu');
+    assert.equal(ngu.autoRecords.length, 1);
+    assert.equal(ngu.referenceRecords.length, 1);
+    assert.equal(ngu.autoRecords[0].id, 'ngu_520_8582_26');
+    assert.equal(ngu.referenceRecords[0].id, 'ngu_620_4346_24');
+    assert.equal(ngu.referenceRecords[0].payments.special.rateType, 'statutory_cap');
+
+    // Перевірка розрахунку НА НГУ 520/8582/26 (ПО 12 240, ОЗ 2 250, вислуга 50% -> ОПС 10 867,50, премія 51 408, разом 84 010,50)
+    const recNgu = ngu.autoRecords[0];
+    const calcNgu = Dkvs.calculateAllowance({
+        salary: 12240,
+        rank: 2250,
+        seniority: 50,
+        publishedSpecialRate: recNgu.payments.special.percent,
+        premiumRate: recNgu.payments.premium.percent,
+        applyCap50: false
+    });
+    assert.equal(calcNgu.seniorityAmount, 7245);
+    assert.equal(calcNgu.specialAmount, 10867.5);
+    assert.equal(calcNgu.premiumAmount, 51408);
+    assert.equal(calcNgu.total, 84010.5);
+
+    // Для ДСНС/НГУ межа 50% Мін'юсту не застосовується (60% залишається 60%)
+    const dsns60 = Dkvs.calculateAllowance({
+        salary: 11390,
+        rank: 2540,
+        seniority: 50,
+        publishedSpecialRate: 60,
+        premiumRate: 145,
+        applyCap50: false
+    });
+    assert.equal(dsns60.appliedSpecialRate, 60);
+    assert.equal(dsns60.capApplied, false);
+    assert.equal(dsns60.specialAmount, 12537);
 });
 
 test('JSON datasets store raw published rates without appliedSpecialRate and cover all verified entries', () => {
