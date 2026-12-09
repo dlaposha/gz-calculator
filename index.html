@@ -1042,12 +1042,11 @@
                         <div class="inputs-grid">
                             <div>
                                 <label for="dkvsMonth">Період</label>
-                                <select id="dkvsMonth" name="month">
-                                    <option value="2024-01">Січень 2024</option>
-                                    <option value="2025-01">Січень 2025</option>
-                                    <option value="2025-06">Червень 2025</option>
-                                    <option value="2026-01" selected>Січень 2026</option>
-                                </select>
+                                <select id="dkvsMonth" name="month"></select>
+                            </div>
+                            <div id="dkvsCustomMonthWrap" hidden>
+                                <label for="dkvsCustomMonth">Місяць і рік</label>
+                                <input id="dkvsCustomMonth" name="customMonth" type="month" value="2025-03">
                             </div>
                             <div id="dkvsCategoryWrap" hidden>
                                 <label for="dkvsCategory">Категорія складу</label>
@@ -1202,7 +1201,7 @@
                 <div id="npuLoadError" class="error-banner" role="alert"></div>
 
                 <div class="input-section">
-                    <h2 class="section-title">Національна поліція України · ПКМУ № 988 та Наказ МВС № 260</h2>
+                    <h2 class="section-title">Національна поліція України</h2>
                     <form id="npuForm">
                         <div class="inputs-grid">
                             <div>
@@ -1492,6 +1491,8 @@
             el('dkvsManualPremium').value = '';
             el('dkvsMethodology').hidden = true;
             el('dkvsMethodology').open = false;
+            lastDkvsGroupForCategory = '';
+            lastDkvsCategoryId = '';
 
             if (subtab.dataFile) {
                 const loadRes = await DkvsCalculator.loadGroupData(subtab.id, './data');
@@ -1810,6 +1811,34 @@
         }
 
         /* ---------- Логіка вкладки ДКВС ---------- */
+        function getActiveDkvsPeriodId() {
+            const monthSelect = el('dkvsMonth');
+            if (monthSelect.value === '__other__') {
+                return el('dkvsCustomMonth').value.trim();
+            }
+            return monthSelect.value;
+        }
+
+        function populateDkvsPeriods(subtab, categoryId = null) {
+            const monthSelect = el('dkvsMonth');
+            const prevValue = monthSelect.value;
+            const periods = DkvsCalculator.getGroupPeriods(subtab.id, categoryId);
+            const options = [
+                ...periods.map(p => new Option(p.label, p.id)),
+                new Option('Інший місяць', '__other__')
+            ];
+            monthSelect.replaceChildren(...options);
+
+            if (prevValue && Array.from(monthSelect.options).some(opt => opt.value === prevValue)) {
+                monthSelect.value = prevValue;
+            } else if (periods.length > 0) {
+                monthSelect.value = periods[periods.length - 1].id;
+            } else {
+                monthSelect.value = '__other__';
+            }
+            el('dkvsCustomMonthWrap').hidden = monthSelect.value !== '__other__';
+        }
+
         function readDkvsManualRates() {
             const spRaw = el('dkvsManualSpecial').value.trim();
             const prRaw = el('dkvsManualPremium').value.trim();
@@ -1821,7 +1850,6 @@
 
         function syncDkvsSelectionState() {
             const subtab = DkvsCalculator.getSubtabMeta(activeDkvsSubtabId) || DkvsCalculator.DKVS_SUBTABS[0];
-            const periodId = el('dkvsMonth').value;
             const catWrap = el('dkvsCategoryWrap');
             const catSelect = el('dkvsCategory');
             const posWrap = el('dkvsPositionWrap');
@@ -1837,12 +1865,14 @@
                 posSelect.replaceChildren();
                 lastDkvsGroupForCategory = subtab.id;
                 lastDkvsCategoryId = '';
+                populateDkvsPeriods(subtab, null);
                 updateDkvsBoxes();
                 return;
             }
 
             const categories = DkvsCalculator.getGroupCategories(subtab.id);
-            if (lastDkvsGroupForCategory !== subtab.id) {
+            const groupChanged = lastDkvsGroupForCategory !== subtab.id;
+            if (groupChanged) {
                 catSelect.replaceChildren(...categories.map(cat => new Option(cat.label, cat.id)));
                 if (subtab.defaultCategory && categories.some(c => c.id === subtab.defaultCategory)) {
                     catSelect.value = subtab.defaultCategory;
@@ -1857,11 +1887,19 @@
             const previousPos = sameContext ? posSelect.value : '';
             lastDkvsCategoryId = `${subtab.id}:${activeCategoryId}`;
 
+            if (!sameContext) {
+                populateDkvsPeriods(subtab, activeCategoryId);
+            } else {
+                el('dkvsCustomMonthWrap').hidden = el('dkvsMonth').value !== '__other__';
+            }
+
+            const periodId = getActiveDkvsPeriodId();
             const positions = DkvsCalculator.getGroupPositionsForPeriod(subtab.id, activeCategoryId, periodId);
+            const hasTable = DkvsCalculator.hasTableForPeriod(subtab.id, activeCategoryId, periodId);
             posWrap.hidden = false;
             posSelect.replaceChildren(new Option('Оберіть посаду', ''));
             positions.forEach(item => {
-                const suffix = item.hasRate ? '' : ' (ставка відсутня)';
+                const suffix = !hasTable || item.hasRate ? '' : ' (ставка відсутня)';
                 posSelect.add(new Option(`${item.title}${suffix}`, item.id));
             });
 
@@ -1876,7 +1914,7 @@
 
         function updateDkvsBoxes() {
             const subtab = DkvsCalculator.getSubtabMeta(activeDkvsSubtabId) || DkvsCalculator.DKVS_SUBTABS[0];
-            const periodId = el('dkvsMonth').value;
+            const periodId = getActiveDkvsPeriodId();
             const categoryId = el('dkvsCategory').value || subtab.defaultCategory;
             const posId = el('dkvsPosition').value;
             const { manualSpecialRate, manualPremiumRate } = readDkvsManualRates();
@@ -1897,9 +1935,13 @@
                 allowScenarioFallback: scenarioCheckbox.checked
             });
 
+            const manualAllowed = resolved.rulesConfirmed !== false;
+            el('dkvsManualSpecial').disabled = !manualAllowed;
+            el('dkvsManualPremium').disabled = !manualAllowed;
+
             const pctFmt = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
             const cand = resolved.scenarioCandidate;
-            const showScenario = Boolean(cand) && resolved.mode !== 'confirmed' && (!subtab.dataFile ? false : true);
+            const showScenario = manualAllowed && Boolean(cand) && resolved.mode !== 'confirmed' && Boolean(subtab.dataFile);
             if (showScenario) {
                 scenarioRow.style.display = 'flex';
                 scenarioLabel.textContent = `Застосувати сценарні ставки з іншого періоду (${cand.periodLabel}: ОПС ${pctFmt.format(cand.appliedSpecialRate)} %, премія ${pctFmt.format(cand.premiumRate)} %)`;
@@ -1910,6 +1952,16 @@
 
             const spManual = manualSpecialRate !== null;
             const prManual = manualPremiumRate !== null;
+
+            if (resolved.mode === 'unverified_period') {
+                el('dkvsSpecialValue').textContent = 'Не підтверджено';
+                el('dkvsSpecialDesc').textContent = 'Правила для обраного періоду не підтверджені.';
+                el('dkvsPremiumValue').textContent = 'Не підтверджено';
+                el('dkvsPremiumDesc').textContent = 'Правила для обраного періоду не підтверджені.';
+                notice.hidden = false;
+                notice.textContent = resolved.missingMessage;
+                return;
+            }
 
             if (resolved.mode === 'select_position') {
                 el('dkvsSpecialValue').textContent = '—';
@@ -1930,7 +1982,14 @@
                 return;
             }
 
-            notice.hidden = true;
+            if (resolved.missingTable && (resolved.mode === 'manual' || resolved.mode === 'scenario')) {
+                notice.hidden = false;
+                notice.textContent = DkvsCalculator.MISSING_MONTH_TABLE_MESSAGE + (resolved.mode === 'scenario'
+                    ? ` — застосовано сценарні ставки (${resolved.scenarioCandidate.periodLabel}).`
+                    : ' — розрахунок виконується за введеними вручну ставками.');
+            } else {
+                notice.hidden = true;
+            }
             const capNote = resolved.capApplied ? ` (у джерелі ${pctFmt.format(resolved.publishedSpecialRate)} %, межа 50%)` : '';
             el('dkvsSpecialValue').textContent = `${pctFmt.format(resolved.appliedSpecialRate)} %${capNote}`;
             el('dkvsSpecialDesc').textContent = spManual
@@ -2004,7 +2063,7 @@
             showError('dkvsError', null);
 
             const subtab = DkvsCalculator.getSubtabMeta(activeDkvsSubtabId) || DkvsCalculator.DKVS_SUBTABS[0];
-            const periodId = el('dkvsMonth').value;
+            const periodId = getActiveDkvsPeriodId();
             const categoryId = el('dkvsCategory').value || subtab.defaultCategory;
             const posId = el('dkvsPosition').value;
             const { manualSpecialRate, manualPremiumRate } = readDkvsManualRates();
@@ -2517,6 +2576,8 @@
 
             // ДКВС слухачі
             el('dkvsMonth').addEventListener('change', syncDkvsSelectionState);
+            el('dkvsCustomMonth').addEventListener('change', syncDkvsSelectionState);
+            el('dkvsCustomMonth').addEventListener('input', syncDkvsSelectionState);
             el('dkvsCategory').addEventListener('change', syncDkvsSelectionState);
             el('dkvsPosition').addEventListener('change', () => {
                 el('dkvsUseScenario').checked = false;

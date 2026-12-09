@@ -12,6 +12,12 @@
     const CAP_SCOPE = 'У разі підготовки на виконання рішень судових інстанцій довідок про грошове забезпечення для перерахунку пенсій особам, які проходили службу в ДКВС (Департамент та МРУ) і яким призначена пенсія за Законом № 2262-XII, максимальний розмір ОПС у цих довідках не повинен перевищувати 50% (з урахуванням ОЗ та вислуги).';
     const UVP_SIZO_CAP_SCOPE = 'У разі підготовки на виконання рішень судових інстанцій довідок про грошове забезпечення для перерахунку пенсій особам, які проходили службу в органах і установах ДКВС (зокрема в УВП та СІЗО) і яким призначена пенсія за Законом № 2262-XII, максимальний розмір ОПС не повинен перевищувати 50% (п. 1 гл. 5 розд. II Порядку № 925/5, Порядок № 45, лист Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26 з додатком на 16 арк. та лист від 05.06.2026 № 83264/16.3.2/11-26).';
     const MISSING_JUNE_2025_MESSAGE = 'У таблиці за червень 2025 ставка для цієї посади відсутня';
+    const MISSING_MONTH_TABLE_MESSAGE = 'За цей місяць немає таблиці середніх ставок';
+    const DKVS_RULES_START_MONTH = '2018-03';
+    const UK_MONTH_NAMES = [
+        'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
+        'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'
+    ];
 
     const JOINT_INSTITUTION = {
         id: 'joint',
@@ -930,6 +936,56 @@
         }));
     }
 
+    function isValidMonthId(periodId) {
+        if (typeof periodId !== 'string') return false;
+        const m = /^(\d{4})-(\d{2})$/.exec(periodId.trim());
+        if (!m) return false;
+        const year = Number(m[1]);
+        const month = Number(m[2]);
+        return year >= 1990 && year <= 2100 && month >= 1 && month <= 12;
+    }
+
+    function formatMonthLabel(periodId) {
+        if (!isValidMonthId(periodId)) return String(periodId || '');
+        const [yearStr, monthStr] = periodId.trim().split('-');
+        const monthName = UK_MONTH_NAMES[Number(monthStr) - 1];
+        return `${monthName} ${yearStr}`;
+    }
+
+    function getGroupPeriods(groupId, categoryId = null) {
+        const subtab = getSubtabMeta(groupId);
+        const dataset = getGroupDataset(groupId);
+        if (!subtab || !subtab.dataFile || !dataset || !dataset.categories) {
+            return [];
+        }
+        const resolvedCatId = categoryId && dataset.categories[categoryId]
+            ? categoryId
+            : (subtab.defaultCategory && dataset.categories[subtab.defaultCategory]
+                ? subtab.defaultCategory
+                : Object.keys(dataset.categories)[0]);
+        const category = resolvedCatId ? dataset.categories[resolvedCatId] : null;
+        if (!category || !category.periods) {
+            return [];
+        }
+        return Object.keys(category.periods)
+            .sort()
+            .map(id => ({
+                id,
+                label: category.periods[id].label || (PERIODS[id] ? PERIODS[id].label : formatMonthLabel(id))
+            }));
+    }
+
+    function hasTableForPeriod(groupId, categoryId, periodId) {
+        const subtab = getSubtabMeta(groupId);
+        const dataset = getGroupDataset(groupId);
+        if (!subtab || !subtab.dataFile || !dataset || !dataset.categories || !isValidMonthId(periodId)) {
+            return false;
+        }
+        const resolvedCatId = categoryId || subtab.defaultCategory;
+        const category = dataset.categories[resolvedCatId];
+        return Boolean(category && category.periods && category.periods[periodId]);
+    }
+
     function getGroupPositionsForPeriod(groupId, categoryId, periodId) {
         const subtab = getSubtabMeta(groupId);
         const dataset = getGroupDataset(groupId);
@@ -937,11 +993,11 @@
 
         const resolvedCatId = categoryId || subtab.defaultCategory;
         const category = dataset.categories[resolvedCatId];
-        const periodObj = category && category.periods ? category.periods[periodId] : null;
-        if (!category || !periodObj || !Array.isArray(category.positions)) return [];
+        if (!category || !Array.isArray(category.positions)) return [];
+        const periodObj = category.periods ? category.periods[periodId] : null;
 
         return category.positions.map((pos, index) => {
-            const entry = periodObj.rates ? periodObj.rates[pos.id] : null;
+            const entry = periodObj && periodObj.rates ? periodObj.rates[pos.id] : null;
             const hasSpecial = Boolean(entry && typeof entry.special === 'number');
             const hasPremium = Boolean(entry && typeof entry.premium === 'number');
             return {
@@ -967,8 +1023,7 @@
         }
         const subtab = getSubtabMeta(institutionGroup);
         const dataset = getGroupDataset(institutionGroup);
-        const periodMeta = PERIODS[period];
-        if (!subtab || !dataset || !periodMeta) {
+        if (!subtab || !dataset || !isValidMonthId(period)) {
             return null;
         }
 
@@ -978,6 +1033,7 @@
         if (!category || !periodObj) {
             return null;
         }
+        const periodLabel = periodObj.label || (PERIODS[period] ? PERIODS[period].label : formatMonthLabel(period));
 
         let pos = null;
         let posIndex = -1;
@@ -1004,7 +1060,7 @@
             institutionName: dataset.institutionName,
             institutionShortName: subtab.tabLabel,
             periodId: period,
-            periodLabel: periodObj.label || periodMeta.label,
+            periodLabel,
             categoryId,
             categoryLabel: category.label,
             category: pos.roleGroup || category.label,
@@ -1035,7 +1091,7 @@
             if (subtab.id === 'dept_mru' && period === '2025-06') {
                 missingMessage = MISSING_JUNE_2025_MESSAGE;
             } else {
-                missingMessage = `У таблиці за ${(periodObj.label || periodMeta.label).toLowerCase()} ставка для цієї посади відсутня`;
+                missingMessage = `У таблиці за ${periodLabel.toLowerCase()} ставка для цієї посади відсутня`;
             }
 
             return {
@@ -1135,6 +1191,15 @@
                     };
                 }
 
+                if (!hasTableForPeriod(resolvedGroup, categoryId || subtab.defaultCategory, periodId)) {
+                    return {
+                        available: false,
+                        missingTable: true,
+                        missingComponents: ['special', 'premium'],
+                        message: `${MISSING_MONTH_TABLE_MESSAGE}. Введіть відомі ставки ОПС та премії вручну.`
+                    };
+                }
+
                 if (positionIdOrIndex === undefined || positionIdOrIndex === null || positionIdOrIndex === '') {
                     return {
                         available: false,
@@ -1229,20 +1294,9 @@
             return null;
         }
 
-        const orderedIds = Object.keys(PERIODS);
-        const targetIdx = orderedIds.indexOf(periodId);
-        const priorIds = [];
-        const laterIds = [];
-        for (let i = orderedIds.length - 1; i >= 0; i -= 1) {
-            if (orderedIds[i] !== periodId && (targetIdx === -1 || i < targetIdx)) {
-                priorIds.push(orderedIds[i]);
-            }
-        }
-        for (let i = 0; i < orderedIds.length; i += 1) {
-            if (orderedIds[i] !== periodId && targetIdx !== -1 && i > targetIdx) {
-                laterIds.push(orderedIds[i]);
-            }
-        }
+        const orderedIds = Object.keys(category.periods).sort();
+        const priorIds = orderedIds.filter(id => id < periodId).reverse();
+        const laterIds = orderedIds.filter(id => id > periodId);
 
         for (const candidatePeriodId of [...priorIds, ...laterIds]) {
             const entry = lookupRate({
@@ -1295,6 +1349,29 @@
             };
         }
 
+        if (!isValidMonthId(periodId)) {
+            return {
+                available: false,
+                mode: 'missing',
+                rulesConfirmed: false,
+                missingComponents: ['special', 'premium'],
+                missingMessage: 'Оберіть коректний місяць і рік.',
+                scenarioCandidate: null
+            };
+        }
+
+        const cleanPeriodId = periodId.trim();
+        if (cleanPeriodId < DKVS_RULES_START_MONTH) {
+            return {
+                available: false,
+                mode: 'unverified_period',
+                rulesConfirmed: false,
+                missingComponents: ['special', 'premium'],
+                missingMessage: 'Для періодів до березня 2018 року правила розрахунку за Наказом Мін’юсту № 925/5 та ПКМУ № 704 не підтверджені. Ручне введення недоступне.',
+                scenarioCandidate: null
+            };
+        }
+
         const manualSp = normalizeManualRateInput(manualSpecialRate);
         const manualPr = normalizeManualRateInput(manualPremiumRate);
         const hasManualSp = manualSp !== null;
@@ -1307,6 +1384,7 @@
                 return {
                     available: true,
                     mode: 'manual',
+                    rulesConfirmed: true,
                     publishedSpecialRate: manualSp,
                     appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
                     capApplied,
@@ -1323,8 +1401,10 @@
             return {
                 available: false,
                 mode: 'missing',
+                missingTable: true,
+                rulesConfirmed: true,
                 missingComponents,
-                missingMessage: `Для установи «${subtab.tabLabel}» таблиця середніх ставок не завантажена. Введіть відомі ставки ОПС та премії вручну.`,
+                missingMessage: `${MISSING_MONTH_TABLE_MESSAGE} (довідник для «${subtab.tabLabel}» не завантажено). Введіть відомі ставки ОПС та премії вручну.`,
                 scenarioCandidate: null
             };
         }
@@ -1336,6 +1416,7 @@
                 return {
                     available: true,
                     mode: 'manual',
+                    rulesConfirmed: true,
                     publishedSpecialRate: manualSp,
                     appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
                     capApplied,
@@ -1350,9 +1431,70 @@
                 available: false,
                 loadFailed: true,
                 mode: 'missing',
+                rulesConfirmed: true,
                 missingComponents: ['special', 'premium'],
                 missingMessage: loadErr || `Довідник ставок для «${subtab.tabLabel}» ще не завантажено.`,
                 scenarioCandidate: null
+            };
+        }
+
+        const resolvedCatId = personnelCategory || subtab.defaultCategory;
+        const hasMonthTable = hasTableForPeriod(institutionGroup, resolvedCatId, cleanPeriodId);
+
+        if (!hasMonthTable) {
+            const scenarioCandidate = positionId
+                ? findScenarioCandidate(institutionGroup, cleanPeriodId, resolvedCatId, positionId)
+                : null;
+            if (hasManualSp && hasManualPr) {
+                const capApplied = manualSp > SPECIAL_RATE_CAP;
+                return {
+                    available: true,
+                    mode: 'manual',
+                    missingTable: true,
+                    rulesConfirmed: true,
+                    publishedSpecialRate: manualSp,
+                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
+                    capApplied,
+                    premiumRate: manualPr,
+                    specialSource: 'Введено вручну',
+                    premiumSource: 'Введено вручну',
+                    missingComponents: [],
+                    scenarioCandidate
+                };
+            }
+            if (allowScenarioFallback && scenarioCandidate) {
+                const sp = hasManualSp ? manualSp : scenarioCandidate.publishedSpecialRate;
+                const pr = hasManualPr ? manualPr : scenarioCandidate.premiumRate;
+                const capApplied = sp > SPECIAL_RATE_CAP;
+                return {
+                    available: true,
+                    mode: hasAnyManual ? 'manual' : 'scenario',
+                    missingTable: true,
+                    rulesConfirmed: true,
+                    publishedSpecialRate: sp,
+                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : sp,
+                    capApplied,
+                    premiumRate: pr,
+                    scenarioCandidate,
+                    specialSource: hasManualSp ? 'Введено вручну' : `Сценарій (${scenarioCandidate.periodLabel}, ${scenarioCandidate.source}, стор. ${scenarioCandidate.page})`,
+                    premiumSource: hasManualPr ? 'Введено вручну' : `Сценарій (${scenarioCandidate.periodLabel}, ${scenarioCandidate.source}, стор. ${scenarioCandidate.page})`,
+                    missingComponents: []
+                };
+            }
+            const missingComponents = [];
+            if (!hasManualSp) missingComponents.push('special');
+            if (!hasManualPr) missingComponents.push('premium');
+            const scenarioHint = scenarioCandidate
+                ? ' Введіть відомі ставки ОПС та премії вручну або увімкніть сценарний розрахунок.'
+                : ' Введіть відомі ставки ОПС та премії вручну.';
+            return {
+                available: false,
+                mode: 'missing',
+                missingTable: true,
+                rulesConfirmed: true,
+                missingComponents,
+                missingMessage: `${MISSING_MONTH_TABLE_MESSAGE}.${scenarioHint}`,
+                scenarioCandidate
             };
         }
 
@@ -1362,6 +1504,7 @@
                 return {
                     available: true,
                     mode: 'manual',
+                    rulesConfirmed: true,
                     publishedSpecialRate: manualSp,
                     appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
                     capApplied,
@@ -1375,6 +1518,7 @@
             return {
                 available: false,
                 mode: 'select_position',
+                rulesConfirmed: true,
                 missingComponents: [],
                 missingMessage: 'Оберіть посаду зі списку.',
                 scenarioCandidate: null
@@ -1384,8 +1528,8 @@
         const entry = lookupRate({
             agency: 'dkvs',
             institutionGroup,
-            period: periodId,
-            personnelCategory: personnelCategory || subtab.defaultCategory,
+            period: cleanPeriodId,
+            personnelCategory: resolvedCatId,
             positionId,
             applyCap50: true
         });
@@ -1409,7 +1553,7 @@
             };
         }
 
-        const scenarioCandidate = findScenarioCandidate(institutionGroup, periodId, personnelCategory, positionId);
+        const scenarioCandidate = findScenarioCandidate(institutionGroup, cleanPeriodId, resolvedCatId, positionId);
         if (hasManualSp && hasManualPr) {
             const capApplied = manualSp > SPECIAL_RATE_CAP;
             return {
@@ -1539,6 +1683,8 @@
         CAP_SCOPE,
         UVP_SIZO_CAP_SCOPE,
         MISSING_JUNE_2025_MESSAGE,
+        MISSING_MONTH_TABLE_MESSAGE,
+        DKVS_RULES_START_MONTH,
         JOINT_INSTITUTION,
         PERIODS,
         STRUCTURES,
@@ -1569,6 +1715,8 @@
         getGroupDataset,
         getGroupLoadError,
         getGroupCategories,
+        getGroupPeriods,
+        hasTableForPeriod,
         getGroupPositionsForPeriod,
         lookupRate,
         resolveRouteParams,

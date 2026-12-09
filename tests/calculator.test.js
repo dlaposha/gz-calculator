@@ -771,3 +771,94 @@ test('NPU salary directory covers 14 ranks, 16 organs, 26 regions, 655 positions
     assert.equal(npuPartial.premiumAmount, null);
     assert.ok(npuPartial.missingItems.some(msg => msg.includes('Щомісячна премія: ставка відсутня')));
 });
+
+test('DKVS period lookup: dataset quick periods, custom other month exact JSON match, missing month table manual 0%, and unverified pre-2018-03', () => {
+    const deptPeriods = Dkvs.getGroupPeriods('dept_mru');
+    assert.deepEqual(deptPeriods.map(p => p.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
+
+    const uvpSeniorPeriods = Dkvs.getGroupPeriods('uvp_sizo', 'senior_middle');
+    assert.deepEqual(uvpSeniorPeriods.map(p => p.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
+
+    assert.deepEqual(Dkvs.getGroupPeriods('academy'), []);
+    assert.equal(Dkvs.hasTableForPeriod('dept_mru', 'joint', '2025-01'), true);
+    assert.equal(Dkvs.hasTableForPeriod('dept_mru', 'joint', '2025-03'), false);
+
+    // 2025-01 через точний ID місяця дає ідентичний контрольний результат (25 760 грн)
+    const jan25Resolved = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2025-01',
+        personnelCategory: 'joint',
+        positionId: 'deputy_head_division_in_dir'
+    });
+    assert.equal(jan25Resolved.available, true);
+    assert.equal(jan25Resolved.mode, 'confirmed');
+    const jan25Calc = Dkvs.calculateAllowance({
+        salary: 5000,
+        rank: 1000,
+        seniority: 40,
+        publishedSpecialRate: jan25Resolved.publishedSpecialRate,
+        premiumRate: jan25Resolved.premiumRate,
+        applyCap50: true
+    });
+    assert.equal(jan25Calc.total, 25760);
+
+    // Місяць без таблиці (2025-03): не підставляє ставки автоматично, дозволяє ручний 0% та явний сценарій
+    const mar25Missing = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2025-03',
+        personnelCategory: 'joint',
+        positionId: 'deputy_head_division_in_dir'
+    });
+    assert.equal(mar25Missing.available, false);
+    assert.equal(mar25Missing.missingTable, true);
+    assert.equal(mar25Missing.rulesConfirmed, true);
+    assert.ok(mar25Missing.missingMessage.includes('За цей місяць немає таблиці середніх ставок'));
+    assert.ok(mar25Missing.scenarioCandidate);
+    assert.equal(mar25Missing.scenarioCandidate.periodLabel, 'Січень 2025');
+
+    const mar25ManualZero = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2025-03',
+        personnelCategory: 'joint',
+        positionId: null,
+        manualSpecialRate: 0,
+        manualPremiumRate: 0
+    });
+    assert.equal(mar25ManualZero.available, true);
+    assert.equal(mar25ManualZero.mode, 'manual');
+    assert.equal(mar25ManualZero.appliedSpecialRate, 0);
+    assert.equal(mar25ManualZero.premiumRate, 0);
+
+    const mar25Scenario = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2025-03',
+        personnelCategory: 'joint',
+        positionId: 'deputy_head_division_in_dir',
+        allowScenarioFallback: true
+    });
+    assert.equal(mar25Scenario.available, true);
+    assert.equal(mar25Scenario.mode, 'scenario');
+    assert.equal(mar25Scenario.appliedSpecialRate, 50);
+    assert.equal(mar25Scenario.premiumRate, 263.2);
+
+    // Підвкладки без таблиць (наприклад, Пенітенціарна академія) підтримують ручне введення для підтверджених періодів (>= 2018-03)
+    const academyManual = Dkvs.resolveDkvsRates({
+        institutionGroup: 'academy',
+        periodId: '2025-03',
+        manualSpecialRate: 30,
+        manualPremiumRate: 100
+    });
+    assert.equal(academyManual.available, true);
+    assert.equal(academyManual.mode, 'manual');
+
+    // Періоди до 2018-03 не підтверджені навіть при ручному введенні
+    const pre2018 = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2017-12',
+        manualSpecialRate: 50,
+        manualPremiumRate: 100
+    });
+    assert.equal(pre2018.available, false);
+    assert.equal(pre2018.mode, 'unverified_period');
+    assert.equal(pre2018.rulesConfirmed, false);
+});
