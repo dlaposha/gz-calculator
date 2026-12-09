@@ -10,6 +10,7 @@
     const SPECIAL_RATE_CAP = 50;
     const CAP_BASIS = 'Пункт 1 глави 5 розділу II Порядку № 925/5, Порядок № 45, лист Мін’юсту від 05.06.2026 № 83264/16.3.2/11-26 (додатково до листа від 26.05.2026 № 76733/16.3.2/32-26)';
     const CAP_SCOPE = 'У разі підготовки на виконання рішень судових інстанцій довідок про грошове забезпечення для перерахунку пенсій особам, які проходили службу в ДКВС (Департамент та МРУ) і яким призначена пенсія за Законом № 2262-XII, максимальний розмір ОПС у цих довідках не повинен перевищувати 50% (з урахуванням ОЗ та вислуги).';
+    const UVP_SIZO_CAP_SCOPE = 'У разі підготовки на виконання рішень судових інстанцій довідок про грошове забезпечення для перерахунку пенсій особам, які проходили службу в органах і установах ДКВС (зокрема в УВП та СІЗО) і яким призначена пенсія за Законом № 2262-XII, максимальний розмір ОПС не повинен перевищувати 50% (п. 1 гл. 5 розд. II Порядку № 925/5, Порядок № 45, лист Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26 з додатком на 16 арк. та лист від 05.06.2026 № 83264/16.3.2/11-26).';
     const MISSING_JUNE_2025_MESSAGE = 'У таблиці за червень 2025 ставка для цієї посади відсутня';
     const VERIFIED_PDF_NOTE = 'Звірено за оригіналом PDF (стор. 1): бази відсотків — ОПС від (ПО + ОЗ + вислуга), премія від ПО; розраховано з бази 1 762 грн відповідно до п. 4 ПКМУ № 704 (примітка *).';
 
@@ -98,6 +99,152 @@
         }
     };
 
+    // Довідник середніх ставок для УВП та СІЗО за категоріями складу.
+    // Звірено за оригіналами UVP_Sizo_01.2024.pdf – UVP_Sizo_01.2026.pdf та UVP_Sizo_mol_01.2024.pdf – UVP_Sizo_mol_01.2026.pdf (стор. 1).
+    const UVP_SIZO_CATEGORIES = {
+        senior_middle: {
+            id: 'senior_middle',
+            label: 'Середній і старший начальницький склад (УВП, ДП, СІЗО)',
+            documentScope: 'За посадами осіб рядового і начальницького складу установ виконання покарань та державних підприємств, слідчих ізоляторів',
+            positions: [
+                'Начальник установи, слідчого ізолятора',
+                'Перший заступник начальника установи, слідчого ізолятора',
+                'Заступник начальника установи, слідчого ізолятора',
+                'Помічник начальника установи, слідчого ізолятора',
+                'Головний інженер',
+                'Головний бухгалтер - начальник відділу у виправних колоніях, слідчих ізоляторах, установах виконання покарань, що виконують функції слідчого ізолятора',
+                'Головні спеціалісти (керівники структурних підрозділів усіх найменувань)',
+                'Начальник відділу',
+                'Заступник начальника відділу',
+                'Головний бухгалтер - начальник відділу у виправних центрах, виховних колоніях',
+                'Черговий помічник начальника установи, слідчого ізолятора',
+                'Начальник сектору (дільниці, цеху)',
+                'Головний бухгалтер - начальник сектору',
+                'Начальник відомчої пожежної команди',
+                'Старший вихователь - начальник відділення соціально-психологічної служби',
+                'Старший оперуповноважений',
+                'Начальник відділення соціально-психологічної служби',
+                'Старший майстер, старший контрольний майстер',
+                'Старші: інспектор, інструктор, інженер (усіх найменувань), юрисконсульт',
+                'Майстер, контрольний майстер',
+                'Оперуповноважений',
+                'Вихователь',
+                'Інспектор (усіх найменувань), інструктор, психолог, юрисконсульт, інженер',
+                'Заступник чергового помічника начальника установи, слідчого ізолятора'
+            ],
+            tables: {
+                '2024-01': {
+                    available: true,
+                    source: 'UVP_Sizo_01.2024.pdf',
+                    ...RATE_TABLE_SHARED_META,
+                    rates: [
+                        [46.8, 306.2], [49.5, 261.5], [49.3, 255.8], [49.6, 243.1], [50.0, 121.4],
+                        [50.1, 274.4], [47.4, 258.5], [47.9, 226.9], [45.9, 195.4], [48.2, 211.8],
+                        [45.8, 173.6], [46.2, 184.3], [50.3, 298.8], [47.0, 203.5], [37.1, 192.1],
+                        [13.5, 203.7], [46.4, 162.6], null, [45.7, 179.7], null,
+                        [47.7, 196.0], [30.0, 171.7], [45.2, 184.8], [43.2, 224.3]
+                    ]
+                },
+                '2025-01': {
+                    available: true,
+                    source: 'UVP_Sizo_01.2025.pdf',
+                    ...RATE_TABLE_SHARED_META,
+                    rates: [
+                        [46.6, 367.3], [49.4, 277.7], [49.2, 278.5], [49.5, 285.1], [45.5, 352.4],
+                        [48.8, 286.2], [48.3, 233.1], [48.4, 222.5], [46.7, 182.4], [46.3, 280.8],
+                        [46.1, 165.9], [46.8, 164.7], [50.2, 259.7], [48.1, 194.2], [37.3, 166.4],
+                        [47.7, 194.4], [47.2, 150.1], [50.0, 0.0], [45.9, 169.8], [50.0, 147.8],
+                        [48.5, 185.5], [43.3, 173.8], [45.5, 172.3], [43.6, 214.0]
+                    ]
+                },
+                '2025-06': {
+                    available: true,
+                    source: 'UVP_Sizo_06.2025.pdf',
+                    ...RATE_TABLE_SHARED_META,
+                    rates: [
+                        [31.6, 217.2], [49.4, 313.4], [49.0, 294.5], [49.8, 291.0], [50.0, 352.4],
+                        [49.9, 313.9], [48.2, 293.4], [47.4, 245.4], [45.2, 209.7], [46.7, 270.1],
+                        [44.8, 186.2], [45.5, 197.0], [50.4, 311.4], [47.5, 217.1], [37.3, 216.7],
+                        [45.8, 220.0], [44.2, 166.9], null, [44.0, 196.0], null,
+                        [46.8, 205.5], [40.0, 184.0], [43.8, 192.3], [43.9, 227.5]
+                    ]
+                },
+                '2026-01': {
+                    available: true,
+                    source: 'UVP_Sizo_01.2026.pdf',
+                    ...RATE_TABLE_SHARED_META,
+                    rates: [
+                        [46.3, 414.5], [48.9, 329.9], [48.6, 319.4], [49.6, 311.4], [50.0, 131.0],
+                        [49.5, 327.8], [44.0, 200.3], [47.1, 259.4], [44.7, 217.6], [50.3, 300.0],
+                        [44.2, 190.1], [45.5, 202.8], [50.9, 283.8], [46.6, 220.0], [46.4, 166.1],
+                        [46.5, 217.5], [49.4, 150.1], null, [44.0, 199.5], null,
+                        [46.6, 216.7], [40.0, 168.5], [43.9, 206.2], [42.9, 221.1]
+                    ]
+                }
+            }
+        },
+        junior_enlisted: {
+            id: 'junior_enlisted',
+            label: 'Рядовий і молодший начальницький склад (УВП, СІЗО)',
+            documentScope: 'За посадами осіб рядового і молодшого начальницького складу Державної кримінально-виконавчої служби України (установи виконання покарань, слідчі ізолятори)',
+            positions: [
+                'Заступник чергового помічника начальника установи - начальник чергової зміни',
+                'Начальник чергової варти (зміни)',
+                'Начальник їдальні; інспектор з обліку',
+                'Старший по корпусу, боєць штурмової групи (взводу)',
+                'Молодший інспектор 1 категорії, старший контролер',
+                'Молодший інспектор: 2 категорії, усіх найменувань; контролер',
+                'Водій-співробітник 3 класу',
+                'Водій-співробітник 2 класу',
+                'Водій-співробітник 1 класу',
+                'Командир відділення - водій, начальник окремого поста ВПО',
+                'Командир відділення, водій'
+            ],
+            tables: {
+                '2024-01': {
+                    available: true,
+                    source: 'UVP_Sizo_mol_01.2024.pdf',
+                    ...RATE_TABLE_SHARED_META,
+                    rates: [
+                        [45.6, 167.9], [44.5, 183.6], [46.5, 190.5], [46.7, 184.2], [45.7, 176.5],
+                        [44.9, 167.2], [44.8, 209.0], [48.4, 181.5], [45.2, 191.1], [43.4, 186.5],
+                        [45.9, 171.6]
+                    ]
+                },
+                '2025-01': {
+                    available: true,
+                    source: 'UVP_Sizo_mol_01.2025.pdf',
+                    ...RATE_TABLE_SHARED_META,
+                    rates: [
+                        [46.5, 186.5], [46.7, 171.7], [47.7, 201.9], [46.7, 186.7], [46.6, 179.9],
+                        [46.2, 155.2], [46.4, 172.9], [47.6, 156.0], [47.4, 173.1], [47.8, 165.3],
+                        [46.0, 158.9]
+                    ]
+                },
+                '2025-06': {
+                    available: true,
+                    source: 'UVP_Sizo_mol_06.2025.pdf',
+                    ...RATE_TABLE_SHARED_META,
+                    rates: [
+                        [45.0, 172.1], [43.9, 186.6], [47.7, 206.9], [46.2, 202.8], [45.0, 187.8],
+                        [43.5, 172.1], [37.9, 219.0], [34.8, 193.9], [48.5, 216.7], [44.7, 184.2],
+                        [45.1, 179.0]
+                    ]
+                },
+                '2026-01': {
+                    available: true,
+                    source: 'UVP_Sizo_mol_01.2026.pdf',
+                    ...RATE_TABLE_SHARED_META,
+                    rates: [
+                        [44.8, 176.6], [44.2, 185.6], [47.2, 221.4], [45.9, 207.1], [45.3, 188.4],
+                        [43.7, 170.0], [40.0, 209.2], [45.4, 138.6], [48.2, 205.7], [44.1, 175.9],
+                        [45.5, 175.8]
+                    ]
+                }
+            }
+        }
+    };
+
     function getTableInfo(periodId) {
         return RATE_TABLES[periodId] || null;
     }
@@ -151,6 +298,79 @@
                 missingMessage: periodId === '2025-06'
                     ? MISSING_JUNE_2025_MESSAGE
                     : 'У таблиці за обраний період ставка для цієї посади відсутня'
+            };
+        }
+
+        const [publishedSpecialRate, premiumRate] = pair;
+        const capApplied = publishedSpecialRate > SPECIAL_RATE_CAP;
+        const appliedSpecialRate = capApplied ? SPECIAL_RATE_CAP : publishedSpecialRate;
+
+        return {
+            available: true,
+            ...sharedFields,
+            publishedSpecialRate,
+            appliedSpecialRate,
+            capApplied,
+            premiumRate
+        };
+    }
+
+    function getUvpSizoCategories() {
+        return Object.values(UVP_SIZO_CATEGORIES).map(({ id, label, documentScope }) => ({
+            id,
+            label,
+            documentScope
+        }));
+    }
+
+    function getUvpSizoPositionsForPeriod(categoryId, periodId) {
+        const category = UVP_SIZO_CATEGORIES[categoryId];
+        const table = category && category.tables ? category.tables[periodId] : null;
+        if (!category || !table || !table.available) return [];
+        return category.positions.map((title, index) => ({
+            index,
+            title,
+            hasRate: Boolean(table.rates[index])
+        }));
+    }
+
+    function getUvpSizoRateEntry(categoryId, periodId, positionIndex) {
+        const category = UVP_SIZO_CATEGORIES[categoryId];
+        const period = PERIODS[periodId];
+        const table = category && category.tables ? category.tables[periodId] : null;
+        const idx = Number(positionIndex);
+        const positionTitle = category && Number.isInteger(idx) ? category.positions[idx] : undefined;
+        if (!category || !period || !table || !table.available || !positionTitle) {
+            return null;
+        }
+
+        const pair = table.rates[idx];
+        const sharedFields = {
+            agencyId: 'uvp_sizo',
+            categoryId: category.id,
+            categoryLabel: category.label,
+            documentScope: category.documentScope,
+            periodId,
+            periodLabel: period.label,
+            positionIndex: idx,
+            positionTitle,
+            source: table.source,
+            page: table.page,
+            specialRateBase: table.specialRateBase,
+            premiumRateBase: table.premiumRateBase,
+            salaryBaseNote: table.salaryBaseNote,
+            coveringLetter: table.coveringLetter,
+            pdfNote: table.pdfNote,
+            capLimit: SPECIAL_RATE_CAP,
+            capBasis: CAP_BASIS,
+            capScope: UVP_SIZO_CAP_SCOPE
+        };
+
+        if (!pair) {
+            return {
+                available: false,
+                ...sharedFields,
+                missingMessage: `У таблиці за ${period.label.toLowerCase()} ставка для цієї посади відсутня`
             };
         }
 
@@ -271,15 +491,17 @@
             id: 'uvp_sizo',
             tabLabel: 'УВП та СІЗО',
             fullName: 'Установи виконання покарань та слідчі ізолятори ДКВС',
-            status: 'manual_only',
+            status: 'ready',
             hasVerifiedFormula: true,
             capApplies: true,
             sources: [
-                'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II)',
-                'Постанова КМУ від 13.02.2008 № 45; Постанова КМУ № 704',
-                'Довідники серії UVP_Sizo (2019–01.2026), UVP_Sizo_mol (01.2024–01.2026), УВП_2018.pdf (таблиці до калькулятора не завантажені)'
+                'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%)',
+                'Постанова КМУ від 13.02.2008 № 45 (Порядок № 45); Постанова КМУ від 30.08.2017 № 704 (п. 4 — оклади з 1 762 грн)',
+                'UVP_Sizo_01.2024.pdf, UVP_Sizo_01.2025.pdf, UVP_Sizo_06.2025.pdf, UVP_Sizo_01.2026.pdf (стор. 1 — середній і старший начальницький склад УВП, ДП, СІЗО)',
+                'UVP_Sizo_mol_01.2024.pdf, UVP_Sizo_mol_01.2025.pdf, UVP_Sizo_mol_06.2025.pdf, UVP_Sizo_mol_01.2026.pdf (стор. 1 — рядовий і молодший начальницький склад УВП, СІЗО)',
+                'Листи Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26 (додаток на 16 арк.) та від 05.06.2026 № 83264/16.3.2/11-26'
             ],
-            methodologyNote: 'Формула Порядку № 925/5 та бази нарахування (вислуга від ПО+ОЗ, ОПС від ПО+ОЗ+вислуга, премія від ПО) перевірені. Автоматичні середні ставки не завантажені — доступний розрахунок за введеними ставками.'
+            methodologyNote: 'Автоматичні таблиці за 01.2024, 01.2025, 06.2025 та 01.2026 для двох категорій складу (134 звірені записи). Для посад без рядка у таблиці (майстри у 01.2024, 06.2025, 01.2026) та за 2018–2023 рр. доступне ручне введення.'
         },
         {
             id: 'academy',
@@ -352,7 +574,7 @@
         }
     ];
 
-    function checkRatesAvailability(agencyId, periodId, positionIndex) {
+    function checkRatesAvailability(agencyId, periodId, positionIndex, categoryId = 'senior_middle') {
         if (agencyId === 'dkvs') {
             if (positionIndex === undefined || positionIndex === null || positionIndex === '') {
                 return {
@@ -386,6 +608,37 @@
             };
         }
 
+        if (agencyId === 'uvp_sizo') {
+            if (positionIndex === undefined || positionIndex === null || positionIndex === '') {
+                return {
+                    available: false,
+                    missingComponents: [],
+                    message: 'Оберіть посаду зі списку.'
+                };
+            }
+            const entry = getUvpSizoRateEntry(categoryId, periodId, Number(positionIndex));
+            if (!entry) {
+                return {
+                    available: false,
+                    missingComponents: ['special', 'premium'],
+                    message: 'Для цієї посади за обраний період немає даних про середній розмір премії та надбавки. Введіть відомі ставки вручну.'
+                };
+            }
+            if (!entry.available) {
+                return {
+                    available: false,
+                    missingComponents: ['special', 'premium'],
+                    message: `${entry.missingMessage}. Для цієї посади за обраний період немає даних про середній розмір премії та надбавки. Введіть відомі ставки вручну.`,
+                    entry
+                };
+            }
+            return {
+                available: true,
+                missingComponents: [],
+                entry
+            };
+        }
+
         const agency = AGENCIES.find(item => item.id === agencyId);
         if (!agency) {
             return {
@@ -406,6 +659,7 @@
         SPECIAL_RATE_CAP,
         CAP_BASIS,
         CAP_SCOPE,
+        UVP_SIZO_CAP_SCOPE,
         MISSING_JUNE_2025_MESSAGE,
         VERIFIED_PDF_NOTE,
         JOINT_INSTITUTION,
@@ -413,9 +667,13 @@
         PERIODS,
         POSITIONS,
         RATE_TABLES,
+        UVP_SIZO_CATEGORIES,
         getTableInfo,
         getPositionsForPeriod,
         getRateEntry,
+        getUvpSizoCategories,
+        getUvpSizoPositionsForPeriod,
+        getUvpSizoRateEntry,
         checkRatesAvailability,
         calculateAllowance
     };

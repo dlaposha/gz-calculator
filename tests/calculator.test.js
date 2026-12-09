@@ -328,10 +328,119 @@ test('DKVS AGENCIES registry and checkRatesAvailability cover all 8 agencies wit
     assert.ok(dkvsJuneMissing.message.includes('У таблиці за червень 2025 ставка для цієї посади відсутня'));
     assert.ok(dkvsJuneMissing.message.includes('премії та надбавки'));
 
-    for (const id of ['uvp_sizo', 'academy', 'gd', 'vf', 'probation', 'training']) {
+    for (const id of ['academy', 'gd', 'vf', 'probation', 'training']) {
         const res = Dkvs.checkRatesAvailability(id, '2026-01', null);
         assert.equal(res.available, false);
         assert.deepEqual(res.missingComponents, ['special', 'premium']);
         assert.ok(res.message.includes('немає даних про середній розмір премії та надбавки'));
     }
+
+    const uvpAgency = Dkvs.AGENCIES.find(a => a.id === 'uvp_sizo');
+    assert.equal(uvpAgency.status, 'ready');
+});
+
+test('UVP and SIZO covers 2 verified categories, 4 months and 134 rate entries', () => {
+    const categories = Dkvs.getUvpSizoCategories();
+    assert.deepEqual(categories.map(c => c.id), ['senior_middle', 'junior_enlisted']);
+
+    const periods = ['2024-01', '2025-01', '2025-06', '2026-01'];
+    let seniorCount = 0;
+    let seniorNulls = 0;
+    for (const periodId of periods) {
+        const table = Dkvs.UVP_SIZO_CATEGORIES.senior_middle.tables[periodId];
+        assert.equal(table.rates.length, 24);
+        for (const pair of table.rates) {
+            if (pair === null) seniorNulls += 1;
+            else seniorCount += 1;
+        }
+    }
+    assert.equal(seniorCount, 90);
+    assert.equal(seniorNulls, 6);
+
+    let juniorCount = 0;
+    for (const periodId of periods) {
+        const table = Dkvs.UVP_SIZO_CATEGORIES.junior_enlisted.tables[periodId];
+        assert.equal(table.rates.length, 11);
+        for (const pair of table.rates) {
+            if (pair !== null) juniorCount += 1;
+        }
+    }
+    assert.equal(juniorCount, 44);
+    assert.equal(seniorCount + juniorCount, 134);
+});
+
+test('UVP and SIZO Chief Engineer rates across 2024-2026 match PDFs and junior_enlisted lookup works', () => {
+    const expectedChiefEngineer = [
+        ['2024-01', 'UVP_Sizo_01.2024.pdf', 50.0, 121.4],
+        ['2025-01', 'UVP_Sizo_01.2025.pdf', 45.5, 352.4],
+        ['2025-06', 'UVP_Sizo_06.2025.pdf', 50.0, 352.4],
+        ['2026-01', 'UVP_Sizo_01.2026.pdf', 50.0, 131.0]
+    ];
+    for (const [periodId, source, expectedSpecial, expectedPremium] of expectedChiefEngineer) {
+        const entry = Dkvs.getUvpSizoRateEntry('senior_middle', periodId, 4);
+        assert.ok(entry);
+        assert.equal(entry.available, true);
+        assert.equal(entry.positionTitle, 'Головний інженер');
+        assert.equal(entry.source, source);
+        assert.equal(entry.page, 1);
+        assert.equal(entry.publishedSpecialRate, expectedSpecial);
+        assert.equal(entry.appliedSpecialRate, expectedSpecial);
+        assert.equal(entry.capApplied, false);
+        assert.equal(entry.premiumRate, expectedPremium);
+        assert.ok(entry.specialRateBase.includes('вислугу'));
+        assert.ok(entry.premiumRateBase.includes('Посадовий оклад'));
+        assert.ok(entry.salaryBaseNote.includes('1 762'));
+    }
+
+    const chiefJan2025 = Dkvs.getUvpSizoRateEntry('senior_middle', '2025-01', 4);
+    const calc = Dkvs.calculateAllowance({
+        salary: 5000,
+        rank: 1000,
+        seniority: 40,
+        publishedSpecialRate: chiefJan2025.publishedSpecialRate,
+        premiumRate: chiefJan2025.premiumRate,
+        applyCap50: true
+    });
+    assert.equal(calc.seniorityAmount, 2400);
+    assert.equal(calc.specialAmount, 3822);
+    assert.equal(calc.premiumAmount, 17620);
+    assert.equal(calc.total, 29842);
+
+    const juniorEntry = Dkvs.getUvpSizoRateEntry('junior_enlisted', '2026-01', 4);
+    assert.ok(juniorEntry);
+    assert.equal(juniorEntry.available, true);
+    assert.equal(juniorEntry.positionTitle, 'Молодший інспектор 1 категорії, старший контролер');
+    assert.equal(juniorEntry.source, 'UVP_Sizo_mol_01.2026.pdf');
+    assert.equal(juniorEntry.publishedSpecialRate, 45.3);
+    assert.equal(juniorEntry.premiumRate, 188.4);
+});
+
+test('UVP and SIZO preserves missing master rows as null and applies 50% OPS cap above 50%', () => {
+    for (const missingPeriod of ['2024-01', '2025-06', '2026-01']) {
+        for (const idx of [17, 19]) {
+            const avail = Dkvs.checkRatesAvailability('uvp_sizo', missingPeriod, idx, 'senior_middle');
+            assert.equal(avail.available, false);
+            assert.deepEqual(avail.missingComponents, ['special', 'premium']);
+            assert.ok(avail.message.includes('ставка для цієї посади відсутня'));
+            assert.ok(avail.message.includes('Введіть відомі ставки вручну'));
+        }
+    }
+
+    const seniorMasterJan25 = Dkvs.getUvpSizoRateEntry('senior_middle', '2025-01', 17);
+    assert.equal(seniorMasterJan25.available, true);
+    assert.equal(seniorMasterJan25.publishedSpecialRate, 50.0);
+    assert.equal(seniorMasterJan25.premiumRate, 0.0);
+
+    const masterJan25 = Dkvs.getUvpSizoRateEntry('senior_middle', '2025-01', 19);
+    assert.equal(masterJan25.available, true);
+    assert.equal(masterJan25.publishedSpecialRate, 50.0);
+    assert.equal(masterJan25.premiumRate, 147.8);
+
+    const cappedEntry = Dkvs.getUvpSizoRateEntry('senior_middle', '2026-01', 12);
+    assert.equal(cappedEntry.available, true);
+    assert.equal(cappedEntry.positionTitle, 'Головний бухгалтер - начальник сектору');
+    assert.equal(cappedEntry.publishedSpecialRate, 50.9);
+    assert.equal(cappedEntry.appliedSpecialRate, 50);
+    assert.equal(cappedEntry.capApplied, true);
+    assert.equal(cappedEntry.premiumRate, 283.8);
 });
