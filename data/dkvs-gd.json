@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "agency": "dkvs",
+  "institutionGroup": "gd",
+  "groupLabel": "Генеральна дирекція",
+  "institutionName": "Державна установа «Генеральна дирекція Державної кримінально-виконавчої служби України»",
+  "coveringLetter": "Лист Мін’юсту від 08.06.2026 № 83737/16.3.2/24-26 (стор. 1–2; додаток на 12 арк.)",
+  "bases": {
+    "special": "Посадовий оклад з урахуванням окладу за спеціальним званням та надбавки за вислугу років (колонка 3, примітка *)",
+    "premium": "Посадовий оклад (колонка 4, примітка *)",
+    "salaryBase": "Оклади розраховані з розміру 1 762 грн відповідно до п. 4 постанови КМУ від 30.08.2017 № 704 (лист Мін’юсту від 08.06.2026 № 83737/16.3.2/24-26, стор. 1)"
+  },
+  "categories": {
+    "joint": {
+      "label": "Генеральна дирекція ДКВС",
+      "documentScope": "Таблиця середніх розмірів надбавки за особливості проходження служби та щомісячної премії ДУ «Генеральна дирекція ДКВС України»",
+      "positions": [
+        {
+          "id": "head_division",
+          "title": "Начальник відділу",
+          "roleGroup": "Керівний склад"
+        },
+        {
+          "id": "deputy_head_division",
+          "title": "Заступник начальника відділу",
+          "roleGroup": "Керівний склад"
+        },
+        {
+          "id": "senior_inspector_special",
+          "title": "Старший інспектор з особливих доручень",
+          "roleGroup": "Старший та середній начальницький склад"
+        },
+        {
+          "id": "head_guard_shift",
+          "title": "Начальник чергової варти (зміни)",
+          "roleGroup": "Старший та середній начальницький склад"
+        },
+        {
+          "id": "junior_inspector_cat1",
+          "title": "Молодший інспектор 1 категорії",
+          "roleGroup": "Молодший начальницький склад"
+        },
+        {
+          "id": "junior_inspector_cat2_all",
+          "title": "Молодший інспектор: 2 категорії, усіх найменувань",
+          "roleGroup": "Молодший начальницький склад"
+        }
+      ],
+      "periods": {
+        "2024-01": {
+          "label": "Січень 2024",
+          "source": {
+            "document": "GD_01.2024.pdf",
+            "page": 1
+          },
+          "rates": {
+            "head_division": { "special": 50, "premium": 180 },
+            "deputy_head_division": null,
+            "senior_inspector_special": { "special": 35, "premium": 176.7 },
+            "head_guard_shift": { "special": 35, "premium": 184 },
+            "junior_inspector_cat1": { "special": 30, "premium": 165.5 },
+            "junior_inspector_cat2_all": { "special": 30, "premium": 113.3 }
+          }
+        },
+        "2025-01": {
+          "label": "Січень 2025",
+          "source": {
+            "document": "GD_01.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "head_division": { "special": 50, "premium": 210 },
+            "deputy_head_division": { "special": 50, "premium": 210 },
+            "senior_inspector_special": { "special": 35, "premium": 210 },
+            "head_guard_shift": { "special": 35, "premium": 210 },
+            "junior_inspector_cat1": { "special": 30, "premium": 210 },
+            "junior_inspector_cat2_all": { "special": 30, "premium": 210 }
+          }
+        },
+        "2025-06": {
+          "label": "Червень 2025",
+          "source": {
+            "document": "GD_06.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "head_division": { "special": 50, "premium": 216 },
+            "deputy_head_division": { "special": 50, "premium": 216 },
+            "senior_inspector_special": { "special": 35, "premium": 216 },
+            "head_guard_shift": { "special": 35, "premium": 216 },
+            "junior_inspector_cat1": { "special": 30, "premium": 216 },
+            "junior_inspector_cat2_all": { "special": 30, "premium": 216 }
+          }
+        },
+        "2026-01": {
+          "label": "Січень 2026",
+          "source": {
+            "document": "GD_01.2026.pdf",
+            "page": 1
+          },
+          "rates": {
+            "head_division": { "special": 50, "premium": 204 },
+            "deputy_head_division": { "special": 50, "premium": 204 },
+            "senior_inspector_special": { "special": 35, "premium": 204 },
+            "head_guard_shift": { "special": 35, "premium": 204 },
+            "junior_inspector_cat1": { "special": 30, "premium": 204 },
+            "junior_inspector_cat2_all": { "special": 30, "premium": 204 }
+          }
+        }
+      }
+    }
+  }
+}

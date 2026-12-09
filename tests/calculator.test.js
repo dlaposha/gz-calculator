@@ -497,7 +497,7 @@ test('UVP and SIZO Chief Engineer 2025-01 -> 29 842 UAH, 0% valid premium vs mis
     assert.equal(juniorEntry.publishedSpecialRate, 45.3);
     assert.equal(juniorEntry.premiumRate, 188.4);
 
-    for (const subId of ['academy', 'gd', 'vf', 'probation', 'training']) {
+    for (const subId of ['academy', 'vf', 'probation', 'training']) {
         const res = Dkvs.checkRatesAvailability('dkvs', '2026-01', null, null, subId);
         assert.equal(res.available, false);
         assert.deepEqual(res.missingComponents, ['special', 'premium']);
@@ -861,4 +861,68 @@ test('DKVS period lookup: dataset quick periods, custom other month exact JSON m
     assert.equal(pre2018.available, false);
     assert.equal(pre2018.mode, 'unverified_period');
     assert.equal(pre2018.rulesConfirmed, false);
+});
+
+test('DKVS Генеральна дирекція (dkvs-gd.json): 23 verified records, Jan 2024 control (50%/180%), missing deputy in Jan 2024, and manual 0%', () => {
+    const subtab = Dkvs.getSubtabMeta('gd');
+    assert.ok(subtab);
+    assert.equal(subtab.status, 'ready');
+    assert.equal(subtab.dataFile, 'dkvs-gd.json');
+    assert.equal(subtab.capApplies, true);
+    assert.ok(subtab.capScope.includes('83737/16.3.2/24-26'));
+
+    const gdPeriods = Dkvs.getGroupPeriods('gd');
+    assert.deepEqual(gdPeriods.map(p => p.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
+
+    let presentCount = 0;
+    let nullCount = 0;
+    for (const period of gdPeriods) {
+        const list = Dkvs.getGroupPositionsForPeriod('gd', 'joint', period.id);
+        for (const item of list) {
+            if (item.hasRate) presentCount += 1;
+            else nullCount += 1;
+        }
+    }
+    assert.equal(presentCount, 23);
+    assert.equal(nullCount, 1);
+
+    // Контроль за січень 2024: Начальник відділу — ОПС 50%, премія 180% (GD_01.2024.pdf)
+    const jan24Head = Dkvs.resolveDkvsRates({
+        institutionGroup: 'gd',
+        periodId: '2024-01',
+        personnelCategory: 'joint',
+        positionId: 'head_division'
+    });
+    assert.equal(jan24Head.available, true);
+    assert.equal(jan24Head.mode, 'confirmed');
+    assert.equal(jan24Head.publishedSpecialRate, 50);
+    assert.equal(jan24Head.appliedSpecialRate, 50);
+    assert.equal(jan24Head.capApplied, false);
+    assert.equal(jan24Head.premiumRate, 180);
+
+    // Січень 2024: Заступник начальника відділу відсутній у GD_01.2024.pdf
+    const jan24DeputyMissing = Dkvs.resolveDkvsRates({
+        institutionGroup: 'gd',
+        periodId: '2024-01',
+        personnelCategory: 'joint',
+        positionId: 'deputy_head_division'
+    });
+    assert.equal(jan24DeputyMissing.available, false);
+    assert.equal(jan24DeputyMissing.mode, 'missing');
+    assert.deepEqual(jan24DeputyMissing.missingComponents, ['special', 'premium']);
+    assert.ok(jan24DeputyMissing.missingMessage.includes('У таблиці за січень 2024 ставка для цієї посади відсутня'));
+
+    // Дійсний ручний 0% для відсутньої посади в GD 2024-01
+    const jan24DeputyZero = Dkvs.resolveDkvsRates({
+        institutionGroup: 'gd',
+        periodId: '2024-01',
+        personnelCategory: 'joint',
+        positionId: 'deputy_head_division',
+        manualSpecialRate: 0,
+        manualPremiumRate: 0
+    });
+    assert.equal(jan24DeputyZero.available, true);
+    assert.equal(jan24DeputyZero.mode, 'manual');
+    assert.equal(jan24DeputyZero.appliedSpecialRate, 0);
+    assert.equal(jan24DeputyZero.premiumRate, 0);
 });
