@@ -157,7 +157,6 @@ test('ZSU combat payments use calendar days of the month as denominator and 0 da
     });
     assert.equal(zeroDays.combatPayments, 0);
 
-    // Ensure calculatePeriod does not double-prorate combat payments for partial month
     const febCombatPeriod = Zsu.calculatePeriod({
         startDate: '2024-02-10',
         endDate: '2024-02-15',
@@ -167,20 +166,54 @@ test('ZSU combat payments use calendar days of the month as denominator and 0 da
     assert.equal(febCombatPeriod.segments[0].combatPayments, Zsu.roundCents(30000 * 6 / 29));
 });
 
-test('ZSU MOU premium rules distinguish <1 year vs >=1 year for tariffs 1-5 and pre-2023-02', () => {
+test('ZSU MOU premium metadata covers source, period, category, tariffRange, calculationBase and verificationStatus', () => {
     const soldierNew = Zsu.resolvePremiumRule('2023-05-20', 1, 0);
     assert.equal(soldierNew.percent, 633);
+    assert.equal(soldierNew.verificationStatus, 'confirmed');
+    assert.equal(soldierNew.isScenario, false);
+    assert.equal(soldierNew.period, 'з 01.02.2023');
+    assert.equal(soldierNew.tariffRange, '1–5 тарифні розряди');
+    assert.equal(soldierNew.calculationBase, 'Посадовий оклад (ПО)');
+    assert.ok(soldierNew.source.includes('2683/з'));
+    assert.ok(soldierNew.category.includes('контрактом'));
+
     const soldierExp = Zsu.resolvePremiumRule('2023-05-20', 1, 2);
     assert.equal(soldierExp.percent, 590);
+    assert.equal(soldierExp.verificationStatus, 'confirmed');
+
+    const tariff12 = Zsu.resolvePremiumRule('2023-05-20', 12, 5);
+    assert.equal(tariff12.percent, 480);
+    assert.equal(tariff12.verificationStatus, 'unverified');
+    assert.equal(tariff12.isScenario, true);
+    assert.equal(tariff12.tariffRange, '6–20 тарифні розряди');
+
     const pre2023 = Zsu.resolvePremiumRule('2022-06-01', 12, 5);
     assert.equal(pre2023.percent, 198);
+    assert.equal(pre2023.verificationStatus, 'unverified');
+    assert.equal(pre2023.isScenario, true);
+    assert.equal(pre2023.period, '01.03.2018 — 31.01.2023');
+    assert.equal(pre2023.tariffRange, '1–29 тарифні розряди');
+    assert.equal(pre2023.calculationBase, 'Посадовий оклад (ПО)');
+
+    const manual = Zsu.resolvePremiumRule('2022-06-01', 12, 5, 250);
+    assert.equal(manual.percent, 250);
+    assert.equal(manual.verificationStatus, 'manual');
+    assert.equal(manual.isScenario, true);
 });
 
-test('DKVS Jan 2025 MRU Deputy Head of Division in Department matches verified figures', () => {
-    const entry = Dkvs.getRateEntry('mru', '2025-01', 8);
+test('DKVS uses a single joint table for Department and MRU without duplication', () => {
+    assert.equal('INSTITUTIONS' in Dkvs, false);
+    assert.equal(Dkvs.JOINT_INSTITUTION.id, 'joint');
+    assert.ok(Dkvs.JOINT_INSTITUTION.name.includes('Департамент'));
+    assert.ok(Dkvs.JOINT_INSTITUTION.name.includes('міжрегіональні управління'));
+    assert.deepEqual(Object.keys(Dkvs.RATE_TABLES), ['2024-01', '2025-01', '2025-06', '2026-01']);
+});
+
+test('DKVS Jan 2025 Deputy Head of Division in Department preserves control result 25 760 UAH', () => {
+    const entry = Dkvs.getRateEntry('2025-01', 8);
     assert.ok(entry);
+    assert.equal(entry.available, true);
     assert.equal(entry.positionTitle, 'Заступник начальника відділу у складі управління');
-    assert.equal(entry.institutionId, 'mru');
     assert.equal(entry.periodId, '2025-01');
     assert.equal(entry.category, 'Керівний склад структурних підрозділів');
     assert.equal(entry.source, 'MRY_01.2025.pdf');
@@ -188,6 +221,7 @@ test('DKVS Jan 2025 MRU Deputy Head of Division in Department matches verified f
     assert.equal(entry.appliedSpecialRate, 50);
     assert.equal(entry.capApplied, true);
     assert.equal(entry.premiumRate, 263.2);
+    assert.ok(entry.capScope.includes('Департаменту та міжрегіональних управлінь ДКВС'));
 
     const calc = Dkvs.calculateAllowance({
         salary: 5000,
@@ -203,10 +237,15 @@ test('DKVS Jan 2025 MRU Deputy Head of Division in Department matches verified f
     assert.equal(calc.total, 25760);
 });
 
-test('DKVS Department tables are not substituted by analogy with MRU', () => {
-    for (const periodId of ['2024-01', '2025-01', '2025-06', '2026-01']) {
-        const info = Dkvs.getTableInfo('department', periodId);
-        assert.equal(info.available, false);
-        assert.equal(Dkvs.getRateEntry('department', periodId, 8), null);
-    }
+test('DKVS June 2025 missing row for Head of Department / Interregional Office returns exact message', () => {
+    const positions = Dkvs.getPositionsForPeriod('2025-06');
+    assert.equal(positions.length, 15);
+    assert.equal(positions[0].hasRate, false);
+
+    const missingEntry = Dkvs.getRateEntry('2025-06', 0);
+    assert.ok(missingEntry);
+    assert.equal(missingEntry.available, false);
+    assert.equal(missingEntry.positionTitle, 'Начальник Департаменту, міжрегіонального управління');
+    assert.equal(missingEntry.source, 'MRY_06.2025.pdf');
+    assert.equal(missingEntry.missingMessage, 'У таблиці за червень 2025 ставка для цієї посади відсутня');
 });

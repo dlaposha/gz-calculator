@@ -66,16 +66,24 @@
 
     // Правила щомісячної премії МОУ ведуться окремо від таблиць Мін’юсту (ДКВС).
     // Джерело для 2023+ (з 01.02.2023): окреме доручення Міністра оборони України № 2683/з та Довідник МОУ.
+    const CONTRACT_SERVICE_CATEGORY_LABEL = 'Військовослужбовці ЗСУ за контрактом / призовом під час мобілізації (крім строкової служби)';
+    const PREMIUM_CALCULATION_BASE_LABEL = 'Посадовий оклад (ПО)';
+
     const MOU_PREMIUM_RULES = {
         pre2023_02: {
-            period: '2018-03-01 — 2023-01-31',
-            source: 'Орієнтовна шкала 2020–01.2023 з базової версії калькулятора (повні телеграми МОУ за 2018–01.2023 відсутні)',
+            period: '01.03.2018 — 31.01.2023',
+            category: CONTRACT_SERVICE_CATEGORY_LABEL,
+            calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+            source: 'Непідтверджена шкала з базової версії калькулятора (оригінали телеграм МОУ за 2020–01.2023 недоступні)',
             less1year: { range1_29: 218, range30_60: 35 },
             more1year: { range1_29: 198, range30_60: 35 }
         },
         from2023_02: {
-            period: 'з 2023-02-01',
-            source: 'Окреме доручення МОУ від 01.02.2023 № 2683/з та Довідник МОУ (наказ МОУ № 260)',
+            period: 'з 01.02.2023',
+            category: CONTRACT_SERVICE_CATEGORY_LABEL,
+            calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+            confirmedSource: 'Довідник МОУ (mil.gov.ua) за окремим дорученням МОУ від 01.02.2023 № 2683/з',
+            unverifiedSource: 'Доручення МОУ від 01.02.2023 № 2683/з (оригінал PDF недоступний; ставка потребує звірки)',
             // Розряди 1–5 підтверджені з Довідника МОУ (mil.gov.ua) у розрізі стажу до/понад 1 рік.
             confirmedWithSenioritySplit: {
                 1: { less1year: 633, more1year: 590 },
@@ -253,19 +261,25 @@
     }
 
     function resolvePremiumRule(isoDate, tariffCategory, experience, customPremiumPercent = null) {
+        const tariff = Number(tariffCategory);
+        const exp = Number(experience) || 0;
+
         if (customPremiumPercent !== null && customPremiumPercent !== '' && Number.isFinite(Number(customPremiumPercent))) {
             const pct = Math.max(0, Number(customPremiumPercent));
             return {
                 percent: pct,
                 coef: pct / 100,
                 source: 'Ручне введення користувача (відсоток із довідки / телеграми)',
+                period: `За введеною датою (${formatDisplayDate(isoDate)})`,
+                category: CONTRACT_SERVICE_CATEGORY_LABEL,
+                tariffRange: `${tariff} тарифний розряд`,
+                calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+                verificationStatus: 'manual',
+                isScenario: true,
                 isManual: true,
-                note: 'Застосовано відсоток премії, введений користувачем.'
+                note: 'Сценарний розрахунок за відсотком премії, введеним користувачем.'
             };
         }
-
-        const tariff = Number(tariffCategory);
-        const exp = Number(experience) || 0;
 
         if (isoDate < MOU_2683_START_DATE) {
             const rule = MOU_PREMIUM_RULES.pre2023_02;
@@ -275,8 +289,14 @@
                 percent,
                 coef: percent / 100,
                 source: rule.source,
+                period: rule.period,
+                category: rule.category,
+                tariffRange: tariff <= 29 ? '1–29 тарифні розряди' : '30–60 тарифні розряди',
+                calculationBase: rule.calculationBase,
+                verificationStatus: 'unverified',
+                isScenario: true,
                 isManual: false,
-                note: `Період до 01.02.2023 (${exp < 1 ? 'вислуга до 1 року' : 'вислуга понад 1 рік'}).`
+                note: `Непідтверджена ставка до 01.02.2023 (${exp < 1 ? 'вислуга до 1 року' : 'вислуга понад 1 рік'}); результат має сценарний характер — за потреби введіть відсоток із довідки вручну.`
             };
         }
 
@@ -287,7 +307,13 @@
             return {
                 percent,
                 coef: percent / 100,
-                source: rule2023.source,
+                source: rule2023.confirmedSource,
+                period: rule2023.period,
+                category: rule2023.category,
+                tariffRange: '1–5 тарифні розряди',
+                calculationBase: rule2023.calculationBase,
+                verificationStatus: 'confirmed',
+                isScenario: false,
                 isManual: false,
                 note: `Підтверджена ставка для ${tariff} розряду (${exp < 1 ? 'вислуга до 1 року' : 'вислуга понад 1 рік'}).`
             };
@@ -297,11 +323,17 @@
         return {
             percent,
             coef: percent / 100,
-            source: rule2023.source,
+            source: rule2023.unverifiedSource,
+            period: rule2023.period,
+            category: rule2023.category,
+            tariffRange: tariff <= 20 ? '6–20 тарифні розряди' : '21–60 тарифні розряди',
+            calculationBase: rule2023.calculationBase,
+            verificationStatus: 'unverified',
+            isScenario: true,
             isManual: false,
             note: tariff <= 20
-                ? 'Таблична ставка МОУ № 2683/з; окремий розподіл для вислуги до/понад 1 рік для 6–20 розрядів потребує звірки з оригіналом телеграми МОУ.'
-                : 'Базова ставка МОУ № 2683/з для 21–60 тарифних розрядів (390 %).'
+                ? 'Непідтверджена ставка для 6–20 розрядів (відсутній оригінал PDF № 2683/з із поділом за вислугою); результат має сценарний характер — за потреби введіть відсоток вручну.'
+                : 'Непідтверджена базова ставка 390 % для 21–60 розрядів (відсутній оригінал PDF № 2683/з); результат має сценарний характер — за потреби введіть відсоток вручну.'
         };
     }
 
@@ -368,6 +400,12 @@
                 premiumCoef: 0,
                 premium: 0,
                 premiumSource: 'Для строкової служби премія за контрактом/мобілізацією не застосовується (наказ МОУ № 260)',
+                premiumPeriod: `За введеною датою (${formatDisplayDate(date)})`,
+                premiumCategory: 'Військовослужбовці строкової військової служби',
+                premiumTariffRange: 'Не застосовується (окремі ставки додатків 12–13 ПКМУ № 704)',
+                premiumCalculationBase: 'Не застосовується',
+                premiumVerificationStatus: 'not_applicable',
+                isScenarioPremium: true,
                 premiumNote: 'Оклад строковика вводиться вручну (таблиці додатків 12–13 ПКМУ № 704 у довідник не завантажені).',
                 qualificationPercent: 0,
                 qualificationAmount: 0,
@@ -446,6 +484,12 @@
             premiumCoef: premiumInfo.coef,
             premium,
             premiumSource: premiumInfo.source,
+            premiumPeriod: premiumInfo.period,
+            premiumCategory: premiumInfo.category,
+            premiumTariffRange: premiumInfo.tariffRange,
+            premiumCalculationBase: premiumInfo.calculationBase,
+            premiumVerificationStatus: premiumInfo.verificationStatus,
+            isScenarioPremium: premiumInfo.isScenario,
             premiumNote: premiumInfo.note,
             qualificationPercent,
             qualificationAmount,
@@ -568,6 +612,8 @@
                     nops: monthlyCalc.nops,
                     premium: monthlyCalc.premium,
                     premiumPercent: monthlyCalc.premiumPercent,
+                    premiumVerificationStatus: monthlyCalc.premiumVerificationStatus,
+                    isScenarioPremium: monthlyCalc.isScenarioPremium,
                     qualificationAmount: monthlyCalc.qualificationAmount,
                     combatPayments: segmentCombatAmount
                 });

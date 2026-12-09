@@ -9,18 +9,14 @@
 
     const SPECIAL_RATE_CAP = 50;
     const CAP_BASIS = 'Глава 5 розділу II Порядку № 925/5, Порядок № 45, лист Мін’юсту від 05.06.2026 № 83264';
+    const CAP_SCOPE = 'Застосовується до довідок про розмір грошового забезпечення для перерахунку пенсій колишнім працівникам Департаменту та міжрегіональних управлінь ДКВС (повний текст листа Мін’юсту від 05.06.2026 № 83264 не звірено за оригіналом PDF).';
+    const MISSING_JUNE_2025_MESSAGE = 'У таблиці за червень 2025 ставка для цієї посади відсутня';
+    const PDF_UNVERIFIED_NOTE = 'Заголовки та примітки оригіналу PDF не звірено (файл недоступний локально та в Google Drive; дані збережено з коміту f3cb11f).';
 
-    const INSTITUTIONS = {
-        mru: {
-            id: 'mru',
-            name: 'Міжрегіональні управління з питань виконання кримінальних покарань Мін’юсту (МРУ)',
-            shortName: 'МРУ Мін’юсту'
-        },
-        department: {
-            id: 'department',
-            name: 'Департамент з питань виконання кримінальних покарань (Департамент)',
-            shortName: 'Департамент ДКВС'
-        }
+    const JOINT_INSTITUTION = {
+        id: 'joint',
+        name: 'Департамент з питань виконання кримінальних покарань та міжрегіональні управління Мін’юсту (спільна таблиця)',
+        shortName: 'Департамент і МРУ (спільна таблиця)'
     };
 
     const PERIODS = {
@@ -48,127 +44,120 @@
         { title: 'Молодший інспектор', category: 'Молодший начальницький склад' }
     ];
 
-    // Таблиці середніх ставок Мін’юсту ведуться окремо від правил/телеграм МОУ.
-    // Для Департаменту ставки за аналогією не підставляються до отримання підтверджених PDF-таблиць.
+    // Спільна таблиця середніх ставок Мін’юсту для Департаменту та міжрегіональних управлінь (окремо від правил/телеграм МОУ).
+    // Пари у відсотках: [табличний % ОПС, % премії]. Джерела з коміту f3cb11f: MRY_01.2024.pdf – MRY_01.2026.pdf.
     const RATE_TABLES = {
-        mru: {
-            '2024-01': {
-                available: true,
-                source: 'MRY_01.2024.pdf',
-                rates: [
-                    [50, 517.5], [50, 385.2], [50, 352], [47.6, 236.1], [50, 328.7],
-                    [46, 147.1], [45.5, 130.1], [48.9, 217.7], [49, 326.6], [46.3, 189.9],
-                    [50, 120], [47.7, 190.9], [44.6, 162.9], [42.8, 154.4], [50, 250]
-                ]
-            },
-            '2025-01': {
-                available: true,
-                source: 'MRY_01.2025.pdf',
-                rates: [
-                    [50, 498.9], [50, 523.5], [50, 467], [50, 371.3], [50, 304.7],
-                    [50, 253.1], [50, 217.5], [50, 275.1], [56.9, 263.2], [50, 211.3],
-                    [50, 240], [50, 230], [50.1, 219], [49.4, 245.1], [50, 300]
-                ]
-            },
-            '2025-06': {
-                available: true,
-                source: 'MRY_06.2025.pdf',
-                rates: [
-                    null, [50, 540.9], [50, 540.3], [50, 348.8], [50, 290.5],
-                    [50, 260.8], [50, 224.1], [50, 336.2], [50, 330.5], [50.1, 266.2],
-                    [50, 240], [50, 310.8], [50.1, 248.8], [48.8, 227.2], [50, 350]
-                ]
-            },
-            '2026-01': {
-                available: true,
-                source: 'MRY_01.2026.pdf',
-                rates: [
-                    [50, 575.1], [50, 385.1], [47.1, 340.1], [50, 366.2], [50, 315.3],
-                    [50, 266.5], [50, 279.7], [50, 312.9], [50, 307.1], [50, 272.1],
-                    [50, 255], [50, 304.7], [50.1, 282.4], [50, 247.3], [50, 320]
-                ]
-            }
+        '2024-01': {
+            available: true,
+            source: 'MRY_01.2024.pdf',
+            pdfNote: PDF_UNVERIFIED_NOTE,
+            rates: [
+                [50, 517.5], [50, 385.2], [50, 352], [47.6, 236.1], [50, 328.7],
+                [46, 147.1], [45.5, 130.1], [48.9, 217.7], [49, 326.6], [46.3, 189.9],
+                [50, 120], [47.7, 190.9], [44.6, 162.9], [42.8, 154.4], [50, 250]
+            ]
         },
-        department: {
-            '2024-01': {
-                available: false,
-                source: 'Відсутній PDF-довідник Департаменту за 01.2024 (доступ до теки Google Drive обмежений)',
-                missingDocument: 'Таблиця середніх ставок Департаменту з питань виконання кримінальних покарань за січень 2024 року',
-                rates: []
-            },
-            '2025-01': {
-                available: false,
-                source: 'Відсутній PDF-довідник Департаменту за 01.2025 (доступ до теки Google Drive обмежений)',
-                missingDocument: 'Таблиця середніх ставок Департаменту з питань виконання кримінальних покарань за січень 2025 року',
-                rates: []
-            },
-            '2025-06': {
-                available: false,
-                source: 'Відсутній PDF-довідник Департаменту за 06.2025 (доступ до теки Google Drive обмежений)',
-                missingDocument: 'Таблиця середніх ставок Департаменту з питань виконання кримінальних покарань за червень 2025 року',
-                rates: []
-            },
-            '2026-01': {
-                available: false,
-                source: 'Відсутній PDF-довідник Департаменту за 01.2026 (доступ до теки Google Drive обмежений)',
-                missingDocument: 'Таблиця середніх ставок Департаменту з питань виконання кримінальних покарань за січень 2026 року',
-                rates: []
-            }
+        '2025-01': {
+            available: true,
+            source: 'MRY_01.2025.pdf',
+            pdfNote: PDF_UNVERIFIED_NOTE,
+            rates: [
+                [50, 498.9], [50, 523.5], [50, 467], [50, 371.3], [50, 304.7],
+                [50, 253.1], [50, 217.5], [50, 275.1], [56.9, 263.2], [50, 211.3],
+                [50, 240], [50, 230], [50.1, 219], [49.4, 245.1], [50, 300]
+            ]
+        },
+        '2025-06': {
+            available: true,
+            source: 'MRY_06.2025.pdf',
+            pdfNote: PDF_UNVERIFIED_NOTE,
+            rates: [
+                null, [50, 540.9], [50, 540.3], [50, 348.8], [50, 290.5],
+                [50, 260.8], [50, 224.1], [50, 336.2], [50, 330.5], [50.1, 266.2],
+                [50, 240], [50, 310.8], [50.1, 248.8], [48.8, 227.2], [50, 350]
+            ]
+        },
+        '2026-01': {
+            available: true,
+            source: 'MRY_01.2026.pdf',
+            pdfNote: PDF_UNVERIFIED_NOTE,
+            rates: [
+                [50, 575.1], [50, 385.1], [47.1, 340.1], [50, 366.2], [50, 315.3],
+                [50, 266.5], [50, 279.7], [50, 312.9], [50, 307.1], [50, 272.1],
+                [50, 255], [50, 304.7], [50.1, 282.4], [50, 247.3], [50, 320]
+            ]
         }
     };
 
-    function getTableInfo(institutionId, periodId) {
-        const instTables = RATE_TABLES[institutionId];
-        if (!instTables) return null;
-        return instTables[periodId] || null;
+    function getTableInfo(periodId) {
+        return RATE_TABLES[periodId] || null;
     }
 
-    function getAvailablePositions(institutionId, periodId) {
-        const table = getTableInfo(institutionId, periodId);
+    function getPositionsForPeriod(periodId) {
+        const table = getTableInfo(periodId);
         if (!table || !table.available) return [];
-        const list = [];
-        table.rates.forEach((pair, index) => {
-            if (pair && POSITIONS[index]) {
-                list.push({
-                    index,
-                    title: POSITIONS[index].title,
-                    category: POSITIONS[index].category
-                });
-            }
-        });
-        return list;
+        return POSITIONS.map((pos, index) => ({
+            index,
+            title: pos.title,
+            category: pos.category,
+            hasRate: Boolean(table.rates[index])
+        }));
     }
 
-    function getRateEntry(institutionId, periodId, positionIndex) {
-        const institution = INSTITUTIONS[institutionId];
+    function getRateEntry(periodId, positionIndex) {
         const period = PERIODS[periodId];
-        const table = getTableInfo(institutionId, periodId);
-        const pos = POSITIONS[Number(positionIndex)];
-        if (!institution || !period || !table || !table.available || !pos) {
+        const table = getTableInfo(periodId);
+        const idx = Number(positionIndex);
+        const pos = POSITIONS[idx];
+        if (!period || !table || !table.available || !pos) {
             return null;
         }
-        const pair = table.rates[Number(positionIndex)];
-        if (!pair) return null;
+
+        const pair = table.rates[idx];
+        if (!pair) {
+            return {
+                available: false,
+                institutionId: JOINT_INSTITUTION.id,
+                institutionName: JOINT_INSTITUTION.name,
+                institutionShortName: JOINT_INSTITUTION.shortName,
+                periodId,
+                periodLabel: period.label,
+                category: pos.category,
+                positionIndex: idx,
+                positionTitle: pos.title,
+                source: table.source,
+                pdfNote: table.pdfNote,
+                missingMessage: periodId === '2025-06'
+                    ? MISSING_JUNE_2025_MESSAGE
+                    : 'У таблиці за обраний період ставка для цієї посади відсутня',
+                capLimit: SPECIAL_RATE_CAP,
+                capBasis: CAP_BASIS,
+                capScope: CAP_SCOPE
+            };
+        }
 
         const [publishedSpecialRate, premiumRate] = pair;
         const capApplied = publishedSpecialRate > SPECIAL_RATE_CAP;
         const appliedSpecialRate = capApplied ? SPECIAL_RATE_CAP : publishedSpecialRate;
 
         return {
-            institutionId,
-            institutionName: institution.name,
-            institutionShortName: institution.shortName,
+            available: true,
+            institutionId: JOINT_INSTITUTION.id,
+            institutionName: JOINT_INSTITUTION.name,
+            institutionShortName: JOINT_INSTITUTION.shortName,
             periodId,
             periodLabel: period.label,
             category: pos.category,
-            positionIndex: Number(positionIndex),
+            positionIndex: idx,
             positionTitle: pos.title,
             source: table.source,
+            pdfNote: table.pdfNote,
             publishedSpecialRate,
             appliedSpecialRate,
             capApplied,
             capLimit: SPECIAL_RATE_CAP,
             capBasis: CAP_BASIS,
+            capScope: CAP_SCOPE,
             premiumRate
         };
     }
@@ -243,12 +232,15 @@
     return {
         SPECIAL_RATE_CAP,
         CAP_BASIS,
-        INSTITUTIONS,
+        CAP_SCOPE,
+        MISSING_JUNE_2025_MESSAGE,
+        PDF_UNVERIFIED_NOTE,
+        JOINT_INSTITUTION,
         PERIODS,
         POSITIONS,
         RATE_TABLES,
         getTableInfo,
-        getAvailablePositions,
+        getPositionsForPeriod,
         getRateEntry,
         calculateAllowance
     };

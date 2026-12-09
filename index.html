@@ -757,8 +757,9 @@
                             <div class="premium-info-description" id="premiumDescription"></div>
                         </div>
                         <div style="margin-top: 10px;">
-                            <label for="customPremium" style="font-size: 13px; font-weight: 500;">Ручний відсоток премії, % (необов’язково — залиште порожнім для авто):</label>
+                            <label for="customPremium" style="font-size: 13px; font-weight: 500;">Ручний відсоток премії, % (сценарний розрахунок за довідкою/телеграмою — залиште порожнім для авто):</label>
                             <input type="number" id="customPremium" min="0" max="2000" step="0.1" placeholder="Авто за таблицею МОУ">
+                            <div class="field-hint">Якщо автоматична ставка позначена як непідтверджена (відсутні оригінали телеграм МОУ за 2020–01.2023 або № 2683/з для 6–60 розрядів), розрахунок за нею є сценарним; введіть власний % із довідки для точного сценарію.</div>
                         </div>
                     </div>
 
@@ -911,6 +912,12 @@
             el('qualificationGroup').style.display = isConscript ? 'none' : 'block';
         }
 
+        function getPremiumStatusLabel(status) {
+            if (status === 'confirmed') return 'Підтверджена (офіційний довідник МОУ)';
+            if (status === 'manual') return 'Ручне введення (сценарний розрахунок)';
+            return 'Непідтверджена (сценарний розрахунок — оригінал документа МОУ відсутній)';
+        }
+
         function updatePremiumDisplay() {
             const params = readFormParams();
             const check = ZsuCalculator.validateSingleDate(params.date);
@@ -922,13 +929,21 @@
                 params.customPremiumPercent
             );
             el('premiumValue').textContent = `${formatNumber(info.percent, 0)}% від ПО`;
-            el('premiumDescription').textContent = `${info.source}. ${info.note}`;
+            el('premiumDescription').innerHTML = [
+                `<strong>Статус:</strong> ${getPremiumStatusLabel(info.verificationStatus)}`,
+                `<strong>Джерело:</strong> ${info.source}`,
+                `<strong>Період дії:</strong> ${info.period}`,
+                `<strong>Категорія:</strong> ${info.category}`,
+                `<strong>Діапазон розрядів:</strong> ${info.tariffRange}`,
+                `<strong>База обчислення:</strong> ${info.calculationBase}`,
+                info.note
+            ].join('<br>');
         }
 
         function displayResults(result, comparisonResult) {
             const banner = el('ruleBanner');
-            banner.classList.toggle('warning', Boolean(result.isComparisonScenario || result.combatWarning));
-            let bannerHtml = `<strong>Застосоване правило на ${ZsuCalculator.formatDisplayDate(result.date)}:</strong> ${result.ruleLabel}. Джерело премії: ${result.premiumSource}.`;
+            banner.classList.toggle('warning', Boolean(result.isComparisonScenario || result.combatWarning || result.isScenarioPremium));
+            let bannerHtml = `<strong>Застосоване правило на ${ZsuCalculator.formatDisplayDate(result.date)}:</strong> ${result.ruleLabel}.<br><strong>Премія:</strong> ${getPremiumStatusLabel(result.premiumVerificationStatus)} · Джерело: ${result.premiumSource} · Період: ${result.premiumPeriod} · Діапазон: ${result.premiumTariffRange} · База: ${result.premiumCalculationBase}.`;
             if (result.combatWarning) {
                 bannerHtml += `<br><strong>Увага:</strong> ${result.combatWarning}`;
             }
@@ -947,7 +962,7 @@
                     `<div class="result-card"><div class="result-label">Оклад за званням (ОВЗ)</div><div class="result-value">${formatNumber(result.ovz, 0)} грн</div><div class="result-sub">${rankText}</div></div>`,
                     `<div class="result-card"><div class="result-label">Надбавка за вислугу (НВР)</div><div class="result-value">${formatNumber(result.nvr, 2)} грн</div><div class="result-sub">${(result.expPercent * 100).toFixed(0)}% від (ПО + ОВЗ)</div></div>`,
                     `<div class="result-card"><div class="result-label">НОПС (особливі умови)</div><div class="result-value">${formatNumber(result.nops, 2)} грн</div><div class="result-sub">${formatNumber(result.nopsPercent, 1)}% від (ПО + ОВЗ + НВР)</div></div>`,
-                    `<div class="result-card"><div class="result-label">Премія (${formatNumber(result.premiumPercent, 1)}% від ПО)</div><div class="result-value">${formatNumber(result.premium, 2)} грн</div><div class="result-sub">${result.premiumNote}</div></div>`
+                    `<div class="result-card"><div class="result-label">Премія (${formatNumber(result.premiumPercent, 1)}% від ПО)${result.isScenarioPremium ? ' · сценарно' : ''}</div><div class="result-value">${formatNumber(result.premium, 2)} грн</div><div class="result-sub">${getPremiumStatusLabel(result.premiumVerificationStatus)}. ${result.premiumNote}</div></div>`
                 );
             }
 
