@@ -1197,6 +1197,80 @@
                 </details>
             </section>
 
+            <!-- Вкладка: Національна поліція України (тільки довідник окладів ПКМУ № 988) -->
+            <section id="panel-npu" class="tab-panel" role="tabpanel" hidden>
+                <div id="npuLoadError" class="error-banner" role="alert"></div>
+
+                <div class="input-section">
+                    <h2 class="section-title">Національна поліція України · довідник окладів (ПКМУ № 988)</h2>
+                    <div class="inputs-grid">
+                        <div>
+                            <label for="npuOrgan">Орган / підрозділ НПУ</label>
+                            <select id="npuOrgan" name="npuOrgan"></select>
+                        </div>
+                        <div id="npuRegionWrap" hidden>
+                            <label for="npuRegion">Територіальна група</label>
+                            <select id="npuRegion" name="npuRegion"></select>
+                        </div>
+                        <div>
+                            <label for="npuPosition">Посада</label>
+                            <select id="npuPosition" name="npuPosition"></select>
+                        </div>
+                        <div>
+                            <label for="npuRank">Спеціальне звання поліції</label>
+                            <select id="npuRank" name="npuRank"></select>
+                        </div>
+                    </div>
+
+                    <div class="inputs-grid">
+                        <div>
+                            <label>Посадовий оклад (ПО)</label>
+                            <div class="premium-info-box">
+                                <div class="premium-info-value" id="npuSalaryOut">—</div>
+                                <div class="premium-info-description">Постанова КМУ від 11.11.2015 № 988 (Додатки 3–10)</div>
+                            </div>
+                        </div>
+                        <div>
+                            <label>Оклад за спеціальним званням (ОЗ)</label>
+                            <div class="premium-info-box">
+                                <div class="premium-info-value" id="npuRankOut">—</div>
+                                <div class="premium-info-description">Постанова КМУ від 11.11.2015 № 988 (Додаток 1)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="inputs-grid">
+                        <div>
+                            <label>Надбавка за специфічні умови проходження служби</label>
+                            <div class="premium-info-box">
+                                <div class="premium-info-value">Ставка відсутня</div>
+                                <div class="premium-info-description">У базі відсутні підтверджені середні фактично виплачені ставки надбавки.</div>
+                            </div>
+                        </div>
+                        <div>
+                            <label>Щомісячна премія</label>
+                            <div class="premium-info-box">
+                                <div class="premium-info-value">Ставка відсутня</div>
+                                <div class="premium-info-description">У базі відсутні підтверджені середні ставки та єдина база преміювання за Наказом МВС № 260.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="notice-banner warning" style="margin-bottom: 0;">
+                        Підсумок грошового забезпечення не формується: довідник містить лише оклади НПУ (ПО та ОЗ за ПКМУ № 988). Інформація про середні виплачені надбавки й премію відсутня.
+                    </div>
+                </div>
+
+                <details class="methodology-details" id="npuMethodology">
+                    <summary>Накази та формули</summary>
+                    <div class="methodology-body">
+                        <p>Акт окладів: Постанова КМУ від 11.11.2015 № 988 «Про грошове забезпечення поліцейських Національної поліції» (Додаток 1 — оклади за спеціальними званнями; Додатки 3–10 — посадові оклади).</p>
+                        <p>Джерело довідника окладів: <code>data/npu-salaries.json</code> (16 органів/підрозділів, 26 територіальних груп, 655 посад, 14 спеціальних звань; звірено з <code>Пенсія v.2.0 (2021).accdb</code>).</p>
+                        <p>Надбавка за специфічні умови проходження служби та щомісячна премія (Наказ МВС від 06.04.2016 № 260) не обчислюються через відсутність підтверджених середніх ставок у базі.</p>
+                    </div>
+                </details>
+            </section>
+
             <!-- Вкладка: Органи без підтвердженої формули -->
             <section id="panel-unverified-agency" class="tab-panel" role="tabpanel" hidden>
                 <div class="input-section">
@@ -1329,7 +1403,9 @@
             el('panel-mou').hidden = !agency || agency.id !== 'mou';
             el('panel-dkvs').hidden = !agency || agency.id !== 'dkvs';
             el('panel-public-agency').hidden = !agency || agency.status !== 'partial_public';
+            el('panel-npu').hidden = !agency || agency.status !== 'salaries_only';
             el('panel-unverified-agency').hidden = !agency || agency.status !== 'missing_rules';
+            showError('npuLoadError', null);
 
             if (historyMode !== 'none' && window.history) {
                 const url = new URL(window.location.href);
@@ -1360,6 +1436,8 @@
                 await activateDkvsSubtab(activeDkvsSubtabId);
             } else if (agency.status === 'partial_public') {
                 await activatePublicAgencyPanel(agency);
+            } else if (agency.status === 'salaries_only') {
+                await activateNpuPanel();
             } else if (agency.status === 'missing_rules') {
                 renderUnverifiedAgencyPanel(agency);
             }
@@ -2120,6 +2198,71 @@
             }
         }
 
+        /* ---------- Логіка довідника окладів НПУ ---------- */
+        async function activateNpuPanel() {
+            el('npuMethodology').open = false;
+            const loadRes = await DkvsCalculator.loadNpuSalariesData('./data');
+            if (activeAgencyId !== 'npu') {
+                return;
+            }
+            if (!loadRes.ok) {
+                showError('npuLoadError', loadRes.error);
+                return;
+            }
+
+            const organs = DkvsCalculator.getNpuOrgans();
+            const ranks = DkvsCalculator.getNpuRanks();
+            const organSelect = el('npuOrgan');
+            const rankSelect = el('npuRank');
+
+            if (organSelect.options.length === 0) {
+                organSelect.replaceChildren(...organs.map(o => new Option(o.title, String(o.code))));
+            }
+            if (rankSelect.options.length === 0) {
+                rankSelect.replaceChildren(...ranks.map(r => new Option(`${r.title} (${formatNumber(r.salary, 0)} грн)`, String(r.salary))));
+                if (ranks.some(r => r.title === 'полковник')) {
+                    const col = ranks.find(r => r.title === 'полковник');
+                    rankSelect.value = String(col.salary);
+                }
+            }
+
+            syncNpuRegions();
+        }
+
+        function syncNpuRegions() {
+            const organCode = Number(el('npuOrgan').value);
+            const regions = DkvsCalculator.getNpuRegionsForOrgan(organCode);
+            const regionWrap = el('npuRegionWrap');
+            const regionSelect = el('npuRegion');
+
+            if (regions.length === 0) {
+                regionWrap.hidden = true;
+                regionSelect.replaceChildren();
+            } else {
+                regionWrap.hidden = false;
+                regionSelect.replaceChildren(...regions.map(reg => new Option(reg.title, String(reg.code))));
+            }
+
+            syncNpuPositions();
+        }
+
+        function syncNpuPositions() {
+            const organCode = Number(el('npuOrgan').value);
+            const regionCode = el('npuRegionWrap').hidden ? 0 : Number(el('npuRegion').value || 0);
+            const positions = DkvsCalculator.getNpuPositions(organCode, regionCode);
+            const posSelect = el('npuPosition');
+
+            posSelect.replaceChildren(...positions.map(p => new Option(`${p.title} (${formatNumber(p.salary, 0)} грн)`, String(p.salary))));
+            updateNpuSalaryCards();
+        }
+
+        function updateNpuSalaryCards() {
+            const salary = Number(el('npuPosition').value);
+            const rankSalary = Number(el('npuRank').value);
+            el('npuSalaryOut').textContent = Number.isFinite(salary) && salary > 0 ? formatCurrency(salary) : '—';
+            el('npuRankOut').textContent = Number.isFinite(rankSalary) && rankSalary > 0 ? formatCurrency(rankSalary) : '—';
+        }
+
         /* ---------- Логіка вкладок без підтвердженої формули ---------- */
         function renderUnverifiedAgencyPanel(agency) {
             el('unverifiedAgencyTitle').textContent = agency.fullName;
@@ -2242,6 +2385,12 @@
                 el(id).addEventListener('input', clearPublicResult);
             });
             el('publicForm').addEventListener('submit', handlePublicSubmit);
+
+            // НПУ (довідник окладів ПКМУ № 988) слухачі
+            el('npuOrgan').addEventListener('change', syncNpuRegions);
+            el('npuRegion').addEventListener('change', syncNpuPositions);
+            el('npuPosition').addEventListener('change', updateNpuSalaryCards);
+            el('npuRank').addEventListener('change', updateNpuSalaryCards);
         });
     </script>
 </body>

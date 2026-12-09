@@ -279,7 +279,7 @@ test('STRUCTURES, historical DKVS search alias, DKVS_SUBTABS and resolveRoutePar
     assert.deepEqual(Dkvs.resolveRouteParams('dsns', null), { tab: 'dsns', subtab: null });
     assert.deepEqual(Dkvs.resolveRouteParams('ngu', null), { tab: 'ngu', subtab: null });
 
-    for (const id of ['dpsu', 'sbu', 'npu', 'dfs', 'dsst', 'szru', 'dso']) {
+    for (const id of ['dpsu', 'sbu', 'dfs', 'dsst', 'szru', 'dso']) {
         const agency = Dkvs.STRUCTURES.find(a => a.id === id);
         assert.equal(agency.status, 'missing_rules');
         assert.equal(agency.hasVerifiedFormula, false);
@@ -294,6 +294,11 @@ test('STRUCTURES, historical DKVS search alias, DKVS_SUBTABS and resolveRoutePar
         assert.equal(check.missingFormula, true);
         assert.deepEqual(check.missingComponents, ['salary', 'allowances', 'premium', 'formula']);
     }
+
+    const npuAgency = Dkvs.STRUCTURES.find(a => a.id === 'npu');
+    assert.equal(npuAgency.status, 'salaries_only');
+    assert.equal(npuAgency.hasSalaryDirectory, true);
+    assert.equal(npuAgency.hasVerifiedFormula, false);
 });
 
 test('Public ЄДРСР database distinguishes actual_average, individual_certificate and statutory_cap without 50% MJU cap', () => {
@@ -593,4 +598,46 @@ test('Unified missing-rate resolution, scenario source period, and manual 0% ove
     assert.equal(confirmedManualZero.mode, 'manual');
     assert.equal(confirmedManualZero.appliedSpecialRate, 50);
     assert.equal(confirmedManualZero.premiumRate, 0);
+});
+
+test('NPU salary directory covers 14 ranks, 16 organs, 26 regions, 655 positions and keeps allowances missing', () => {
+    const npuJson = require('../data/npu-salaries.json');
+    assert.equal(npuJson.agency, 'npu');
+    assert.equal(npuJson.source.dataType, 'salaries_only');
+    assert.equal(npuJson.ranks.length, 14);
+    assert.equal(npuJson.organs.length, 16);
+    assert.equal(npuJson.regions.length, 26);
+    assert.equal(npuJson.positions.length, 655);
+
+    const ranks = Dkvs.getNpuRanks();
+    assert.equal(ranks.find(r => r.title === 'рядовий').salary, 400);
+    assert.equal(ranks.find(r => r.title === 'полковник').salary, 2400);
+    assert.equal(ranks.find(r => r.title === 'генерал 1 рангу').salary, 3000);
+
+    // Апарат НПУ (K=3) не має територіальних груп (regionCode = 0)
+    assert.deepEqual(Dkvs.getNpuRegionsForOrgan(3), []);
+    const centralPositions = Dkvs.getNpuPositions(3, 0);
+    assert.equal(centralPositions.length, 61);
+    assert.equal(centralPositions[0].title, 'Голова Національної поліції');
+    assert.equal(centralPositions[0].salary, 40000);
+
+    // Апарат ГУНП (K=4) має 5 територіальних груп (41..45)
+    const gunpRegions = Dkvs.getNpuRegionsForOrgan(4);
+    assert.equal(gunpRegions.length, 5);
+    assert.equal(gunpRegions[0].code, 41);
+    assert.equal(gunpRegions[0].title, 'м. Київ');
+    const kyivGunp = Dkvs.getNpuPositions(4, 41);
+    assert.equal(kyivGunp[0].title, 'начальник Головного управління');
+    assert.equal(kyivGunp[0].salary, 6000);
+
+    // Змішаний орган (K=5) включає і загальні/апаратні (O=0), і територіальні групи (51..56)
+    const interRegions = Dkvs.getNpuRegionsForOrgan(5);
+    assert.equal(interRegions[0].code, 0);
+    assert.equal(interRegions.length, 7);
+
+    // Надбавки та премія залишаються відсутніми
+    const npuAvail = Dkvs.checkRatesAvailability('npu', '2025-01', null);
+    assert.equal(npuAvail.available, false);
+    assert.equal(npuAvail.salaryDirectoryOnly, true);
+    assert.deepEqual(npuAvail.missingComponents, ['allowances', 'premium', 'formula']);
 });

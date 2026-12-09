@@ -117,26 +117,27 @@
             tabLabel: 'Національна поліція України',
             fullName: 'Національна поліція України',
             searchAliases: ['НПУ', 'Нацполіція', 'поліція', 'міліція'],
-            status: 'missing_rules',
+            status: 'salaries_only',
+            hasSalaryDirectory: true,
             hasVerifiedFormula: false,
             capApplies: null,
+            dataFile: 'npu-salaries.json',
             origin: 'added',
             missingDetails: {
-                salary: 'Оклади: застосовуються схеми за постановою КМУ від 11.11.2015 № 988 (а не ПКМУ № 704), тарифні оклади посад НПУ у проєкті не завантажені.',
-                allowances: 'Надбавки: за Наказом МВС від 06.04.2016 № 260 (№ 669/28799) надбавка за специфічні умови проходження служби становить до 100% від (ПО + ОЗ + стаж), але типові ставки не зібрані.',
-                premium: 'Премія: за ПКМУ № 988 та Наказом МВС № 260 розміри премії залежать від бюджетних асигнувань і наказів керівників; відсутні підтверджені середні ставки та фіксована база.',
-                formula: 'Правило обчислення: перелік складових за ПКМУ № 988 і Наказом МВС № 260 вимагає окремої верифікації бази преміювання та чинних середніх ставок за ЄДРСР/довідками.'
+                salary: 'Оклади: підключено довідник ПО та ОЗ НПУ за постановою КМУ від 11.11.2015 № 988 (Додатки 1, 3–10) із локальної бази.',
+                allowances: 'Надбавки: ставка відсутня (у базі немає підтверджених середніх фактично виплачених ставок надбавки за специфічні умови).',
+                premium: 'Премія: ставка відсутня (відсутні підтверджені середні ставки та фіксована база преміювання за Наказом МВС № 260).',
+                formula: 'Правило обчислення: підсумок ГЗ не формується до підтвердження бази преміювання та середніх ставок.'
             },
             requiredDocuments: [
-                'Постанова КМУ від 11.11.2015 № 988 (Додатки 1–10 щодо окладів за посадами і спеціальними званнями поліції)',
-                'Наказ МВС від 06.04.2016 № 260 в актуальній редакції (зокрема зі змінами за наказом МВС № 539)',
-                'Листи/довідки підрозділів НПУ та рішення ЄДРСР про середні розміри надбавки за специфічні умови та премії'
+                'Листи/довідки підрозділів НПУ та рішення ЄДРСР про середні фактично виплачені розміри надбавки за специфічні умови та премії',
+                'Підтвердження чинної бази преміювання за Наказом МВС від 06.04.2016 № 260 (зі змінами за наказом № 539)'
             ],
             sources: [
-                'Постанова КМУ від 11.11.2015 № 988 «Про грошове забезпечення поліцейських Національної поліції»',
+                'Постанова КМУ від 11.11.2015 № 988 «Про грошове забезпечення поліцейських Національної поліції» (Додатки 1, 3–10 — ПО та ОЗ у data/npu-salaries.json)',
                 'Наказ МВС від 06.04.2016 № 260 (Порядок № 260, Мін’юст № 669/28799)'
             ],
-            methodologyNote: 'Для Нацполіції зафіксовано профільні акти (ПКМУ № 988, Наказ МВС № 260), проте до збору підтверджених середніх ставок та остаточної перевірки бази преміювання автоматичний розрахунок не вмикається.'
+            methodologyNote: 'Для Нацполіції підключено лише довідник посадових окладів і окладів за спеціальними званнями за ПКМУ № 988; надбавки й премія перебувають у стані «Ставка відсутня».'
         },
         {
             id: 'ngu',
@@ -516,13 +517,94 @@
         }
     }
 
+    let npuSalariesDataset = null;
+    let npuSalariesLoadError = null;
+
+    function registerNpuSalariesData(data) {
+        if (!data || typeof data !== 'object' || !Array.isArray(data.positions) || !Array.isArray(data.ranks)) {
+            throw new Error('Некоректна структура довідника окладів НПУ.');
+        }
+        npuSalariesDataset = data;
+        npuSalariesLoadError = null;
+        return data;
+    }
+
+    function getNpuSalariesLoadError() {
+        return npuSalariesLoadError;
+    }
+
+    async function loadNpuSalariesData(basePath = './data') {
+        if (npuSalariesDataset) {
+            return { ok: true, dataset: npuSalariesDataset };
+        }
+        if (typeof fetch !== 'function') {
+            npuSalariesLoadError = 'Не вдалося завантажити довідник окладів НПУ (npu-salaries.json): fetch недоступний.';
+            return { ok: false, error: npuSalariesLoadError };
+        }
+        const cleanBase = String(basePath || './data').replace(/\/+$/, '');
+        const url = `${cleanBase}/npu-salaries.json`;
+        try {
+            const response = await fetch(url);
+            if (!response || !response.ok) {
+                throw new Error(`HTTP ${response ? response.status : 'error'}`);
+            }
+            const dataset = await response.json();
+            registerNpuSalariesData(dataset);
+            return { ok: true, dataset };
+        } catch (err) {
+            npuSalariesLoadError = 'Не вдалося завантажити довідник окладів НПУ (npu-salaries.json). Запустіть сайт через локальний HTTP-сервер або відкрийте на GitHub Pages.';
+            return { ok: false, error: npuSalariesLoadError };
+        }
+    }
+
+    function getNpuRanks() {
+        return npuSalariesDataset ? npuSalariesDataset.ranks.slice() : [];
+    }
+
+    function getNpuOrgans() {
+        return npuSalariesDataset ? npuSalariesDataset.organs.slice() : [];
+    }
+
+    function getNpuRegionsForOrgan(organCode) {
+        if (!npuSalariesDataset) return [];
+        const codeNum = Number(organCode);
+        const usedRegionCodes = new Set(
+            npuSalariesDataset.positions
+                .filter(pos => pos.organCode === codeNum)
+                .map(pos => pos.regionCode)
+        );
+        const list = npuSalariesDataset.regions.filter(reg => usedRegionCodes.has(reg.code));
+        if (list.length > 0 && usedRegionCodes.has(0)) {
+            return [
+                { code: 0, order: 0, title: 'Загальні / апаратні посади (без територіальної групи)' },
+                ...list
+            ];
+        }
+        return list;
+    }
+
+    function getNpuPositions(organCode, regionCode = 0) {
+        if (!npuSalariesDataset) return [];
+        const orgNum = Number(organCode);
+        const regNum = Number(regionCode || 0);
+        return npuSalariesDataset.positions
+            .filter(pos => pos.organCode === orgNum && pos.regionCode === regNum)
+            .map(({ posCode, title, salary, regionCode: rCode }) => ({
+                posCode,
+                title,
+                salary,
+                regionCode: rCode
+            }));
+    }
+
     if (typeof require === 'function' && typeof module === 'object') {
         try {
             registerGroupData(require('./data/dkvs-dept-mru.json'));
             registerGroupData(require('./data/dkvs-uvp-sizo.json'));
             registerPublicRatesData(require('./data/public-rates.json'));
+            registerNpuSalariesData(require('./data/npu-salaries.json'));
         } catch (err) {
-            // У Node-середовищі відсутні файли обробляються через loadGroupData / loadPublicRatesData.
+            // У Node-середовищі відсутні файли обробляються через load*Data.
         }
     }
 
@@ -813,6 +895,15 @@
                 available: false,
                 missingComponents: ['salary', 'allowances', 'premium', 'formula'],
                 message: 'Невідомий орган.'
+            };
+        }
+
+        if (topAgency.status === 'salaries_only') {
+            return {
+                available: false,
+                salaryDirectoryOnly: true,
+                missingComponents: ['allowances', 'premium', 'formula'],
+                message: `Для органу «${topAgency.tabLabel}» підключено лише довідник окладів (ПО та ОЗ за ПКМУ № 988). Надбавки та премія — ставка відсутня.`
             };
         }
 
@@ -1168,6 +1259,13 @@
         loadPublicRatesData,
         getPublicRatesForAgency,
         getPublicRatesLoadError,
+        registerNpuSalariesData,
+        loadNpuSalariesData,
+        getNpuSalariesLoadError,
+        getNpuRanks,
+        getNpuOrgans,
+        getNpuRegionsForOrgan,
+        getNpuPositions,
         getSubtabMeta,
         getGroupDataset,
         getGroupLoadError,
