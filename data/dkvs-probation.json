@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "agency": "dkvs",
+  "institutionGroup": "probation",
+  "groupLabel": "Центр пробації",
+  "institutionName": "Державна установа «Центр пробації»",
+  "bases": {
+    "special": "Посадовий оклад з урахуванням окладу за спеціальним званням та надбавки за вислугу років (колонка 3)",
+    "premium": "Посадовий оклад (колонка 4)"
+  },
+  "categories": {
+    "joint": {
+      "label": "Рядовий і начальницький склад",
+      "documentScope": "Середні фактично виплачені ставки за посадами ДУ «Центр пробації»",
+      "positions": [
+        {
+          "id": "branch_head",
+          "title": "Начальник філії"
+        },
+        {
+          "id": "deputy_branch_head",
+          "title": "Заступник начальника філії"
+        },
+        {
+          "id": "department_head",
+          "title": "Начальник відділу"
+        },
+        {
+          "id": "deputy_department_head",
+          "title": "Заступник начальника відділу"
+        },
+        {
+          "id": "sector_head",
+          "title": "Начальник сектору"
+        },
+        {
+          "id": "department_sector_head",
+          "title": "Начальник сектору у складі відділу"
+        },
+        {
+          "id": "senior_inspector",
+          "title": "Старший інспектор"
+        },
+        {
+          "id": "inspector",
+          "title": "Інспектор"
+        }
+      ],
+      "periods": {
+        "2019-03": {
+          "label": "Березень 2019",
+          "source": {
+            "document": "Probatia_2019.pdf",
+            "page": 1
+          },
+          "rates": {
+            "branch_head": {
+              "special": 35.6,
+              "premium": 55.6
+            },
+            "deputy_branch_head": {
+              "special": 43.4,
+              "premium": 53.4
+            },
+            "department_head": {
+              "special": 5.2,
+              "premium": 41.1
+            },
+            "deputy_department_head": {
+              "special": 4.5,
+              "premium": 41
+            },
+            "sector_head": {
+              "special": 0.5,
+              "premium": 39.3
+            },
+            "department_sector_head": {
+              "special": 8.4,
+              "premium": 40
+            },
+            "senior_inspector": {
+              "special": 3.2,
+              "premium": 41
+            },
+            "inspector": {
+              "special": 3.8,
+              "premium": 40.1
+            }
+          }
+        }
+      }
+    }
+  }
+}

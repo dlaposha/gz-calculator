@@ -374,18 +374,18 @@
             id: 'probation',
             tabLabel: 'Центр пробації',
             fullName: 'Державна установа «Центр пробації»',
-            status: 'manual_only',
-            dataFile: null,
-            defaultCategory: null,
+            status: 'ready',
+            dataFile: 'dkvs-probation.json',
+            defaultCategory: 'joint',
             hasVerifiedFormula: true,
             capApplies: true,
-            capScope: UVP_SIZO_CAP_SCOPE,
+            capScope: 'Межа 50% надбавки за особливості проходження служби за п. 1 гл. 5 розд. II Порядку № 925/5.',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
                 'Лист Мін’юсту від 08.06.2026 № 83723/16.3.2/11-26 (стор. 1–2)',
-                'Необхідні таблиці для підключення: Пробація_2018.pdf, Probatia_2019.pdf, Лист Пробація середні % 2024–2026, Лист 27055 від 06.03.23'
+                'Probatia_2019.pdf (стор. 1; ставки в data/dkvs-probation.json)'
             ],
-            methodologyNote: 'Формулу Порядку № 925/5 і межу 50% ОПС підтверджено листом від 08.06.2026 № 83723/16.3.2/11-26. Автоматичні табличні ставки ще не перенесені в JSON — доступний розрахунок за введеними ставками.'
+            methodologyNote: 'Середні фактично виплачені ставки за березень 2019 року (8 посад). Для інших місяців доступне ручне введення.'
         },
         {
             id: 'training',
@@ -902,6 +902,7 @@
             registerGroupData(require('./data/dkvs-gd.json'));
             registerGroupData(require('./data/dkvs-academy.json'));
             registerGroupData(require('./data/dkvs-vf.json'));
+            registerGroupData(require('./data/dkvs-probation.json'));
             registerPublicRatesData(require('./data/public-rates.json'));
             registerNpuSalariesData(require('./data/npu-salaries.json'));
         } catch (err) {
