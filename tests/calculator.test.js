@@ -236,18 +236,30 @@ test('ZSU MOU premium metadata covers source, period, category, tariffRange, cal
     assert.equal(tariff12_2023.isScenario, false);
     assert.ok(tariff12_2023.source.includes('Додаток 2'));
 
-    // 2024–2026 (зокрема 01.01.2026): без явного вибору сценарію -> missingRate; із сценарієм -> 480% unverified
-    const tariff12_2026Missing = Zsu.calculateForDate({ date: '2026-01-01', tariffCategory: 12, experience: 5 });
-    assert.equal(tariff12_2026Missing.missingRate, true);
-    assert.deepEqual(tariff12_2026Missing.missingComponents, ['premium']);
-    assert.equal(tariff12_2026Missing.total, null);
+    // 2024 та 2026: підтверджені за окремими дорученнями МОУ № 183/уд (16.01.2024) та № 38/уд (06.01.2026); 2025 рік — без документа -> missingRate
+    const tariff12_2025Missing = Zsu.calculateForDate({ date: '2025-01-15', tariffCategory: 12, experience: 5 });
+    assert.equal(tariff12_2025Missing.missingRate, true);
+    assert.deepEqual(tariff12_2025Missing.missingComponents, ['premium']);
+    assert.equal(tariff12_2025Missing.total, null);
 
-    const tariff12_2026Scenario = Zsu.resolvePremiumRule('2026-01-01', 12, 5, null, 0.64, { allowScenarioFallback: true });
-    assert.equal(tariff12_2026Scenario.available, true);
-    assert.equal(tariff12_2026Scenario.percent, 480);
-    assert.equal(tariff12_2026Scenario.verificationStatus, 'unverified');
-    assert.equal(tariff12_2026Scenario.isScenario, true);
-    assert.ok(tariff12_2026Scenario.source.includes('2683/з'));
+    const tariff12_2025Scenario = Zsu.resolvePremiumRule('2025-01-15', 12, 5, null, 0.64, { allowScenarioFallback: true });
+    assert.equal(tariff12_2025Scenario.available, true);
+    assert.equal(tariff12_2025Scenario.percent, 480);
+    assert.equal(tariff12_2025Scenario.verificationStatus, 'unverified');
+    assert.equal(tariff12_2025Scenario.isScenario, true);
+    assert.ok(tariff12_2025Scenario.source.includes('183/уд'));
+
+    const tariff12_2024 = Zsu.resolvePremiumRule('2024-01-15', 12, 5);
+    assert.equal(tariff12_2024.available, true);
+    assert.equal(tariff12_2024.percent, 480);
+    assert.equal(tariff12_2024.verificationStatus, 'confirmed');
+    assert.ok(tariff12_2024.source.includes('183/уд'));
+
+    const tariff12_2026 = Zsu.resolvePremiumRule('2026-01-01', 12, 5);
+    assert.equal(tariff12_2026.available, true);
+    assert.equal(tariff12_2026.percent, 480);
+    assert.equal(tariff12_2026.verificationStatus, 'confirmed');
+    assert.ok(tariff12_2026.source.includes('38/уд'));
 
     const manual = Zsu.resolvePremiumRule('2026-01-01', 12, 5, 250);
     assert.equal(manual.available, true);
@@ -522,12 +534,12 @@ test('loadGroupData reports concise Ukrainian error when JSON fetch fails', asyn
 });
 
 test('Unified missing-rate resolution, scenario source period, and manual 0% override priority', () => {
-    // ЗСУ: ручний 0% має пріоритет навіть при відсутній ставці 2026 та увімкненому сценарії
-    const zsuMissing = Zsu.resolvePremiumRule('2026-01-01', 12, 5, null, 0.64, { allowScenarioFallback: false });
+    // ЗСУ: ручний 0% має пріоритет навіть при відсутній ставці 2025 та увімкненому сценарії
+    const zsuMissing = Zsu.resolvePremiumRule('2025-01-15', 12, 5, null, 0.64, { allowScenarioFallback: false });
     assert.equal(zsuMissing.available, false);
-    assert.equal(zsuMissing.scenarioCandidatePeriod, 'лютий–грудень 2023');
+    assert.equal(zsuMissing.scenarioCandidatePeriod, 'січень–грудень 2024 (№ 183/уд)');
 
-    const zsuManualZero = Zsu.resolvePremiumRule('2026-01-01', 12, 5, 0, 0.64, { allowScenarioFallback: true });
+    const zsuManualZero = Zsu.resolvePremiumRule('2025-01-15', 12, 5, 0, 0.64, { allowScenarioFallback: true });
     assert.equal(zsuManualZero.available, true);
     assert.equal(zsuManualZero.percent, 0);
     assert.equal(zsuManualZero.isManual, true);
@@ -925,4 +937,125 @@ test('DKVS Генеральна дирекція (dkvs-gd.json): 23 verified rec
     assert.equal(jan24DeputyZero.mode, 'manual');
     assert.equal(jan24DeputyZero.appliedSpecialRate, 0);
     assert.equal(jan24DeputyZero.premiumRate, 0);
+});
+
+test('ZSU Ukrainian calendar helpers: DD.MM.YYYY parsing, invalid leap dates, and Monday-first February 2024 grid', () => {
+    assert.deepEqual(Zsu.WEEKDAYS_UK, ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд']);
+    assert.equal(Zsu.MONTH_NAMES_UK[1], 'Лютий');
+
+    const leapValid = Zsu.parseDisplayDate('29.02.2024');
+    assert.ok(leapValid);
+    assert.equal(leapValid.iso, '2024-02-29');
+    assert.equal(leapValid.display, '29.02.2024');
+
+    assert.equal(Zsu.parseDisplayDate('29.02.2023'), null);
+    assert.equal(Zsu.parseDisplayDate('31.02.2024'), null);
+    assert.equal(Zsu.parseDisplayDate('32.01.2026'), null);
+
+    // Лютий 2024 починається у четвер -> 3 порожні клітинки (Пн, Вт, Ср), потім 29 днів
+    const gridFeb2024 = Zsu.buildCalendarMonthGrid(2024, 2);
+    assert.equal(gridFeb2024[0], null);
+    assert.equal(gridFeb2024[1], null);
+    assert.equal(gridFeb2024[2], null);
+    assert.equal(gridFeb2024[3].day, 1);
+    assert.equal(gridFeb2024[3].iso, '2024-02-01');
+    const validDays = gridFeb2024.filter(Boolean);
+    assert.equal(validDays.length, 29);
+    assert.equal(validDays[28].iso, '2024-02-29');
+});
+
+test('ZSU 2024 (No. 183/ud) & 2026 (No. 38/ud) rules: 12th/21st tariffs, DSHV/SSO/flight exceptions, 2025 missing, manual 0% NOPS & premium, period segments', () => {
+    // 1. 12-й (480%) та 21-й (390%) розряди у 2024 і 2026 для загальних частин
+    const calc2024_12 = Zsu.calculateForDate({
+        date: '2024-05-15',
+        tariffCategory: 12,
+        rankCoef: 0.76, // Майор: 1340
+        experience: 15   // 40%
+    });
+    assert.equal(calc2024_12.po, 3440);
+    assert.equal(calc2024_12.ovz, 1340);
+    assert.equal(calc2024_12.nvr, 1912);
+    assert.equal(calc2024_12.nopsPercent, 65);
+    assert.equal(calc2024_12.nopsRateType, 'minimum');
+    assert.equal(calc2024_12.nops, 4349.8);
+    assert.equal(calc2024_12.premiumPercent, 480);
+    assert.equal(calc2024_12.premium, 16512);
+    assert.equal(calc2024_12.total, 27553.8);
+    assert.ok(calc2024_12.premiumSource.includes('183/уд') && calc2024_12.premiumSource.includes('стор. 13'));
+
+    const calc2026_21 = Zsu.calculateForDate({
+        date: '2026-01-15',
+        tariffCategory: 21,
+        rankCoef: 0.76, // Майор: 1340
+        experience: 15   // 40%
+    });
+    assert.equal(calc2026_21.po, 4650);
+    assert.equal(calc2026_21.ovz, 1340);
+    assert.equal(calc2026_21.nvr, 2396);
+    assert.equal(calc2026_21.nopsPercent, 65);
+    assert.equal(calc2026_21.nops, 5450.9);
+    assert.equal(calc2026_21.premiumPercent, 390);
+    assert.equal(calc2026_21.premium, 18135);
+    assert.equal(calc2026_21.total, 31971.9);
+    assert.ok(calc2026_21.premiumSource.includes('38/уд') && calc2026_21.premiumSource.includes('стор. 10'));
+
+    // 2. Виняткові категорії: ДШВ/плавсклад (12=553%, 21=464%), ССО (12=530%, 21=470%), льотний склад (2024=780%, 2026=1015%, НОПС=100%)
+    const dshv2024 = Zsu.calculateForDate({ date: '2024-06-01', tariffCategory: 12, mouUnitCategory: 'dshv_marines_ships' });
+    assert.equal(dshv2024.premiumPercent, 553);
+    assert.ok(dshv2024.premiumSource.includes('п. II, стор. 14'));
+
+    const dshv2026_21 = Zsu.calculateForDate({ date: '2026-02-01', tariffCategory: 21, mouUnitCategory: 'dshv_marines_ships' });
+    assert.equal(dshv2026_21.premiumPercent, 464);
+    assert.ok(dshv2026_21.premiumSource.includes('п. II, стор. 11–12'));
+
+    const sso2026 = Zsu.calculateForDate({ date: '2026-03-01', tariffCategory: 21, mouUnitCategory: 'sso' });
+    assert.equal(sso2026.premiumPercent, 470);
+    assert.ok(sso2026.premiumSource.includes('Додаток 3 (стор. 17)'));
+
+    const flight2024 = Zsu.calculateForDate({ date: '2024-05-01', tariffCategory: 12, mouUnitCategory: 'flight_officer' });
+    assert.equal(flight2024.nopsPercent, 100);
+    assert.equal(flight2024.nopsRateType, 'fixed');
+    assert.equal(flight2024.premiumPercent, 780);
+
+    const flight2026 = Zsu.calculateForDate({ date: '2026-05-01', tariffCategory: 12, mouUnitCategory: 'flight_officer' });
+    assert.equal(flight2026.nopsPercent, 100);
+    assert.equal(flight2026.premiumPercent, 1015);
+    assert.ok(flight2026.premiumSource.includes('Додаток 2, п. 3 пп. 1 (стор. 15)'));
+
+    // 3. 2025 рік без документа: missingRate + згадка № 156/уд і № 21160/з
+    const missing2025 = Zsu.calculateForDate({ date: '2025-05-15', tariffCategory: 12, mouUnitCategory: 'general' });
+    assert.equal(missing2025.missingRate, true);
+    assert.ok(missing2025.missingMessage.includes('156/уд') && missing2025.missingMessage.includes('21160/з'));
+
+    // 4. Ручний 0% для НОПС та премії у 2025 році
+    const manualZero2025 = Zsu.calculateForDate({
+        date: '2025-05-15',
+        tariffCategory: 12,
+        rankCoef: 0.64,
+        experience: 5,
+        customNopsPercent: 0,
+        customPremiumPercent: 0
+    });
+    assert.equal(manualZero2025.missingRate, false);
+    assert.equal(manualZero2025.isManualNops, true);
+    assert.equal(manualZero2025.isManualPremium, true);
+    assert.equal(manualZero2025.nopsPercent, 0);
+    assert.equal(manualZero2025.nops, 0);
+    assert.equal(manualZero2025.premiumPercent, 0);
+    assert.equal(manualZero2025.premium, 0);
+    assert.equal(manualZero2025.total, 3440 + 1130 + 1371);
+
+    // 5. Період через межу зміни правил 2023-01 -> 2023-02 містить ставки на кожному відрізку
+    const crossBoundaryPeriod = Zsu.calculatePeriod({
+        startDate: '2023-01-30',
+        endDate: '2023-02-02',
+        tariffCategory: 12,
+        experience: 5
+    });
+    assert.equal(crossBoundaryPeriod.valid, true);
+    assert.equal(crossBoundaryPeriod.segments.length, 2);
+    assert.equal(crossBoundaryPeriod.segments[0].premiumPercent, 208);
+    assert.equal(crossBoundaryPeriod.segments[0].nopsPercent, 65);
+    assert.equal(crossBoundaryPeriod.segments[1].premiumPercent, 480);
+    assert.equal(crossBoundaryPeriod.segments[1].nopsPercent, 65);
 });

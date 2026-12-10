@@ -815,6 +815,191 @@
                 text-align: left;
             }
         }
+
+        .uk-date-field {
+            position: relative;
+        }
+
+        .uk-date-control {
+            display: flex;
+            align-items: stretch;
+            gap: 6px;
+        }
+
+        .uk-date-input {
+            flex: 1 1 auto;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .uk-date-btn {
+            flex: 0 0 auto;
+            min-width: 42px;
+            padding: 0 11px;
+            border: 2px solid #cbd5e0;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1;
+            cursor: pointer;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .uk-date-btn:hover,
+        .uk-date-btn[aria-expanded="true"] {
+            border-color: #0057b8;
+            background: #f0f9ff;
+        }
+
+        .uk-datepicker-popover {
+            position: absolute;
+            z-index: 2000;
+            width: min(312px, calc(100vw - 24px));
+            background: #ffffff;
+            border: 2px solid #0057b8;
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+            padding: 12px;
+            color: #1e293b;
+        }
+
+        .uk-datepicker-popover[hidden] {
+            display: none;
+        }
+
+        .uk-dp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+
+        .uk-dp-nav-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            flex: 0 0 auto;
+        }
+
+        .uk-dp-nav-btn:hover:not(:disabled) {
+            background: #e2e8f0;
+        }
+
+        .uk-dp-nav-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .uk-dp-selects {
+            display: flex;
+            gap: 6px;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .uk-dp-select {
+            padding: 5px 6px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        .uk-dp-month-select {
+            flex: 1.4 1 0;
+        }
+
+        .uk-dp-year-select {
+            flex: 1 1 0;
+        }
+
+        .uk-dp-weekdays,
+        .uk-dp-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 3px;
+        }
+
+        .uk-dp-weekdays {
+            margin-bottom: 4px;
+        }
+
+        .uk-dp-weekday {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            padding: 4px 0;
+        }
+
+        .uk-dp-weekday.weekend {
+            color: #b45309;
+        }
+
+        .uk-dp-cell-empty {
+            height: 34px;
+        }
+
+        .uk-dp-day {
+            height: 34px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .uk-dp-day:hover:not(:disabled) {
+            background: #e0f2fe;
+            border-color: #38bdf8;
+        }
+
+        .uk-dp-day.selected {
+            background: #0057b8;
+            color: #ffffff;
+            border-color: #0057b8;
+        }
+
+        .uk-dp-day.today:not(.selected) {
+            border-color: #0284c7;
+        }
+
+        .uk-dp-day:disabled {
+            color: #94a3b8;
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .uk-dp-footer {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #475569;
+        }
+
+        .uk-dp-close-btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1e293b;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
     </style>
     <script src="zsu.js" defer></script>
     <script src="dkvs.js" defer></script>
@@ -867,8 +1052,14 @@
                         <h2 class="section-title">Основні параметри</h2>
 
                         <div class="form-group">
-                            <label for="calcDate">Дата розрахунку</label>
-                            <input type="date" id="calcDate" min="2018-03-01" max="2026-12-31" value="2026-01-01">
+                            <label for="calcDateDisplay">Дата розрахунку</label>
+                            <div class="uk-date-field" data-date-field="calcDate">
+                                <input type="hidden" id="calcDate" value="2026-01-01">
+                                <div class="uk-date-control">
+                                    <input type="text" id="calcDateDisplay" class="uk-date-input" placeholder="ДД.ММ.РРРР" inputmode="numeric" autocomplete="off" value="01.01.2026">
+                                    <button type="button" class="uk-date-btn" aria-label="Відкрити календар для дати розрахунку" aria-haspopup="dialog" aria-expanded="false">📅</button>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -911,9 +1102,14 @@
                             </div>
 
                             <div class="form-group">
+                                <label for="mouUnitCategory">Група / виняток за дорученням МОУ</label>
+                                <select id="mouUnitCategory"></select>
+                            </div>
+
+                            <div class="form-group">
                                 <label for="specialCondition">Особливі умови служби (НОПС)</label>
                                 <select id="specialCondition">
-                                    <option value="1.00">1.00 — Базовий (65%)</option>
+                                    <option value="1.00">1.00 — Базовий (мін. 65%)</option>
                                     <option value="1.05">1.05 — Медичні умови (68,3%)</option>
                                     <option value="1.10">1.10 — Туберкульозні служби (71,5%)</option>
                                     <option value="1.20">1.20 — Хірурги (78,0%)</option>
@@ -923,6 +1119,11 @@
                                     <option value="1.45">1.45 — Льотний склад (94,3%)</option>
                                     <option value="1.55">1.55 — Льотно-випробний склад (100,8%)</option>
                                 </select>
+                                <div style="margin-top: 8px;">
+                                    <label for="customNops" style="font-size: 13px; font-weight: 600;">Ручне введення НОПС, %</label>
+                                    <input type="number" id="customNops" min="0" max="200" step="0.1" placeholder="Залиште порожнім для авто">
+                                    <div class="field-hint">За п. 1.1 доручень МОУ мінімальна НОПС — 65% (льотний склад — фіксовані 100%); якщо наказом командира встановлено інший %, введіть вручну.</div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1005,12 +1206,24 @@
                         <div id="periodError" class="error-banner" role="alert"></div>
                         <div class="period-form">
                             <div class="form-group">
-                                <label for="startDate">Дата початку</label>
-                                <input type="date" id="startDate" min="2018-03-01" max="2026-12-31" value="2023-05-01">
+                                <label for="startDateDisplay">Дата початку</label>
+                                <div class="uk-date-field" data-date-field="startDate">
+                                    <input type="hidden" id="startDate" value="2023-05-01">
+                                    <div class="uk-date-control">
+                                        <input type="text" id="startDateDisplay" class="uk-date-input" placeholder="ДД.ММ.РРРР" inputmode="numeric" autocomplete="off" value="01.05.2023">
+                                        <button type="button" class="uk-date-btn" aria-label="Відкрити календар для дати початку" aria-haspopup="dialog" aria-expanded="false">📅</button>
+                                    </div>
+                                </div>
                             </div>
                             <div class="form-group">
-                                <label for="endDate">Дата завершення</label>
-                                <input type="date" id="endDate" min="2018-03-01" max="2026-12-31" value="2023-05-31">
+                                <label for="endDateDisplay">Дата завершення</label>
+                                <div class="uk-date-field" data-date-field="endDate">
+                                    <input type="hidden" id="endDate" value="2023-05-31">
+                                    <div class="uk-date-control">
+                                        <input type="text" id="endDateDisplay" class="uk-date-input" placeholder="ДД.ММ.РРРР" inputmode="numeric" autocomplete="off" value="31.05.2023">
+                                        <button type="button" class="uk-date-btn" aria-label="Відкрити календар для дати завершення" aria-haspopup="dialog" aria-expanded="false">📅</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <button class="btn-calculate" id="calculatePeriodBtn" type="button">РОЗРАХУВАТИ ЗА ПЕРІОД</button>
@@ -1508,18 +1721,317 @@
         }
 
         /* ---------- Логіка вкладки МОУ (ЗСУ) ---------- */
+        const ukDateControllers = Object.create(null);
+        let sharedUkPopover = null;
+        let activeUkFieldId = null;
+
+        function setUkDateValue(fieldId, isoOrRaw, notify = false) {
+            const hidden = el(fieldId);
+            const display = el(`${fieldId}Display`);
+            if (!hidden || !display) return;
+            const parsed = ZsuCalculator.parseDisplayDate(isoOrRaw);
+            if (parsed) {
+                hidden.value = parsed.iso;
+                display.value = parsed.display;
+            } else {
+                hidden.value = String(isoOrRaw || '').trim();
+                display.value = String(isoOrRaw || '').trim();
+            }
+            if (notify) {
+                hidden.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+
+        function syncUkDateFromDisplayInput(fieldId) {
+            const hidden = el(fieldId);
+            const display = el(`${fieldId}Display`);
+            if (!hidden || !display) return false;
+            const raw = display.value.trim();
+            const parsed = ZsuCalculator.parseDisplayDate(raw);
+            if (parsed) {
+                hidden.value = parsed.iso;
+                display.value = parsed.display;
+                return true;
+            }
+            hidden.value = raw;
+            return false;
+        }
+
+        function ensureSharedUkPopover() {
+            if (sharedUkPopover) return sharedUkPopover;
+            const pop = document.createElement('div');
+            pop.id = 'ukDatepickerPopover';
+            pop.className = 'uk-datepicker-popover';
+            pop.setAttribute('role', 'dialog');
+            pop.setAttribute('aria-modal', 'false');
+            pop.setAttribute('aria-label', 'Вибір дати (український календар)');
+            pop.hidden = true;
+            document.body.appendChild(pop);
+            sharedUkPopover = pop;
+            return pop;
+        }
+
+        function closeUkPopover(restoreFocus = false) {
+            if (!sharedUkPopover || sharedUkPopover.hidden) return;
+            sharedUkPopover.hidden = true;
+            if (activeUkFieldId) {
+                const ctrl = ukDateControllers[activeUkFieldId];
+                if (ctrl && ctrl.btn) {
+                    ctrl.btn.setAttribute('aria-expanded', 'false');
+                    if (restoreFocus) ctrl.btn.focus();
+                }
+            }
+            activeUkFieldId = null;
+        }
+
+        function positionUkPopover(fieldWrap) {
+            const pop = ensureSharedUkPopover();
+            const rect = fieldWrap.getBoundingClientRect();
+            const popWidth = Math.min(312, window.innerWidth - 24);
+            const rawLeft = rect.left + window.scrollX;
+            const minLeft = window.scrollX + 12;
+            const maxLeft = Math.max(minLeft, window.scrollX + window.innerWidth - popWidth - 12);
+            const left = Math.min(Math.max(rawLeft, minLeft), maxLeft);
+            const top = rect.bottom + window.scrollY + 6;
+            pop.style.left = `${left}px`;
+            pop.style.top = `${top}px`;
+        }
+
+        function renderUkPopover(fieldId, viewYear, viewMonth, focusIso = null) {
+            const ctrl = ukDateControllers[fieldId];
+            if (!ctrl) return;
+            ctrl.viewYear = viewYear;
+            ctrl.viewMonth = viewMonth;
+
+            const pop = ensureSharedUkPopover();
+            const selectedIso = ZsuCalculator.parseIsoDate(el(fieldId).value) ? el(fieldId).value : '';
+            const now = new Date();
+            const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const grid = ZsuCalculator.buildCalendarMonthGrid(viewYear, viewMonth);
+
+            const monthOptions = ZsuCalculator.MONTH_NAMES_UK.map((name, idx) =>
+                `<option value="${idx + 1}"${idx + 1 === viewMonth ? ' selected' : ''}>${name}</option>`
+            ).join('');
+            const yearOptions = [];
+            for (let y = 2018; y <= 2026; y++) {
+                yearOptions.push(`<option value="${y}"${y === viewYear ? ' selected' : ''}>${y}</option>`);
+            }
+            const atMinMonth = viewYear === 2018 && viewMonth <= 3;
+            const atMaxMonth = viewYear === 2026 && viewMonth >= 12;
+
+            const weekdaysHtml = ZsuCalculator.WEEKDAYS_UK.map((wd, idx) =>
+                `<div class="uk-dp-weekday${idx >= 5 ? ' weekend' : ''}">${wd}</div>`
+            ).join('');
+
+            const cellsHtml = grid.map(cell => {
+                if (!cell) {
+                    return '<div class="uk-dp-cell-empty" aria-hidden="true"></div>';
+                }
+                const classes = ['uk-dp-day'];
+                if (cell.iso === selectedIso) classes.push('selected');
+                if (cell.iso === todayIso) classes.push('today');
+                const ariaLabel = `${cell.day} ${ZsuCalculator.MONTH_NAMES_UK[cell.month - 1]} ${cell.year}`;
+                return `<button type="button" class="${classes.join(' ')}" data-iso="${cell.iso}" aria-label="${ariaLabel}"${cell.disabled ? ' disabled' : ''}${cell.iso === selectedIso ? ' aria-pressed="true"' : ''}>${cell.day}</button>`;
+            }).join('');
+
+            pop.innerHTML = `
+                <div class="uk-dp-header">
+                    <button type="button" class="uk-dp-nav-btn" data-nav="-1" aria-label="Попередній місяць"${atMinMonth ? ' disabled' : ''}>‹</button>
+                    <div class="uk-dp-selects">
+                        <select class="uk-dp-select uk-dp-month-select" aria-label="Місяць">${monthOptions}</select>
+                        <select class="uk-dp-select uk-dp-year-select" aria-label="Рік">${yearOptions.join('')}</select>
+                    </div>
+                    <button type="button" class="uk-dp-nav-btn" data-nav="1" aria-label="Наступний місяць"${atMaxMonth ? ' disabled' : ''}>›</button>
+                </div>
+                <div class="uk-dp-weekdays">${weekdaysHtml}</div>
+                <div class="uk-dp-grid" role="grid">${cellsHtml}</div>
+                <div class="uk-dp-footer">
+                    <span>Формат: ДД.ММ.РРРР</span>
+                    <button type="button" class="uk-dp-close-btn">Закрити</button>
+                </div>
+            `;
+
+            pop.querySelector('[data-nav="-1"]').addEventListener('click', () => shiftUkCalendarMonth(fieldId, -1));
+            pop.querySelector('[data-nav="1"]').addEventListener('click', () => shiftUkCalendarMonth(fieldId, 1));
+            pop.querySelector('.uk-dp-month-select').addEventListener('change', function () {
+                const targetM = Number(this.value);
+                const clamped = clampUkYearMonth(ctrl.viewYear, targetM);
+                renderUkPopover(fieldId, clamped.year, clamped.month);
+            });
+            pop.querySelector('.uk-dp-year-select').addEventListener('change', function () {
+                const targetY = Number(this.value);
+                const clamped = clampUkYearMonth(targetY, ctrl.viewMonth);
+                renderUkPopover(fieldId, clamped.year, clamped.month);
+            });
+            pop.querySelector('.uk-dp-close-btn').addEventListener('click', () => closeUkPopover(true));
+
+            pop.querySelectorAll('.uk-dp-day').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    const iso = this.getAttribute('data-iso');
+                    setUkDateValue(fieldId, iso, true);
+                    closeUkPopover(true);
+                });
+                btn.addEventListener('keydown', function (e) {
+                    const iso = this.getAttribute('data-iso');
+                    const parsed = ZsuCalculator.parseIsoDate(iso);
+                    if (!parsed) return;
+                    let deltaDays = 0;
+                    if (e.key === 'ArrowLeft') deltaDays = -1;
+                    else if (e.key === 'ArrowRight') deltaDays = 1;
+                    else if (e.key === 'ArrowUp') deltaDays = -7;
+                    else if (e.key === 'ArrowDown') deltaDays = 7;
+                    else if (e.key === 'PageUp') {
+                        e.preventDefault();
+                        shiftUkCalendarMonth(fieldId, -1, true);
+                        return;
+                    } else if (e.key === 'PageDown') {
+                        e.preventDefault();
+                        shiftUkCalendarMonth(fieldId, 1, true);
+                        return;
+                    }
+                    if (deltaDays !== 0) {
+                        e.preventDefault();
+                        const nextDt = new Date(parsed.utcMs + deltaDays * 86400000);
+                        const nextIso = `${nextDt.getUTCFullYear()}-${String(nextDt.getUTCMonth() + 1).padStart(2, '0')}-${String(nextDt.getUTCDate()).padStart(2, '0')}`;
+                        if (nextIso >= ZsuCalculator.KMU_704_START_DATE && nextIso <= ZsuCalculator.MAX_SUPPORTED_DATE) {
+                            renderUkPopover(fieldId, nextDt.getUTCFullYear(), nextDt.getUTCMonth() + 1, nextIso);
+                        }
+                    }
+                });
+            });
+
+            if (focusIso) {
+                const targetBtn = pop.querySelector(`.uk-dp-day[data-iso="${focusIso}"]`);
+                if (targetBtn && !targetBtn.disabled) targetBtn.focus();
+            }
+        }
+
+        function clampUkYearMonth(y, m) {
+            if (y < 2018 || (y === 2018 && m < 3)) return { year: 2018, month: 3 };
+            if (y > 2026 || (y === 2026 && m > 12)) return { year: 2026, month: 12 };
+            return { year: y, month: m };
+        }
+
+        function shiftUkCalendarMonth(fieldId, delta, focusFirstDay = false) {
+            const ctrl = ukDateControllers[fieldId];
+            if (!ctrl) return;
+            let y = ctrl.viewYear;
+            let m = ctrl.viewMonth + delta;
+            if (m < 1) { m = 12; y -= 1; }
+            if (m > 12) { m = 1; y += 1; }
+            const clamped = clampUkYearMonth(y, m);
+            const focusIso = focusFirstDay
+                ? `${clamped.year}-${String(clamped.month).padStart(2, '0')}-${clamped.year === 2018 && clamped.month === 3 ? '01' : '01'}`
+                : null;
+            renderUkPopover(fieldId, clamped.year, clamped.month, focusIso);
+        }
+
+        function openUkPopover(fieldId) {
+            const ctrl = ukDateControllers[fieldId];
+            if (!ctrl) return;
+            if (activeUkFieldId && activeUkFieldId !== fieldId) {
+                const prev = ukDateControllers[activeUkFieldId];
+                if (prev && prev.btn) prev.btn.setAttribute('aria-expanded', 'false');
+            }
+            const parsed = ZsuCalculator.parseDisplayDate(el(`${fieldId}Display`).value)
+                || ZsuCalculator.parseIsoDate(el(fieldId).value)
+                || { year: 2026, month: 1 };
+            const clamped = clampUkYearMonth(parsed.year, parsed.month);
+
+            activeUkFieldId = fieldId;
+            ctrl.btn.setAttribute('aria-expanded', 'true');
+            const pop = ensureSharedUkPopover();
+            pop.hidden = false;
+            positionUkPopover(ctrl.wrap);
+            renderUkPopover(fieldId, clamped.year, clamped.month, parsed.iso || null);
+        }
+
+        function initUkDatePickers() {
+            document.querySelectorAll('.uk-date-field[data-date-field]').forEach(wrap => {
+                const fieldId = wrap.getAttribute('data-date-field');
+                const hidden = el(fieldId);
+                const display = el(`${fieldId}Display`);
+                const btn = wrap.querySelector('.uk-date-btn');
+                if (!hidden || !display || !btn) return;
+
+                setUkDateValue(fieldId, hidden.value, false);
+                ukDateControllers[fieldId] = { wrap, hidden, display, btn, viewYear: 2026, viewMonth: 1 };
+
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const pop = ensureSharedUkPopover();
+                    if (!pop.hidden && activeUkFieldId === fieldId) {
+                        closeUkPopover(true);
+                    } else {
+                        openUkPopover(fieldId);
+                    }
+                });
+
+                display.addEventListener('input', function () {
+                    const raw = this.value.trim();
+                    const parsed = ZsuCalculator.parseDisplayDate(raw);
+                    if (parsed) {
+                        hidden.value = parsed.iso;
+                        if (fieldId === 'calcDate') calculateMouAllowance();
+                    }
+                });
+
+                display.addEventListener('change', function () {
+                    syncUkDateFromDisplayInput(fieldId);
+                    if (fieldId === 'calcDate') calculateMouAllowance();
+                });
+
+                display.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        closeUkPopover(false);
+                    } else if (e.key === 'ArrowDown' && e.altKey) {
+                        e.preventDefault();
+                        openUkPopover(fieldId);
+                    } else if (e.key === 'Enter') {
+                        syncUkDateFromDisplayInput(fieldId);
+                        if (fieldId === 'calcDate') calculateMouAllowance();
+                        else calculatePeriodAmount();
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && sharedUkPopover && !sharedUkPopover.hidden) {
+                    e.preventDefault();
+                    closeUkPopover(true);
+                }
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!sharedUkPopover || sharedUkPopover.hidden) return;
+                if (sharedUkPopover.contains(e.target)) return;
+                if (e.target.closest && e.target.closest('.uk-date-field')) return;
+                closeUkPopover(false);
+            });
+
+            window.addEventListener('resize', function () {
+                if (activeUkFieldId && sharedUkPopover && !sharedUkPopover.hidden) {
+                    const ctrl = ukDateControllers[activeUkFieldId];
+                    if (ctrl) positionUkPopover(ctrl.wrap);
+                }
+            });
+        }
+
         function readMouParams() {
             const customPremiumRaw = el('customPremium').value.trim();
+            const customNopsRaw = el('customNops').value.trim();
             return {
                 date: el('calcDate').value,
                 ruleMode: el('ruleMode').value,
                 serviceCategory: el('serviceCategory').value,
+                mouUnitCategory: el('mouUnitCategory').value || 'general',
                 conscriptSalary: Number(el('conscriptSalary').value) || 0,
                 rankCoef: Number(el('rank').value),
                 tariffCategory: Number(el('tariffCategory').value),
                 experience: Math.max(0, Number(el('experience').value) || 0),
                 specialConditionCoef: Number(el('specialCondition').value),
                 qualificationGrade: el('qualification').value,
+                customNopsPercent: customNopsRaw === '' ? null : Number(customNopsRaw),
                 customPremiumPercent: customPremiumRaw === '' ? null : Number(customPremiumRaw),
                 allowScenarioFallback: el('useScenarioPremium').checked,
                 combatMonthlyRate: selectedCombatCategory,
@@ -1547,7 +2059,10 @@
                 params.experience,
                 params.customPremiumPercent,
                 params.rankCoef,
-                { allowScenarioFallback: params.allowScenarioFallback }
+                {
+                    allowScenarioFallback: params.allowScenarioFallback,
+                    mouUnitCategory: params.mouUnitCategory
+                }
             );
 
             const scenarioRow = el('scenarioToggleRow');
@@ -1597,10 +2112,24 @@
                 acts.push('Постанова КМУ від 28.02.2022 № 168');
             }
 
+            const nopsTypeLabels = {
+                minimum: 'мінімальний розмір',
+                fixed: 'фіксована ставка',
+                manual: 'вручну (наказ командира)'
+            };
+            const premTypeLabels = {
+                fixed: 'фіксована ставка',
+                manual: 'вручну (наказ командира)',
+                scenario: 'сценарна ставка'
+            };
+
             const lines = [
-                `Акти: ${acts.join('; ')}.`,
-                `Джерело премії: ${result.premiumSource || result.premiumPeriod}.`
+                `Акти: ${acts.join('; ')}.`
             ];
+            if (result.nopsSource) {
+                lines.push(`Джерело НОПС (${nopsTypeLabels[result.nopsRateType] || 'ставка'}): ${result.nopsSource}.`);
+            }
+            lines.push(`Джерело премії (${premTypeLabels[result.premiumRateType] || 'ставка'}): ${result.premiumSource || result.premiumPeriod}.`);
 
             if (result.serviceCategory === 'conscript') {
                 lines.push('Формула: ПО = введена сума; місячне ГЗ = ПО.');
@@ -1631,6 +2160,7 @@
 
         function calculateMouAllowance() {
             toggleMouCategoryFields();
+            syncUkDateFromDisplayInput('calcDate');
             const params = readMouParams();
             const check = ZsuCalculator.validateSingleDate(params.date);
             if (!check.valid) {
@@ -1666,13 +2196,14 @@
                 }
             }
 
-            el('mouResultsTitle').textContent = result.isManualPremium
+            const hasManualRate = Boolean(result.isManualPremium || result.isManualNops);
+            el('mouResultsTitle').textContent = hasManualRate
                 ? 'Розрахунок за введеними ставками'
                 : (result.isScenarioPremium ? 'Сценарний розрахунок' : 'Результати розрахунку');
 
             const banner = el('ruleBanner');
             banner.classList.toggle('warning', Boolean(result.isComparisonScenario || result.combatWarning || result.isScenarioPremium));
-            const statusText = result.isManualPremium
+            const statusText = hasManualRate
                 ? 'Розрахунок за введеними ставками'
                 : (result.isScenarioPremium ? 'Сценарний розрахунок' : 'Підтверджена ставка');
             let bannerHtml = `<strong>${ZsuCalculator.formatDisplayDate(result.date)}:</strong> база окладів ${formatNumber(result.base, 0)} грн · ${statusText}.`;
@@ -1742,13 +2273,14 @@
             el('yearsComparison').innerHTML = cards.join('');
             document.querySelectorAll('.year-item').forEach(item => {
                 item.addEventListener('click', function () {
-                    el('calcDate').value = this.getAttribute('data-date');
-                    calculateMouAllowance();
+                    setUkDateValue('calcDate', this.getAttribute('data-date'), true);
                 });
             });
         }
 
         function calculatePeriodAmount() {
+            syncUkDateFromDisplayInput('startDate');
+            syncUkDateFromDisplayInput('endDate');
             const params = readMouParams();
             const period = ZsuCalculator.calculatePeriod({
                 ...params,
@@ -1769,6 +2301,7 @@
                     <td>${ZsuCalculator.formatDisplayDate(seg.startDate)} – ${ZsuCalculator.formatDisplayDate(seg.endDate)}</td>
                     <td class="num">${seg.days} / ${seg.denominator}</td>
                     <td class="num">${formatNumber(seg.base, 0)} грн</td>
+                    <td class="num">${seg.nopsPercent !== undefined ? `${formatNumber(seg.nopsPercent, 1)}%` : '—'} / ${seg.premiumPercent !== undefined ? `${formatNumber(seg.premiumPercent, seg.premiumPercent % 1 === 0 ? 0 : 1)}%` : '—'}</td>
                     <td class="num">${formatNumber(seg.monthlyTotal, 2)} грн</td>
                     <td class="num"><strong>${formatNumber(seg.amount, 2)} грн</strong></td>
                 </tr>
@@ -1799,6 +2332,7 @@
                                 <th>Відрізок</th>
                                 <th class="num">Днів / міс.</th>
                                 <th class="num">База</th>
+                                <th class="num">НОПС / Премія</th>
                                 <th class="num">Місячне ГЗ</th>
                                 <th class="num">Сума</th>
                             </tr>
@@ -2504,6 +3038,10 @@
         }
 
         function populateMouSelects() {
+            el('mouUnitCategory').innerHTML = ZsuCalculator.MOU_UNIT_CATEGORIES.map((c, idx) =>
+                `<option value="${c.id}"${idx === 0 ? ' selected' : ''}>${c.label}</option>`
+            ).join('');
+
             el('rank').innerHTML = ZsuCalculator.RANK_OPTIONS.map(r =>
                 `<option value="${r.coef.toFixed(2)}"${r.code === 'lieutenant' ? ' selected' : ''}>${r.label} (${r.coef.toFixed(2)})</option>`
             ).join('');
@@ -2520,6 +3058,7 @@
             populateStructureSelect('');
             buildDkvsSubtabs();
             populateMouSelects();
+            initUkDatePickers();
 
             const urlParams = new URLSearchParams(window.location.search);
             activateRoute(urlParams.get('tab') || '', urlParams.get('subtab'), 'replace');
@@ -2545,8 +3084,8 @@
 
             document.querySelectorAll('.preset-btn').forEach(btn => {
                 btn.addEventListener('click', function () {
-                    el('startDate').value = this.getAttribute('data-start');
-                    el('endDate').value = this.getAttribute('data-end');
+                    setUkDateValue('startDate', this.getAttribute('data-start'), false);
+                    setUkDateValue('endDate', this.getAttribute('data-end'), false);
                     calculatePeriodAmount();
                 });
             });
@@ -2560,9 +3099,9 @@
                 });
             });
 
-            ['calcDate', 'ruleMode', 'serviceCategory', 'conscriptSalary', 'rank', 'tariffCategory', 'experience', 'specialCondition', 'qualification', 'customPremium', 'useScenarioPremium', 'combatDays', 'include70kReward'].forEach(id => {
+            ['calcDate', 'ruleMode', 'serviceCategory', 'mouUnitCategory', 'conscriptSalary', 'rank', 'tariffCategory', 'experience', 'specialCondition', 'qualification', 'customNops', 'customPremium', 'useScenarioPremium', 'combatDays', 'include70kReward'].forEach(id => {
                 el(id).addEventListener('change', calculateMouAllowance);
-                if (id === 'experience' || id === 'customPremium' || id === 'conscriptSalary') {
+                if (id === 'experience' || id === 'customPremium' || id === 'customNops' || id === 'conscriptSalary') {
                     el(id).addEventListener('input', calculateMouAllowance);
                 }
             });

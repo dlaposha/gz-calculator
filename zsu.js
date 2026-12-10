@@ -64,11 +64,61 @@
         { code: 'general', label: 'Генерал', coef: 1.00 }
     ];
 
-    // Правила щомісячної премії МОУ ведуться окремо від таблиць Мін’юсту (ДКВС).
+    // Правила щомісячної премії та НОПС МОУ ведуться окремо від таблиць Мін’юсту (ДКВС).
     // Звірено за оригіналами телеграм МОУ № 248/9240 (2019), № 248/291 (2020), № 248/612 (2021), № 248/269 (2022)
-    // та окремим дорученням МОУ від 01.02.2023 № 2683/з (Додатки 1 та 2).
+    // та окремих доручень МОУ від 01.02.2023 № 2683/з, від 16.01.2024 № 183/уд, від 06.01.2026 № 38/уд.
     const CONTRACT_SERVICE_CATEGORY_LABEL = 'Військовослужбовці ЗСУ за контрактом / призовом під час мобілізації (загальні частини, крім ССО, ДШВ, МП, плавскладу та окремих в/ч п. II)';
     const PREMIUM_CALCULATION_BASE_LABEL = 'Посадовий оклад (ПО)';
+    const NOPS_CALCULATION_BASE_LABEL = 'ПО + ОВЗ + НВР';
+
+    const MOU_UNIT_CATEGORIES = [
+        {
+            id: 'general',
+            label: 'Загальні частини (Додаток 1, п. I)',
+            description: 'В/ч поза винятками п. II Додатка 1, Додатка 2 та ССО (включно з офіцерами Командування ДШВ / ССО / А2022).'
+        },
+        {
+            id: 'dshv_marines_ships',
+            label: 'ДШВ, плавсклад, окремі в/ч та зовнішні екіпажі БпАК (Додаток 1, п. II)',
+            description: 'Підпорядковані Командуванню ДШВ, плавсклад ВМС, перелік в/ч п. II (у 2026 також БпАК); крім офіцерів Командувань.'
+        },
+        {
+            id: 'sso',
+            label: 'Сили спеціальних операцій — ССО (Додаток 3)',
+            description: 'Військовослужбовці ССО, крім офіцерів Командування ССО (для яких діє п. I Додатка 1).'
+        },
+        {
+            id: 'flight_officer',
+            label: 'Льотний склад — офіцери льотного екіпажу в/ч (Додаток 2)',
+            description: 'Допущені до польотів; НОПС фіксовано 100%, премія 780% (2024) / 1 015% (2026) — крім ОВУ, ВВНЗ, НУ.'
+        },
+        {
+            id: 'flight_other',
+            label: 'Льотний склад — інший льотний склад (Додаток 2)',
+            description: 'Допущені до польотів; НОПС фіксовано 100%, премія 650% (2024) / 845% (2026).'
+        }
+    ];
+
+    const SCALE_DSHV_2024_2026 = {
+        1: 650, 2: 646, 3: 641, 4: 631, 5: 624, 6: 613, 7: 600, 8: 589, 9: 580, 10: 573,
+        11: 563, 12: 553, 13: 541, 14: 526, 15: 518, 16: 504, 17: 496, 18: 487, 19: 481, 20: 471,
+        21: 464, 22: 454, 23: 445, 24: 440, 25: 428, 26: 420, 27: 410, 28: 405, 29: 395
+    }; // 30–60: 390
+
+    const SCALE_SSO_2024_2026 = [
+        { min: 1, max: 1, rate: 620, range: '1 тарифний розряд' },
+        { min: 2, max: 4, rate: 590, range: '2–4 тарифні розряди' },
+        { min: 5, max: 9, rate: 560, range: '5–9 тарифні розряди' },
+        { min: 10, max: 12, rate: 530, range: '10–12 тарифні розряди' },
+        { min: 13, max: 14, rate: 520, range: '13–14 тарифні розряди' },
+        { min: 15, max: 16, rate: 490, range: '15–16 тарифні розряди' },
+        { min: 17, max: 21, rate: 470, range: '17–21 тарифні розряди' },
+        { min: 22, max: 24, rate: 450, range: '22–24 тарифні розряди' },
+        { min: 25, max: 29, rate: 430, range: '25–29 тарифні розряди' },
+        { min: 30, max: 35, rate: 420, range: '30–35 тарифні розряди' },
+        { min: 36, max: 43, rate: 400, range: '36–43 тарифні розряди' },
+        { min: 44, max: 60, rate: 390, range: '44–60 тарифні розряди' }
+    ];
 
     const TELEGRAMS_2019_2022_BY_YEAR = {
         2019: {
@@ -164,6 +214,34 @@
                 16: 429, 17: 420, 18: 412, 19: 405, 20: 395
             },
             default21_60: 390
+        },
+        year2024: {
+            period: '01.01.2024 — 31.12.2024',
+            docNumber: '№ 183/уд від 16.01.2024',
+            nopsMinSource: 'Окреме доручення МОУ від 16.01.2024 № 183/уд, п. 1.1 (стор. 2) та Наказ МОУ від 07.06.2018 № 260, розд. VI',
+            sources: {
+                general: 'Окреме доручення МОУ від 16.01.2024 № 183/уд, п. 1.2, Додаток 1 (п. I, стор. 13)',
+                dshv_marines_ships: 'Окреме доручення МОУ від 16.01.2024 № 183/уд, п. 1.2, Додаток 1 (п. II, стор. 14)',
+                sso: 'Окреме доручення МОУ від 16.01.2024 № 183/уд, п. 1.2, Додаток 3 (стор. 19)',
+                flight_officer: 'Окреме доручення МОУ від 16.01.2024 № 183/уд, п. 1.3, Додаток 2, п. 4 пп. 1 (стор. 17)',
+                flight_other: 'Окреме доручення МОУ від 16.01.2024 № 183/уд, п. 1.3, Додаток 2, п. 4 пп. 2 (стор. 17)'
+            },
+            flightNopsSource: 'Окреме доручення МОУ від 16.01.2024 № 183/уд, Додаток 2, п. 4 (стор. 17)',
+            flightPremium: { officer: 780, other: 650 }
+        },
+        year2026: {
+            period: '01.01.2026 — 31.12.2026',
+            docNumber: '№ 38/уд від 06.01.2026',
+            nopsMinSource: 'Окреме доручення МОУ від 06.01.2026 № 38/уд, п. 1.1 (стор. 2) та Наказ МОУ від 07.06.2018 № 260, розд. VI',
+            sources: {
+                general: 'Окреме доручення МОУ від 06.01.2026 № 38/уд, п. 1.2, Додаток 1 (п. I, стор. 10)',
+                dshv_marines_ships: 'Окреме доручення МОУ від 06.01.2026 № 38/уд, п. 1.2, Додаток 1 (п. II, стор. 11–12)',
+                sso: 'Окреме доручення МОУ від 06.01.2026 № 38/уд, п. 1.2, Додаток 3 (стор. 17)',
+                flight_officer: 'Окреме доручення МОУ від 06.01.2026 № 38/уд, п. 1.3, Додаток 2, п. 3 пп. 1 (стор. 15)',
+                flight_other: 'Окреме доручення МОУ від 06.01.2026 № 38/уд, п. 1.3, Додаток 2, п. 3 пп. 2 (стор. 15)'
+            },
+            flightNopsSource: 'Окреме доручення МОУ від 06.01.2026 № 38/уд, Додаток 2, п. 3 (стор. 15)',
+            flightPremium: { officer: 1015, other: 845 }
         }
     };
 
@@ -171,6 +249,7 @@
         'Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень',
         'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'
     ];
+    const WEEKDAYS_UK = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
     function roundCents(value) {
         return Math.round((value + Number.EPSILON) * 100) / 100;
@@ -222,10 +301,67 @@
         };
     }
 
+    function parseDisplayDate(dateStr) {
+        if (typeof dateStr !== 'string') return null;
+        const trimmed = dateStr.trim();
+        const isoParsed = parseIsoDate(trimmed);
+        if (isoParsed) {
+            return { ...isoParsed, display: formatDisplayDate(isoParsed.iso) };
+        }
+        const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(trimmed);
+        if (!match) return null;
+        const day = Number(match[1]);
+        const month = Number(match[2]);
+        const year = Number(match[3]);
+        if (month < 1 || month > 12) return null;
+        const dim = daysInMonth(year, month);
+        if (day < 1 || day > dim) return null;
+        const iso = formatIsoDate(year, month, day);
+        return {
+            year,
+            month,
+            day,
+            iso,
+            display: formatDisplayDate(iso),
+            utcMs: Date.UTC(year, month - 1, day)
+        };
+    }
+
+    function buildCalendarMonthGrid(year, month) {
+        const y = Number(year);
+        const m = Number(month);
+        if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) {
+            return [];
+        }
+        const dim = daysInMonth(y, m);
+        // Понеділок = 0, Вівторок = 1, ..., Неділя = 6 (незалежно від локалі браузера).
+        const firstWeekdayMon = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+        const cells = [];
+        for (let i = 0; i < firstWeekdayMon; i++) {
+            cells.push(null);
+        }
+        for (let d = 1; d <= dim; d++) {
+            const iso = formatIsoDate(y, m, d);
+            const inRange = iso >= KMU_704_START_DATE && iso <= MAX_SUPPORTED_DATE;
+            cells.push({
+                day: d,
+                month: m,
+                year: y,
+                iso,
+                display: formatDisplayDate(iso),
+                disabled: !inRange
+            });
+        }
+        while (cells.length % 7 !== 0) {
+            cells.push(null);
+        }
+        return cells;
+    }
+
     function validateSingleDate(dateStr) {
         const parsed = parseIsoDate(dateStr);
         if (!parsed) {
-            return { valid: false, error: 'Вкажіть коректну календарну дату у форматі РРРР-ММ-ДД.' };
+            return { valid: false, error: 'Вкажіть коректну календарну дату у форматі ДД.ММ.РРРР.' };
         }
         if (parsed.iso < KMU_704_START_DATE || parsed.iso > MAX_SUPPORTED_DATE) {
             return {
@@ -324,11 +460,143 @@
         };
     }
 
+    function resolveGeneralScale2023_02Plus(tariff, exp) {
+        const rule2023 = MOU_PREMIUM_RULES.from2023_02;
+        const seniorityLabel = exp < 1 ? 'вислуга до 1 року' : 'вислуга понад 1 рік';
+        if (rule2023.split1_5[tariff]) {
+            const pair = rule2023.split1_5[tariff];
+            return {
+                percent: exp < 1 ? pair.less1year : pair.more1year,
+                tariffRange: '1–5 тарифні розряди (з поділом за вислугою)',
+                splitDesc: seniorityLabel
+            };
+        }
+        if (rule2023.flat6_20[tariff] !== undefined) {
+            return {
+                percent: rule2023.flat6_20[tariff],
+                tariffRange: '6–20 тарифні розряди (єдина колонка)',
+                splitDesc: 'єдина колонка незалежно від вислуги'
+            };
+        }
+        return {
+            percent: rule2023.default21_60,
+            tariffRange: '21–60 тарифні розряди (єдина колонка)',
+            splitDesc: 'єдина колонка незалежно від вислуги'
+        };
+    }
+
+    function resolveUnitException2024Or2026(yearRule, unitCategory, tariff, exp) {
+        const meta = MOU_UNIT_CATEGORIES.find(c => c.id === unitCategory) || MOU_UNIT_CATEGORIES[0];
+        if (unitCategory === 'dshv_marines_ships') {
+            const percent = tariff >= 30 ? 390 : SCALE_DSHV_2024_2026[tariff];
+            const tariffRange = tariff >= 30 ? '30–60 тарифні розряди' : `${tariff} розряд (Додаток 1, п. II)`;
+            return {
+                percent,
+                category: `${meta.label} (${yearRule.period})`,
+                tariffRange,
+                source: yearRule.sources.dshv_marines_ships,
+                splitDesc: 'єдина колонка незалежно від вислуги (примітка: для в/ч А0952 — коеф. 1,7)',
+                rateType: 'fixed'
+            };
+        }
+        if (unitCategory === 'sso') {
+            const band = SCALE_SSO_2024_2026.find(b => tariff >= b.min && tariff <= b.max) || SCALE_SSO_2024_2026[SCALE_SSO_2024_2026.length - 1];
+            return {
+                percent: band.rate,
+                category: `${meta.label} (${yearRule.period})`,
+                tariffRange: `${band.range} (Додаток 3)`,
+                source: yearRule.sources.sso,
+                splitDesc: 'єдина колонка незалежно від вислуги',
+                rateType: 'fixed'
+            };
+        }
+        if (unitCategory === 'flight_officer') {
+            return {
+                percent: yearRule.flightPremium.officer,
+                category: `${meta.label} (${yearRule.period})`,
+                tariffRange: 'Льотний екіпаж (офіцерський склад в/ч, крім ОВУ/ВВНЗ/НУ)',
+                source: yearRule.sources.flight_officer,
+                splitDesc: 'фіксована ставка Додатка 2 (за умови допуску та виконання польотів)',
+                rateType: 'fixed'
+            };
+        }
+        if (unitCategory === 'flight_other') {
+            return {
+                percent: yearRule.flightPremium.other,
+                category: `${meta.label} (${yearRule.period})`,
+                tariffRange: 'Інший льотний склад (крім офіцерів екіпажу в/ч)',
+                source: yearRule.sources.flight_other,
+                splitDesc: 'фіксована ставка Додатка 2 (за умови допуску та виконання польотів)',
+                rateType: 'fixed'
+            };
+        }
+        const gen = resolveGeneralScale2023_02Plus(tariff, exp);
+        return {
+            percent: gen.percent,
+            category: CONTRACT_SERVICE_CATEGORY_LABEL,
+            tariffRange: gen.tariffRange,
+            source: yearRule.sources.general,
+            splitDesc: gen.splitDesc,
+            rateType: 'fixed'
+        };
+    }
+
+    function resolveNopsRule(isoDate, specialConditionCoef = 1.0, customNopsPercent = null, options = {}) {
+        const parsed = parseIsoDate(isoDate);
+        const year = parsed ? parsed.year : Number(String(isoDate).slice(0, 4));
+        const unitCategory = (options && options.mouUnitCategory) || 'general';
+        const specialCoefNum = Number(specialConditionCoef) || 1.0;
+
+        if (customNopsPercent !== null && customNopsPercent !== '' && Number.isFinite(Number(customNopsPercent))) {
+            const pct = Math.max(0, Number(customNopsPercent));
+            return {
+                percent: pct,
+                rateType: 'manual',
+                isManual: true,
+                calculationBase: NOPS_CALCULATION_BASE_LABEL,
+                source: 'Введено вручну (індивідуальний розмір за наказом командира / довідкою)',
+                note: `Розрахунок за введеним відсотком НОПС (${pct}%).`
+            };
+        }
+
+        if ((year === 2024 || year === 2026) && (unitCategory === 'flight_officer' || unitCategory === 'flight_other')) {
+            const yearRule = year === 2024 ? MOU_PREMIUM_RULES.year2024 : MOU_PREMIUM_RULES.year2026;
+            return {
+                percent: 100,
+                rateType: 'fixed',
+                isManual: false,
+                calculationBase: NOPS_CALCULATION_BASE_LABEL,
+                source: yearRule.flightNopsSource,
+                note: 'Фіксований розмір НОПС 100% для льотного складу (за умови допуску та виконання польотів).'
+            };
+        }
+
+        const nopsPercent = Math.ceil(65 * specialCoefNum * 10 - 1e-9) / 10;
+        let source = 'Наказ МОУ від 07.06.2018 № 260, розд. VI (базовий мінімум 65% × коефіцієнт умов)';
+        if (year === 2024) {
+            source = `${MOU_PREMIUM_RULES.year2024.nopsMinSource} (п. 1.1: мін. 65%)`;
+        } else if (year === 2026) {
+            source = `${MOU_PREMIUM_RULES.year2026.nopsMinSource} (п. 1.1: мін. 65%)`;
+        }
+        return {
+            percent: nopsPercent,
+            rateType: specialCoefNum === 1 ? 'minimum' : 'fixed',
+            isManual: false,
+            calculationBase: NOPS_CALCULATION_BASE_LABEL,
+            source,
+            note: specialCoefNum === 1
+                ? 'Мінімальний гарантований розмір НОПС 65% (командир може встановити більший розмір у межах фонду — введіть вручну за потреби).'
+                : `Підвищений коефіцієнт умов (${specialCoefNum.toFixed(2)}) за розд. VI Наказу МОУ № 260.`
+        };
+    }
+
     function resolvePremiumRule(isoDate, tariffCategory, experience, customPremiumPercent = null, rankCoef = 0.64, options = {}) {
         const tariff = Number(tariffCategory);
         const exp = Number(experience) || 0;
         const allowScenarioFallback = Boolean(options && options.allowScenarioFallback);
+        const unitCategory = (options && options.mouUnitCategory) || 'general';
         const seniorityLabel = exp < 1 ? 'вислуга до 1 року' : 'вислуга понад 1 рік';
+        const unitMeta = MOU_UNIT_CATEGORIES.find(c => c.id === unitCategory) || MOU_UNIT_CATEGORIES[0];
 
         if (customPremiumPercent !== null && customPremiumPercent !== '' && Number.isFinite(Number(customPremiumPercent))) {
             const pct = Math.max(0, Number(customPremiumPercent));
@@ -337,15 +605,16 @@
                 missingComponents: [],
                 percent: pct,
                 coef: pct / 100,
-                source: 'Ручне введення користувача (відсоток із довідки / телеграми)',
+                rateType: 'manual',
+                source: 'Ручне введення користувача (відсоток із наказу командира / довідки)',
                 period: `За введеною датою (${formatDisplayDate(isoDate)})`,
-                category: CONTRACT_SERVICE_CATEGORY_LABEL,
+                category: unitCategory === 'general' ? CONTRACT_SERVICE_CATEGORY_LABEL : unitMeta.label,
                 tariffRange: `${tariff} тарифний розряд`,
                 calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
                 verificationStatus: 'manual',
                 isScenario: true,
                 isManual: true,
-                note: 'Розрахунок за введеною ставкою премії.'
+                note: 'Розрахунок за індивідуально введеною ставкою премії.'
             };
         }
 
@@ -353,6 +622,26 @@
         const year = parsed ? parsed.year : Number(String(isoDate).slice(0, 4));
 
         if (isoDate < '2023-01-01') {
+            if (unitCategory !== 'general') {
+                return {
+                    available: false,
+                    missingComponents: ['premium'],
+                    percent: null,
+                    coef: null,
+                    rateType: 'missing',
+                    source: `Окрема таблиця для категорії «${unitMeta.label}» за ${year} рік у калькулятор не завантажена`,
+                    period: `${year} рік`,
+                    category: unitMeta.label,
+                    tariffRange: `${tariff} тарифний розряд`,
+                    calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+                    verificationStatus: 'missing',
+                    isScenario: false,
+                    isManual: false,
+                    missingMessage: `Для категорії «${unitMeta.label}» у ${year} році таблиця п. II / Додатка 2 окремо не підключена (ставки загальних частин не переносяться). Введіть відому ставку премії вручну.`,
+                    note: `Потрібне ручне введення за п. II або Додатком 2 телеграми МОУ за ${year} рік.`
+                };
+            }
+
             const rule = MOU_PREMIUM_RULES.scale2019_2022;
             const pair = rule.byTariff[tariff] || rule.default23_60;
             const percent = exp < 1 ? pair.less1year : pair.more1year;
@@ -365,6 +654,7 @@
                     missingComponents: [],
                     percent,
                     coef: percent / 100,
+                    rateType: 'fixed',
                     source: telegram.source,
                     period: telegram.period,
                     category: rule.category,
@@ -383,6 +673,7 @@
                     missingComponents: ['premium'],
                     percent: null,
                     coef: null,
+                    rateType: 'missing',
                     scenarioCandidatePercent: percent,
                     scenarioCandidatePeriod: 'січень–грудень 2019',
                     source: rule.unverified2018Source,
@@ -403,6 +694,7 @@
                 missingComponents: [],
                 percent,
                 coef: percent / 100,
+                rateType: 'scenario',
                 scenarioCandidatePercent: percent,
                 scenarioCandidatePeriod: 'січень–грудень 2019',
                 source: rule.unverified2018Source,
@@ -418,6 +710,26 @@
         }
 
         if (isoDate < MOU_2683_START_DATE) {
+            if (unitCategory !== 'general') {
+                return {
+                    available: false,
+                    missingComponents: ['premium'],
+                    percent: null,
+                    coef: null,
+                    rateType: 'missing',
+                    source: 'Додаток 1 (п. II) / Додаток 3 до доручення МОУ від 01.02.2023 № 2683/з не підключено до автодовідника за 01.2023',
+                    period: MOU_PREMIUM_RULES.january2023.period,
+                    category: unitMeta.label,
+                    tariffRange: `${tariff} тарифний розряд`,
+                    calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+                    verificationStatus: 'missing',
+                    isScenario: false,
+                    isManual: false,
+                    missingMessage: `Для категорії «${unitMeta.label}» у січні 2023 року окрема таблиця не підключена. Введіть ставку премії вручну.`,
+                    note: 'Ставка загальних частин п. I на виняткові категорії не переноситься.'
+                };
+            }
+
             const ruleJan = MOU_PREMIUM_RULES.january2023;
             let percent;
             let tariffRange;
@@ -441,6 +753,7 @@
                 missingComponents: [],
                 percent,
                 coef: percent / 100,
+                rateType: 'fixed',
                 source: ruleJan.source,
                 period: ruleJan.period,
                 category: ruleJan.category,
@@ -453,80 +766,109 @@
             };
         }
 
-        const rule2023 = MOU_PREMIUM_RULES.from2023_02;
-        let percent;
-        let tariffRange;
-        let splitDesc;
-        if (rule2023.split1_5[tariff]) {
-            const pair = rule2023.split1_5[tariff];
-            percent = exp < 1 ? pair.less1year : pair.more1year;
-            tariffRange = '1–5 тарифні розряди (з поділом за вислугою)';
-            splitDesc = seniorityLabel;
-        } else if (rule2023.flat6_20[tariff] !== undefined) {
-            percent = rule2023.flat6_20[tariff];
-            tariffRange = '6–20 тарифні розряди (єдина колонка)';
-            splitDesc = 'єдина колонка незалежно від вислуги';
-        } else {
-            percent = rule2023.default21_60;
-            tariffRange = '21–60 тарифні розряди (єдина колонка)';
-            splitDesc = 'єдина колонка незалежно від вислуги';
-        }
-
         if (year === 2023) {
+            if (unitCategory !== 'general') {
+                return {
+                    available: false,
+                    missingComponents: ['premium'],
+                    percent: null,
+                    coef: null,
+                    rateType: 'missing',
+                    source: 'Додаток 2 (п. II) / Додатки 3–4 до доручення МОУ від 01.02.2023 № 2683/з для 02–12.2023 не підключено до автодовідника',
+                    period: MOU_PREMIUM_RULES.from2023_02.period,
+                    category: unitMeta.label,
+                    tariffRange: `${tariff} тарифний розряд`,
+                    calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+                    verificationStatus: 'missing',
+                    isScenario: false,
+                    isManual: false,
+                    missingMessage: `Для категорії «${unitMeta.label}» за лютий–грудень 2023 року окрема таблиця не підключена. Введіть ставку премії вручну.`,
+                    note: 'Ставка загальних частин п. I на виняткові категорії не переноситься.'
+                };
+            }
+
+            const rule2023 = MOU_PREMIUM_RULES.from2023_02;
+            const resolved2023 = resolveGeneralScale2023_02Plus(tariff, exp);
             return {
                 available: true,
                 missingComponents: [],
-                percent,
-                coef: percent / 100,
+                percent: resolved2023.percent,
+                coef: resolved2023.percent / 100,
+                rateType: 'fixed',
                 source: rule2023.confirmedSource,
                 period: rule2023.period,
                 category: rule2023.category,
-                tariffRange,
+                tariffRange: resolved2023.tariffRange,
                 calculationBase: rule2023.calculationBase,
                 verificationStatus: 'confirmed',
                 isScenario: false,
                 isManual: false,
-                note: `Підтверджено за Додатком 2 (п. I, стор. 12) до доручення МОУ № 2683/з для ${tariff} розряду (${splitDesc}).`
+                note: `Підтверджено за Додатком 2 (п. I, стор. 12) до доручення МОУ № 2683/з для ${tariff} розряду (${resolved2023.splitDesc}).`
             };
         }
 
+        if (year === 2024 || year === 2026) {
+            const yearRule = year === 2024 ? MOU_PREMIUM_RULES.year2024 : MOU_PREMIUM_RULES.year2026;
+            const resolvedYear = resolveUnitException2024Or2026(yearRule, unitCategory, tariff, exp);
+            return {
+                available: true,
+                missingComponents: [],
+                percent: resolvedYear.percent,
+                coef: resolvedYear.percent / 100,
+                rateType: resolvedYear.rateType,
+                source: resolvedYear.source,
+                period: yearRule.period,
+                category: resolvedYear.category,
+                tariffRange: resolvedYear.tariffRange,
+                calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+                verificationStatus: 'confirmed',
+                isScenario: false,
+                isManual: false,
+                note: `Підтверджено за ${yearRule.docNumber} для ${tariff} розряду (${resolvedYear.splitDesc}).`
+            };
+        }
+
+        // 2025 рік (та інші непідтверджені періоди): у № 38/уд згадані скасовані доручення 2025 р. № 156/уд та № 21160/з, але їх тексти відсутні в базі.
+        const scenarioCandidate = resolveUnitException2024Or2026(MOU_PREMIUM_RULES.year2024, unitCategory, tariff, exp);
         if (!allowScenarioFallback) {
             return {
                 available: false,
                 missingComponents: ['premium'],
                 percent: null,
                 coef: null,
-                scenarioCandidatePercent: percent,
-                scenarioCandidatePeriod: 'лютий–грудень 2023',
-                source: rule2023.unverified2024PlusSource,
-                period: `${year} рік (чинний документ МОУ за ${year} р. відсутній; у № 2683/з — ${rule2023.period})`,
-                category: rule2023.category,
-                tariffRange,
-                calculationBase: rule2023.calculationBase,
+                rateType: 'missing',
+                scenarioCandidatePercent: scenarioCandidate.percent,
+                scenarioCandidatePeriod: 'січень–грудень 2024 (№ 183/уд)',
+                source: `Документ МОУ на ${year} рік відсутній у джерелах (у п. 12 № 38/уд зазначено скасовані доручення від 09.01.2025 № 156/уд та від 22.05.2025 № 21160/з)`,
+                period: `${year} рік (тексти доручень за 2025 р. відсутні)`,
+                category: scenarioCandidate.category,
+                tariffRange: scenarioCandidate.tariffRange,
+                calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
                 verificationStatus: 'missing',
                 isScenario: false,
                 isManual: false,
-                missingMessage: `Для ${year} року немає даних про підтверджений розмір щомісячної премії (відсутній документ МОУ на ${year} рік). Введіть відому ставку вручну або увімкніть сценарний розрахунок.`,
-                note: `Для ${year} року документ МОУ відсутній; доступна сценарна ставка ${percent}% із періоду 01.02–31.12.2023 (${splitDesc}).`
+                missingMessage: `Для ${year} року немає підтвердженого документа МОУ (доручення № 156/уд від 09.01.2025 та № 21160/з від 22.05.2025 відсутні в базі). Введіть відому ставку вручну або увімкніть сценарний розрахунок.`,
+                note: `Для ${year} року документ МОУ відсутній; доступна сценарна ставка ${scenarioCandidate.percent}% із періоду 01.01–31.12.2024 (№ 183/уд).`
             };
         }
 
         return {
             available: true,
             missingComponents: [],
-            percent,
-            coef: percent / 100,
-            scenarioCandidatePercent: percent,
-            scenarioCandidatePeriod: 'лютий–грудень 2023',
-            source: rule2023.unverified2024PlusSource,
-            period: `${year} рік (чинний документ МОУ за ${year} р. відсутній; у № 2683/з — ${rule2023.period})`,
-            category: rule2023.category,
-            tariffRange,
-            calculationBase: rule2023.calculationBase,
+            percent: scenarioCandidate.percent,
+            coef: scenarioCandidate.percent / 100,
+            rateType: 'scenario',
+            scenarioCandidatePercent: scenarioCandidate.percent,
+            scenarioCandidatePeriod: 'січень–грудень 2024 (№ 183/уд)',
+            source: `Сценарна ставка з ${scenarioCandidate.source} (документ за ${year} р. відсутній)`,
+            period: `${year} рік (сценарно застосовано шкалу № 183/уд за 2024 рік)`,
+            category: scenarioCandidate.category,
+            tariffRange: scenarioCandidate.tariffRange,
+            calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
             verificationStatus: 'unverified',
             isScenario: true,
             isManual: false,
-            note: `Сценарно застосовано відсоток з Додатка 2 (п. I, стор. 12) доручення МОУ № 2683/з (${splitDesc}); дія на ${year} рік документом не підтверджена.`
+            note: `Сценарно застосовано ${scenarioCandidate.percent}% із доручення МОУ № 183/уд (2024 р.); дія на ${year} рік документом не підтверджена.`
         };
     }
 
@@ -543,11 +885,13 @@
             date,
             ruleMode = 'date_rules',
             serviceCategory = 'contract',
+            mouUnitCategory = 'general',
             rankCoef = 0.64,
             tariffCategory = 12,
             experience = 5,
             specialConditionCoef = 1.0,
             qualificationGrade = 'none',
+            customNopsPercent = null,
             customPremiumPercent = null,
             combatMonthlyRate = 0,
             combatDays = 0,
@@ -623,9 +967,10 @@
         const expPercent = getExperiencePercentage(experience);
         const nvr = roundCents((po + ovz) * expPercent);
 
-        // Розділ VI Наказу МОУ № 260: базові 65 % * коефіцієнт, заокруглення вгору до 1 знака після коми.
+        // НОПС: фіксовані 100% для льотного складу (2024/2026), ручне введення за наказом командира або розд. VI Наказу МОУ № 260 (мін. 65% * коефіцієнт).
         const specialCoefNum = Number(specialConditionCoef) || 1.0;
-        const nopsPercent = Math.ceil(65 * specialCoefNum * 10 - 1e-9) / 10;
+        const nopsRule = resolveNopsRule(date, specialCoefNum, customNopsPercent, { mouUnitCategory });
+        const nopsPercent = nopsRule.percent;
         const nops = roundCents((po + ovz + nvr) * (nopsPercent / 100));
 
         const premiumInfo = resolvePremiumRule(
@@ -634,7 +979,7 @@
             experience,
             customPremiumPercent,
             rankCoef,
-            { allowScenarioFallback }
+            { allowScenarioFallback, mouUnitCategory }
         );
 
         if (!premiumInfo.available) {
@@ -644,6 +989,7 @@
                 month,
                 daysInMonth: dim,
                 serviceCategory,
+                mouUnitCategory,
                 base: baseRule.base,
                 ruleCode: baseRule.ruleCode,
                 ruleLabel: baseRule.ruleLabel,
@@ -653,14 +999,20 @@
                 missingComponents: premiumInfo.missingComponents,
                 missingMessage: premiumInfo.missingMessage,
                 scenarioCandidatePercent: premiumInfo.scenarioCandidatePercent,
+                scenarioCandidatePeriod: premiumInfo.scenarioCandidatePeriod,
                 po,
                 ovz,
                 expPercent,
                 nvr,
                 nopsPercent,
+                nopsRateType: nopsRule.rateType,
+                nopsSource: nopsRule.source,
+                nopsNote: nopsRule.note,
+                isManualNops: nopsRule.isManual,
                 nops,
                 premiumPercent: null,
                 premiumCoef: null,
+                premiumRateType: premiumInfo.rateType,
                 premium: null,
                 premiumSource: premiumInfo.source,
                 premiumPeriod: premiumInfo.period,
@@ -718,6 +1070,7 @@
             month,
             daysInMonth: dim,
             serviceCategory,
+            mouUnitCategory,
             base: baseRule.base,
             ruleCode: baseRule.ruleCode,
             ruleLabel: baseRule.ruleLabel,
@@ -728,9 +1081,14 @@
             expPercent,
             nvr,
             nopsPercent,
+            nopsRateType: nopsRule.rateType,
+            nopsSource: nopsRule.source,
+            nopsNote: nopsRule.note,
+            isManualNops: nopsRule.isManual,
             nops,
             premiumPercent: premiumInfo.percent,
             premiumCoef: premiumInfo.coef,
+            premiumRateType: premiumInfo.rateType,
             premium,
             premiumSource: premiumInfo.source,
             premiumPeriod: premiumInfo.period,
@@ -870,10 +1228,16 @@
                     ovz: monthlyCalc.ovz,
                     nvr: monthlyCalc.nvr,
                     nops: monthlyCalc.nops,
+                    nopsPercent: monthlyCalc.nopsPercent,
+                    nopsRateType: monthlyCalc.nopsRateType,
+                    nopsSource: monthlyCalc.nopsSource,
                     premium: monthlyCalc.premium,
                     premiumPercent: monthlyCalc.premiumPercent,
+                    premiumRateType: monthlyCalc.premiumRateType,
+                    premiumSource: monthlyCalc.premiumSource,
                     premiumVerificationStatus: monthlyCalc.premiumVerificationStatus,
                     isScenarioPremium: monthlyCalc.isScenarioPremium,
+                    mouUnitCategory: monthlyCalc.mouUnitCategory,
                     qualificationAmount: monthlyCalc.qualificationAmount,
                     combatPayments: segmentCombatAmount
                 });
@@ -915,17 +1279,22 @@
         PMPO_BY_YEAR,
         TARIFF_COEFFICIENTS,
         RANK_OPTIONS,
+        MOU_UNIT_CATEGORIES,
         MOU_PREMIUM_RULES,
         MONTH_NAMES_UK,
+        WEEKDAYS_UK,
         roundCents,
         roundTo10,
         daysInMonth,
         parseIsoDate,
+        parseDisplayDate,
+        buildCalendarMonthGrid,
         formatDisplayDate,
         validateSingleDate,
         validateDateRange,
         getExperiencePercentage,
         resolveBaseRule,
+        resolveNopsRule,
         resolvePremiumRule,
         resolveQualificationPercent,
         calculateForDate,
