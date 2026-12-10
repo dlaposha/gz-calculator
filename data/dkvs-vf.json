@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "agency": "dkvs",
+  "institutionGroup": "vf",
+  "groupLabel": "Воєнізовані формування",
+  "institutionName": "Територіальні (міжрегіональні) воєнізовані формування ДКВС України",
+  "bases": {
+    "special": "Посадовий оклад з урахуванням окладу за спеціальним званням та надбавки за вислугу років (колонка 3)",
+    "premium": "Посадовий оклад (колонка 4)",
+    "salaryBase": "Оклади розраховані з розміру 1 762 грн за п. 4 постанови КМУ № 704 (примітка до таблиці)"
+  },
+  "categories": {
+    "joint": {
+      "label": "Рядовий і начальницький склад",
+      "documentScope": "Середні фактично виплачені ставки територіальних (міжрегіональних) воєнізованих формувань ДКВС України",
+      "positions": [
+        {
+          "id": "unit_commander",
+          "title": "Командир підрозділу"
+        },
+        {
+          "id": "deputy_unit_commander",
+          "title": "Заступник командира підрозділу"
+        },
+        {
+          "id": "platoon_commander",
+          "title": "Командир взводу"
+        },
+        {
+          "id": "senior_specialists",
+          "title": "Старші: інспектор, інструктор, інженер"
+        },
+        {
+          "id": "feldsher",
+          "title": "Фельдшер"
+        },
+        {
+          "id": "assault_group_member",
+          "title": "Боєць штурмової групи (взводу)"
+        }
+      ],
+      "periods": {
+        "2024-01": {
+          "label": "Січень 2024",
+          "source": {
+            "document": "VF_01.2024.pdf",
+            "page": 1
+          },
+          "rates": {
+            "unit_commander": {
+              "special": 47.3,
+              "premium": 302.8
+            },
+            "deputy_unit_commander": {
+              "special": 49.9,
+              "premium": 195.9
+            },
+            "platoon_commander": {
+              "special": 46.9,
+              "premium": 290.4
+            },
+            "senior_specialists": {
+              "special": 47,
+              "premium": 185.5
+            },
+            "feldsher": {
+              "special": 50.2,
+              "premium": 134
+            },
+            "assault_group_member": {
+              "special": 50,
+              "premium": 265
+            }
+          }
+        },
+        "2025-01": {
+          "label": "Січень 2025",
+          "source": {
+            "document": "VF_01.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "unit_commander": {
+              "special": 50,
+              "premium": 371.2
+            },
+            "deputy_unit_commander": {
+              "special": 49.9,
+              "premium": 259.6
+            },
+            "platoon_commander": {
+              "special": 50.1,
+              "premium": 325.9
+            },
+            "senior_specialists": {
+              "special": 50,
+              "premium": 271.2
+            },
+            "feldsher": {
+              "special": 50,
+              "premium": 205.3
+            },
+            "assault_group_member": {
+              "special": 50,
+              "premium": 320
+            }
+          }
+        },
+        "2025-06": {
+          "label": "Червень 2025",
+          "source": {
+            "document": "VF_06.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "unit_commander": {
+              "special": 50,
+              "premium": 381.2
+            },
+            "deputy_unit_commander": {
+              "special": 50,
+              "premium": 329.2
+            },
+            "platoon_commander": {
+              "special": 49.9,
+              "premium": 250.7
+            },
+            "senior_specialists": {
+              "special": 50,
+              "premium": 281.1
+            },
+            "feldsher": {
+              "special": 50,
+              "premium": 205.3
+            },
+            "assault_group_member": {
+              "special": 50,
+              "premium": 328.2
+            }
+          }
+        },
+        "2026-01": {
+          "label": "Січень 2026",
+          "source": {
+            "document": "VF_01.2026.pdf",
+            "page": 1
+          },
+          "rates": {
+            "unit_commander": {
+              "special": 50.1,
+              "premium": 368.5
+            },
+            "deputy_unit_commander": {
+              "special": 50,
+              "premium": 322.8
+            },
+            "platoon_commander": {
+              "special": 50.1,
+              "premium": 254.1
+            },
+            "senior_specialists": {
+              "special": 50,
+              "premium": 287.7
+            },
+            "feldsher": {
+              "special": 50,
+              "premium": 207.9
+            },
+            "assault_group_member": {
+              "special": 50,
+              "premium": 343.4
+            }
+          }
+        }
+      }
+    }
+  }
+}

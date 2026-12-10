@@ -358,17 +358,17 @@
             id: 'vf',
             tabLabel: 'Воєнізовані формування',
             fullName: 'Воєнізовані формування Державної кримінально-виконавчої служби України',
-            status: 'manual_only',
-            dataFile: null,
-            defaultCategory: null,
+            status: 'ready',
+            dataFile: 'dkvs-vf.json',
+            defaultCategory: 'joint',
             hasVerifiedFormula: true,
             capApplies: true,
-            capScope: UVP_SIZO_CAP_SCOPE,
+            capScope: 'Межа 50% надбавки за особливості проходження служби за п. 1 гл. 5 розд. II Порядку № 925/5.',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
-                'Необхідні таблиці для підключення: VF_01.2024–01.2026.pdf, VF_2019.pdf, Воєнізовані формування_2018.pdf, Лист Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26'
+                'VF_01.2024.pdf, VF_01.2025.pdf, VF_06.2025.pdf та VF_01.2026.pdf (стор. 1; ставки в data/dkvs-vf.json)'
             ],
-            methodologyNote: 'Формулу Порядку № 925/5 та бази нарахування перевірено. Автоматичні табличні ставки ще не перенесені в JSON — доступний розрахунок за введеними ставками.'
+            methodologyNote: 'Середні фактично виплачені ставки за січень 2024, січень і червень 2025 та січень 2026 року (24 записи).'
         },
         {
             id: 'probation',
@@ -901,6 +901,7 @@
             registerGroupData(require('./data/dkvs-uvp-sizo.json'));
             registerGroupData(require('./data/dkvs-gd.json'));
             registerGroupData(require('./data/dkvs-academy.json'));
+            registerGroupData(require('./data/dkvs-vf.json'));
             registerPublicRatesData(require('./data/public-rates.json'));
             registerNpuSalariesData(require('./data/npu-salaries.json'));
         } catch (err) {

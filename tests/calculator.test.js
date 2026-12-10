@@ -523,7 +523,7 @@ test('UVP and SIZO Chief Engineer 2025-01 -> 29 842 UAH, 0% valid premium vs mis
     assert.equal(juniorEntry.publishedSpecialRate, 45.3);
     assert.equal(juniorEntry.premiumRate, 188.4);
 
-    for (const subId of ['vf', 'probation', 'training']) {
+    for (const subId of ['probation', 'training']) {
         const res = Dkvs.checkRatesAvailability('dkvs', '2026-01', null, null, subId);
         assert.equal(res.available, false);
         assert.deepEqual(res.missingComponents, ['special', 'premium']);
@@ -534,7 +534,7 @@ test('loadGroupData reports concise Ukrainian error when JSON fetch fails', asyn
     const origFetch = globalThis.fetch;
     try {
         globalThis.fetch = async () => ({ ok: false, status: 404 });
-        const failed = await Dkvs.loadGroupData('vf', './data');
+        const failed = await Dkvs.loadGroupData('probation', './data');
         assert.equal(failed.ok, false);
         assert.ok(failed.error.includes('файлу довідника'));
 
@@ -811,7 +811,7 @@ test('DKVS period lookup: dataset quick periods, custom other month exact JSON m
     const uvpSeniorPeriods = Dkvs.getGroupPeriods('uvp_sizo', 'senior_middle');
     assert.deepEqual(uvpSeniorPeriods.map(p => p.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
 
-    assert.deepEqual(Dkvs.getGroupPeriods('vf'), []);
+    assert.deepEqual(Dkvs.getGroupPeriods('probation'), []);
     assert.equal(Dkvs.hasTableForPeriod('dept_mru', 'joint', '2025-01'), true);
     assert.equal(Dkvs.hasTableForPeriod('dept_mru', 'joint', '2025-03'), false);
 
@@ -873,7 +873,7 @@ test('DKVS period lookup: dataset quick periods, custom other month exact JSON m
     assert.equal(mar25Scenario.appliedSpecialRate, 50);
     assert.equal(mar25Scenario.premiumRate, 263.2);
 
-    // Підвкладки без таблиць (наприклад, Воєнізовані формування) підтримують ручне введення для підтверджених періодів (>= 2018-03)
+    // Підвкладки без таблиць (наприклад, Центр пробації) підтримують ручне введення для підтверджених періодів (>= 2018-03)
     const academyManual = Dkvs.resolveDkvsRates({
         institutionGroup: 'academy',
         periodId: '2025-03',
@@ -1200,4 +1200,22 @@ test('DKVS Academy resolves each personnel category and keeps missing rows empty
         personnelCategory: 'junior_enlisted'
     });
     assert.equal(unavailable.available, false);
+});
+
+test('DKVS paramilitary rates preserve the published and applied January 2024 feldsher allowance', () => {
+    const institutionGroup = 'vf';
+    const personnelCategory = 'joint';
+    const periods = Dkvs.getGroupPeriods(institutionGroup, personnelCategory);
+    assert.deepEqual(periods.map(period => period.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
+    for (const period of periods) {
+        const positions = Dkvs.getGroupPositionsForPeriod(institutionGroup, personnelCategory, period.id);
+        assert.equal(positions.filter(position => position.hasRate).length, 6);
+    }
+    const feldsher = Dkvs.resolveDkvsRates({
+        institutionGroup, personnelCategory, periodId: '2024-01', positionId: 'feldsher'
+    });
+    assert.equal(feldsher.available, true);
+    assert.equal(feldsher.publishedSpecialRate, 50.2);
+    assert.equal(feldsher.appliedSpecialRate, 50);
+    assert.equal(feldsher.premiumRate, 134);
 });
