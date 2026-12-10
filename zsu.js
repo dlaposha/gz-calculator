@@ -90,12 +90,12 @@
         {
             id: 'flight_officer',
             label: 'Льотний склад — офіцери льотного екіпажу в/ч (Додаток 2)',
-            description: 'Допущені до польотів; НОПС фіксовано 100%, премія 780% (2024) / 1 015% (2026) — крім ОВУ, ВВНЗ, НУ.'
+            description: 'Допущені до польотів; НОПС фіксовано 100%, премія 780% (2024) / 1 015% (2026); у 2025 — ручне введення/сценарій (крім ОВУ, ВВНЗ, НУ).'
         },
         {
             id: 'flight_other',
             label: 'Льотний склад — інший льотний склад (Додаток 2)',
-            description: 'Допущені до польотів; НОПС фіксовано 100%, премія 650% (2024) / 845% (2026).'
+            description: 'Допущені до польотів; НОПС фіксовано 100%, премія 650% (2024) / 845% (2026); у 2025 — ручне введення/сценарій.'
         }
     ];
 
@@ -228,6 +228,19 @@
             },
             flightNopsSource: 'Окреме доручення МОУ від 16.01.2024 № 183/уд, Додаток 2, п. 4 (стор. 17)',
             flightPremium: { officer: 780, other: 650 }
+        },
+        year2025: {
+            period: '01.01.2025 — 31.12.2025',
+            docNumber: '№ 156/уд від 09.01.2025',
+            nopsMinSource: 'Рішення МОУ від 09.01.2025 № 156/уд; Офіційний довідник МОУ (dovidnik-gz.pdf, 07.2025, стор. 2, 12) та Наказ МОУ від 07.06.2018 № 260, розд. VI',
+            flightNopsSource: 'Офіційний довідник МОУ (dovidnik-gz.pdf, 07.2025, стор. 20; ПКМУ № 704, Наказ МОУ № 260)',
+            post21160Date: '2025-05-22',
+            post21160Note: 'Примітка: текст окремого доручення МОУ від 22.05.2025 № 21160/з відсутній у відкритому доступі; базові таблиці 1–3 підтверджені офіційним довідником МОУ від 07.2025 (dovidnik-gz.pdf), а точкові винятки в/ч за потреби вводяться вручну.',
+            sources: {
+                general: 'Рішення МОУ від 09.01.2025 № 156/уд; Офіційний довідник МОУ (dovidnik-gz.pdf, 07.2025, Таблиця 1, стор. 22–23)',
+                dshv_marines_ships: 'Рішення МОУ від 09.01.2025 № 156/уд; Офіційний довідник МОУ (dovidnik-gz.pdf, 07.2025, Таблиця 2, стор. 24–25)',
+                sso: 'Рішення МОУ від 09.01.2025 № 156/уд; Офіційний довідник МОУ (dovidnik-gz.pdf, 07.2025, Таблиця 3, стор. 26)'
+            }
         },
         year2026: {
             period: '01.01.2026 — 31.12.2026',
@@ -559,8 +572,10 @@
             };
         }
 
-        if ((year === 2024 || year === 2026) && (unitCategory === 'flight_officer' || unitCategory === 'flight_other')) {
-            const yearRule = year === 2024 ? MOU_PREMIUM_RULES.year2024 : MOU_PREMIUM_RULES.year2026;
+        if ((year === 2024 || year === 2025 || year === 2026) && (unitCategory === 'flight_officer' || unitCategory === 'flight_other')) {
+            const yearRule = year === 2024
+                ? MOU_PREMIUM_RULES.year2024
+                : (year === 2025 ? MOU_PREMIUM_RULES.year2025 : MOU_PREMIUM_RULES.year2026);
             return {
                 percent: 100,
                 rateType: 'fixed',
@@ -575,6 +590,8 @@
         let source = 'Наказ МОУ від 07.06.2018 № 260, розд. VI (базовий мінімум 65% × коефіцієнт умов)';
         if (year === 2024) {
             source = `${MOU_PREMIUM_RULES.year2024.nopsMinSource} (п. 1.1: мін. 65%)`;
+        } else if (year === 2025) {
+            source = `${MOU_PREMIUM_RULES.year2025.nopsMinSource} (мін. 65%)`;
         } else if (year === 2026) {
             source = `${MOU_PREMIUM_RULES.year2026.nopsMinSource} (п. 1.1: мін. 65%)`;
         }
@@ -828,7 +845,75 @@
             };
         }
 
-        // 2025 рік (та інші непідтверджені періоди): у № 38/уд згадані скасовані доручення 2025 р. № 156/уд та № 21160/з, але їх тексти відсутні в базі.
+        if (year === 2025) {
+            const rule2025 = MOU_PREMIUM_RULES.year2025;
+            if (unitCategory === 'general' || unitCategory === 'dshv_marines_ships' || unitCategory === 'sso') {
+                const resolved2025 = resolveUnitException2024Or2026(rule2025, unitCategory, tariff, exp);
+                const extra21160 = isoDate >= rule2025.post21160Date ? ` ${rule2025.post21160Note}` : '';
+                return {
+                    available: true,
+                    missingComponents: [],
+                    percent: resolved2025.percent,
+                    coef: resolved2025.percent / 100,
+                    rateType: resolved2025.rateType,
+                    source: resolved2025.source,
+                    period: rule2025.period,
+                    category: resolved2025.category,
+                    tariffRange: resolved2025.tariffRange,
+                    calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+                    verificationStatus: 'confirmed',
+                    isScenario: false,
+                    isManual: false,
+                    note: `Підтверджено за ${rule2025.docNumber} (офіційний довідник МОУ 07.2025) для ${tariff} розряду (${resolved2025.splitDesc}).${extra21160}`
+                };
+            }
+
+            // Льотний склад у 2025 р.: таблиця Додатка 2 відсутня у dovidnik-gz.pdf, PDF посилання повернуло 404, текст № 21160/з від 22.05.2025 не знайдено.
+            const scenarioCandidate = resolveUnitException2024Or2026(MOU_PREMIUM_RULES.year2026, unitCategory, tariff, exp);
+            const scenarioPeriodLabel = 'січень–грудень 2026 (№ 38/уд; у 2024 р. — 780%/650%)';
+            if (!allowScenarioFallback) {
+                return {
+                    available: false,
+                    missingComponents: ['premium'],
+                    percent: null,
+                    coef: null,
+                    rateType: 'missing',
+                    scenarioCandidatePercent: scenarioCandidate.percent,
+                    scenarioCandidatePeriod: scenarioPeriodLabel,
+                    source: 'Додаток 2 № 156/уд від 09.01.2025 (прямий PDF — 404; у dovidnik-gz.pdf таблиці премії льотного складу немає) та доручення № 21160/з від 22.05.2025 не підтверджені',
+                    period: '01.01.2025 — 31.12.2025 (ставка льотного складу потребує ручного введення)',
+                    category: scenarioCandidate.category,
+                    tariffRange: scenarioCandidate.tariffRange,
+                    calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+                    verificationStatus: 'missing',
+                    isScenario: false,
+                    isManual: false,
+                    missingMessage: 'Для льотного складу у 2025 році ставка премії не підтверджена прямим PDF (посилання на Додаток 2 № 156/уд повернуло 404, у dovidnik-gz.pdf таблиці немає, а текст № 21160/з від 22.05.2025 відсутній). Введіть відому ставку вручну або увімкніть сценарний розрахунок.',
+                    note: `Для льотного складу 2025 р. первинна таблиця відсутня; доступна сценарна ставка ${scenarioCandidate.percent}% (№ 38/уд).`
+                };
+            }
+
+            return {
+                available: true,
+                missingComponents: [],
+                percent: scenarioCandidate.percent,
+                coef: scenarioCandidate.percent / 100,
+                rateType: 'scenario',
+                scenarioCandidatePercent: scenarioCandidate.percent,
+                scenarioCandidatePeriod: scenarioPeriodLabel,
+                source: `Сценарна ставка з ${scenarioCandidate.source} (первинний Додаток 2 за 2025 р. недоступний)`,
+                period: '2025 рік (сценарно застосовано шкалу № 38/уд за 2026 рік)',
+                category: scenarioCandidate.category,
+                tariffRange: scenarioCandidate.tariffRange,
+                calculationBase: PREMIUM_CALCULATION_BASE_LABEL,
+                verificationStatus: 'unverified',
+                isScenario: true,
+                isManual: false,
+                note: `Сценарно застосовано ${scenarioCandidate.percent}% із доручення МОУ № 38/уд (2026 р.); дата переходу 780%/650% → 1 015%/845% у 2025 р. прямим PDF не підтверджена.`
+            };
+        }
+
+        // Інші непідтверджені періоди поза межами підтверджених документів МОУ
         const scenarioCandidate = resolveUnitException2024Or2026(MOU_PREMIUM_RULES.year2024, unitCategory, tariff, exp);
         if (!allowScenarioFallback) {
             return {

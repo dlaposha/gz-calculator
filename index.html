@@ -2130,6 +2130,9 @@
                 lines.push(`Джерело НОПС (${nopsTypeLabels[result.nopsRateType] || 'ставка'}): ${result.nopsSource}.`);
             }
             lines.push(`Джерело премії (${premTypeLabels[result.premiumRateType] || 'ставка'}): ${result.premiumSource || result.premiumPeriod}.`);
+            if (result.premiumNote && result.premiumNote.includes('21160/з')) {
+                lines.push(result.premiumNote);
+            }
 
             if (result.serviceCategory === 'conscript') {
                 lines.push('Формула: ПО = введена сума; місячне ГЗ = ПО.');
