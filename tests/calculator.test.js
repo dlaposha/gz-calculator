@@ -1232,3 +1232,109 @@ test('Probation uses the March 2019 table and does not auto-apply it to another 
     assert.equal(rates.premiumRate, 55.6);
     assert.equal(Dkvs.resolveDkvsRates({ ...selection, periodId: '2019-04' }).available, false);
 });
+
+test('Probation covers verified 2018-03 and 2020-2022 tables while preserving missing rows and manual fallback', () => {
+    const periods = Dkvs.getGroupPeriods('probation', 'joint');
+    assert.deepEqual(
+        periods.map(period => period.id),
+        ['2018-03', '2019-03', '2020-01', '2021-01', '2022-01']
+    );
+
+    const mar18Dept = Dkvs.resolveDkvsRates({
+        institutionGroup: 'probation',
+        personnelCategory: 'joint',
+        periodId: '2018-03',
+        positionId: 'department_head'
+    });
+    assert.equal(mar18Dept.available, true);
+    assert.equal(mar18Dept.publishedSpecialRate, 7.8);
+    assert.equal(mar18Dept.premiumRate, 69.4);
+
+    for (const missingId of ['branch_head', 'deputy_branch_head']) {
+        const missing18 = Dkvs.resolveDkvsRates({
+            institutionGroup: 'probation',
+            personnelCategory: 'joint',
+            periodId: '2018-03',
+            positionId: missingId
+        });
+        assert.equal(missing18.available, false);
+        assert.equal(missing18.mode, 'missing');
+        assert.deepEqual(missing18.missingComponents, ['special', 'premium']);
+    }
+
+    const jan20Branch = Dkvs.resolveDkvsRates({
+        institutionGroup: 'probation',
+        personnelCategory: 'joint',
+        periodId: '2020-01',
+        positionId: 'branch_head'
+    });
+    assert.equal(jan20Branch.publishedSpecialRate, 36.3);
+    assert.equal(jan20Branch.premiumRate, 43.1);
+
+    const jan20DeptSector = Dkvs.resolveDkvsRates({
+        institutionGroup: 'probation',
+        personnelCategory: 'joint',
+        periodId: '2020-01',
+        positionId: 'department_sector_head'
+    });
+    assert.equal(jan20DeptSector.publishedSpecialRate, 7.1);
+    assert.equal(jan20DeptSector.premiumRate, 20);
+
+    const jan21Branch = Dkvs.resolveDkvsRates({
+        institutionGroup: 'probation',
+        personnelCategory: 'joint',
+        periodId: '2021-01',
+        positionId: 'branch_head'
+    });
+    assert.equal(jan21Branch.publishedSpecialRate, 36.2);
+    assert.equal(jan21Branch.premiumRate, 65.6);
+    assert.equal(
+        Dkvs.resolveDkvsRates({
+            institutionGroup: 'probation',
+            personnelCategory: 'joint',
+            periodId: '2021-01',
+            positionId: 'department_sector_head'
+        }).available,
+        false
+    );
+
+    const jan22Branch = Dkvs.resolveDkvsRates({
+        institutionGroup: 'probation',
+        personnelCategory: 'joint',
+        periodId: '2022-01',
+        positionId: 'branch_head'
+    });
+    assert.equal(jan22Branch.publishedSpecialRate, 37.2);
+    assert.equal(jan22Branch.premiumRate, 108.6);
+
+    const jan22Senior = Dkvs.resolveDkvsRates({
+        institutionGroup: 'probation',
+        personnelCategory: 'joint',
+        periodId: '2022-01',
+        positionId: 'senior_inspector'
+    });
+    assert.equal(jan22Senior.publishedSpecialRate, 30.1);
+    assert.equal(jan22Senior.premiumRate, 20);
+    assert.equal(
+        Dkvs.resolveDkvsRates({
+            institutionGroup: 'probation',
+            personnelCategory: 'joint',
+            periodId: '2022-01',
+            positionId: 'department_sector_head'
+        }).available,
+        false
+    );
+
+    const apr19Manual = Dkvs.resolveDkvsRates({
+        institutionGroup: 'probation',
+        personnelCategory: 'joint',
+        periodId: '2019-04',
+        positionId: 'branch_head',
+        manualSpecialRate: 25,
+        manualPremiumRate: 40
+    });
+    assert.equal(apr19Manual.available, true);
+    assert.equal(apr19Manual.mode, 'manual');
+    assert.equal(apr19Manual.appliedSpecialRate, 25);
+    assert.equal(apr19Manual.premiumRate, 40);
+});
