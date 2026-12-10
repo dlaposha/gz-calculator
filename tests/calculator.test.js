@@ -1152,8 +1152,19 @@ test('ZSU 2025 rules (No. 156/ud + dovidnik-gz.pdf): 12th/21st tariffs, DSHV & S
     assert.equal(split24_25.valid, true);
     assert.equal(split24_25.totalDays, 12);
     assert.equal(split24_25.segments.length, 2);
+    assert.equal(split24_25.totalAmount, 10665.99);
     assert.ok(split24_25.segments[0].premiumSource.includes('183/уд'));
     assert.ok(split24_25.segments[1].premiumSource.includes('156/уд'));
+
+    // Видимі назви груп та підказки не містять посилань на пункти й додатки
+    assert.deepEqual(
+        Zsu.MOU_UNIT_CATEGORIES.map(c => c.id),
+        ['general', 'dshv_marines_ships', 'sso', 'flight_officer', 'flight_other']
+    );
+    for (const cat of Zsu.MOU_UNIT_CATEGORIES) {
+        assert.equal(/Додаток|\bп\./u.test(cat.label), false);
+        assert.equal(/Додаток|\bп\./u.test(cat.description), false);
+    }
 
     const split25_26 = Zsu.calculatePeriod({
         startDate: '2025-12-25',
