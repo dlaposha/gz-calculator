@@ -1347,3 +1347,23 @@ test('DKVS training tables keep the two institution groups separate', () => {
         ...selection, periodId: '2019-04', personnelCategory: 'training_centres_commanding'
     }).available, false);
 });
+
+test('DKVS training March 2018 preserves zero rates and the absent driver row', () => {
+    const institutionGroup = 'training';
+    const periodId = '2018-03';
+    const school = 'schools_junior_enlisted';
+    const centre = 'training_centres_commanding';
+    for (const [category, count] of [[school, 9], [centre, 17]]) {
+        assert.deepEqual(Dkvs.getGroupPeriods(institutionGroup, category).map(period => period.id), ['2018-03', '2019-03']);
+        const positions = Dkvs.getGroupPositionsForPeriod(institutionGroup, category, periodId);
+        assert.equal(positions.filter(position => position.hasRate).length, count);
+    }
+    const resolve = (personnelCategory, positionId) => Dkvs.resolveDkvsRates({
+        institutionGroup, periodId, personnelCategory, positionId
+    });
+    assert.equal(resolve(school, 'position_1').publishedSpecialRate, 0);
+    assert.equal(resolve(school, 'position_1').premiumRate, 50.3);
+    assert.equal(resolve(school, 'position_10').available, false);
+    assert.equal(resolve(centre, 'position_1').publishedSpecialRate, 16.8);
+    assert.equal(resolve(centre, 'position_1').premiumRate, 21.7);
+});

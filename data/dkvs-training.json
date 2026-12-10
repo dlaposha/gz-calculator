@@ -55,6 +55,52 @@
         }
       ],
       "periods": {
+        "2018-03": {
+          "label": "Березень 2018",
+          "source": {
+            "document": "Навч.заклади_ряд.і_молодш._2018.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 0,
+              "premium": 50.3
+            },
+            "position_2": {
+              "special": 0,
+              "premium": 50
+            },
+            "position_3": {
+              "special": 11.4,
+              "premium": 13
+            },
+            "position_4": {
+              "special": 0,
+              "premium": 48.4
+            },
+            "position_5": {
+              "special": 0,
+              "premium": 16.1
+            },
+            "position_6": {
+              "special": 0,
+              "premium": 13.6
+            },
+            "position_7": {
+              "special": 0,
+              "premium": 89.3
+            },
+            "position_8": {
+              "special": 0,
+              "premium": 58.6
+            },
+            "position_9": {
+              "special": 0,
+              "premium": 45
+            },
+            "position_10": null
+          }
+        },
         "2019-03": {
           "label": "Березень 2019",
           "source": {
@@ -180,6 +226,83 @@
         }
       ],
       "periods": {
+        "2018-03": {
+          "label": "Березень 2018",
+          "source": {
+            "document": "Центри_підв.кваліф._2018.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 16.8,
+              "premium": 21.7
+            },
+            "position_2": {
+              "special": 0,
+              "premium": 22.7
+            },
+            "position_3": {
+              "special": 6.2,
+              "premium": 20.5
+            },
+            "position_4": {
+              "special": 30.2,
+              "premium": 10.3
+            },
+            "position_5": {
+              "special": 0,
+              "premium": 15.2
+            },
+            "position_6": {
+              "special": 0,
+              "premium": 22.2
+            },
+            "position_7": {
+              "special": 12.6,
+              "premium": 12.3
+            },
+            "position_8": {
+              "special": 11.2,
+              "premium": 13.3
+            },
+            "position_9": {
+              "special": 10.1,
+              "premium": 11.7
+            },
+            "position_10": {
+              "special": 15.5,
+              "premium": 10.2
+            },
+            "position_11": {
+              "special": 11.1,
+              "premium": 13
+            },
+            "position_12": {
+              "special": 0,
+              "premium": 10
+            },
+            "position_13": {
+              "special": 8.7,
+              "premium": 12
+            },
+            "position_14": {
+              "special": 2,
+              "premium": 5.3
+            },
+            "position_15": {
+              "special": 0,
+              "premium": 9
+            },
+            "position_16": {
+              "special": 11.2,
+              "premium": 11.8
+            },
+            "position_17": {
+              "special": 0,
+              "premium": 10
+            }
+          }
+        },
         "2019-03": {
           "label": "Березень 2019",
           "source": {
