@@ -523,18 +523,14 @@ test('UVP and SIZO Chief Engineer 2025-01 -> 29 842 UAH, 0% valid premium vs mis
     assert.equal(juniorEntry.publishedSpecialRate, 45.3);
     assert.equal(juniorEntry.premiumRate, 188.4);
 
-    for (const subId of ['training']) {
-        const res = Dkvs.checkRatesAvailability('dkvs', '2026-01', null, null, subId);
-        assert.equal(res.available, false);
-        assert.deepEqual(res.missingComponents, ['special', 'premium']);
-    }
+
 });
 
 test('loadGroupData reports concise Ukrainian error when JSON fetch fails', async () => {
     const origFetch = globalThis.fetch;
     try {
         globalThis.fetch = async () => ({ ok: false, status: 404 });
-        const failed = await Dkvs.loadGroupData('training', './data');
+        const failed = await Dkvs.loadGroupData('unknown', './data');
         assert.equal(failed.ok, false);
         assert.ok(failed.error.includes('файлу довідника'));
 
@@ -811,7 +807,7 @@ test('DKVS period lookup: dataset quick periods, custom other month exact JSON m
     const uvpSeniorPeriods = Dkvs.getGroupPeriods('uvp_sizo', 'senior_middle');
     assert.deepEqual(uvpSeniorPeriods.map(p => p.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
 
-    assert.deepEqual(Dkvs.getGroupPeriods('training'), []);
+    assert.deepEqual(Dkvs.getGroupPeriods('unknown'), []);
     assert.equal(Dkvs.hasTableForPeriod('dept_mru', 'joint', '2025-01'), true);
     assert.equal(Dkvs.hasTableForPeriod('dept_mru', 'joint', '2025-03'), false);
 
@@ -873,7 +869,7 @@ test('DKVS period lookup: dataset quick periods, custom other month exact JSON m
     assert.equal(mar25Scenario.appliedSpecialRate, 50);
     assert.equal(mar25Scenario.premiumRate, 263.2);
 
-    // Підвкладки без таблиць (наприклад, навчальні заклади та центри) підтримують ручне введення для підтверджених періодів (>= 2018-03)
+    // Місяці без таблиць підтримують ручне введення для підтверджених періодів (>= 2018-03)
     const academyManual = Dkvs.resolveDkvsRates({
         institutionGroup: 'academy',
         periodId: '2025-03',
@@ -1337,4 +1333,17 @@ test('Probation covers verified 2018-03 and 2020-2022 tables while preserving mi
     assert.equal(apr19Manual.mode, 'manual');
     assert.equal(apr19Manual.appliedSpecialRate, 25);
     assert.equal(apr19Manual.premiumRate, 40);
+});
+
+test('DKVS training tables keep the two institution groups separate', () => {
+    const selection = { institutionGroup: 'training', periodId: '2019-03', positionId: 'position_1' };
+    const school = Dkvs.resolveDkvsRates({ ...selection, personnelCategory: 'schools_junior_enlisted' });
+    const centre = Dkvs.resolveDkvsRates({ ...selection, personnelCategory: 'training_centres_commanding' });
+    assert.equal(school.publishedSpecialRate, 20.2);
+    assert.equal(school.premiumRate, 52.3);
+    assert.equal(centre.publishedSpecialRate, 50);
+    assert.equal(centre.premiumRate, 79.9);
+    assert.equal(Dkvs.resolveDkvsRates({
+        ...selection, periodId: '2019-04', personnelCategory: 'training_centres_commanding'
+    }).available, false);
 });

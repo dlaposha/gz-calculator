@@ -391,18 +391,18 @@
             id: 'training',
             tabLabel: 'Навчальні заклади та центри',
             fullName: 'Навчальні заклади ДКВС та центри підвищення кваліфікації',
-            status: 'manual_only',
-            dataFile: null,
-            defaultCategory: null,
+            status: 'ready',
+            dataFile: 'dkvs-training.json',
+            defaultCategory: 'schools_junior_enlisted',
             hasVerifiedFormula: true,
             capApplies: true,
-            capScope: UVP_SIZO_CAP_SCOPE,
+            capScope: 'Межа 50% надбавки за особливості проходження служби за п. 1 гл. 5 розд. II Порядку № 925/5.',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
                 'Лист Мін’юсту від 01.06.2026 № 79806/16.3.2/11-26',
-                'Необхідні таблиці для підключення: NavchalniZaklady (RiMNC).pdf, Навч.заклади_ряд.і_молодш._2018.pdf, Центри_підв.кваліф._2018.pdf, Centr_2019.pdf, Лист на навч.заклади'
+                'NavchalniZaklady (RiMNC).pdf та Centr_2019.pdf (стор. 1; ставки в data/dkvs-training.json)'
             ],
-            methodologyNote: 'Формулу Порядку № 925/5 та бази нарахування перевірено. Автоматичні табличні ставки ще не перенесені в JSON — доступний розрахунок за введеними ставками.'
+            methodologyNote: 'Середні фактично виплачені ставки за березень 2019 року для двох окремих груп (27 записів). Для інших місяців доступне ручне введення.'
         }
     ];
 
@@ -903,6 +903,7 @@
             registerGroupData(require('./data/dkvs-academy.json'));
             registerGroupData(require('./data/dkvs-vf.json'));
             registerGroupData(require('./data/dkvs-probation.json'));
+            registerGroupData(require('./data/dkvs-training.json'));
             registerPublicRatesData(require('./data/public-rates.json'));
             registerNpuSalariesData(require('./data/npu-salaries.json'));
         } catch (err) {

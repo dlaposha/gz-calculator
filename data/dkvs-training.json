@@ -1,0 +1,263 @@
+{
+  "schemaVersion": 1,
+  "agency": "dkvs",
+  "institutionGroup": "training",
+  "groupLabel": "Навчальні заклади та центри",
+  "institutionName": "Навчальні заклади ДКВС та центри підвищення кваліфікації",
+  "bases": {
+    "special": "Посадовий оклад з урахуванням окладу за спеціальним званням та надбавки за вислугу років (колонка 3)",
+    "premium": "Посадовий оклад (колонка 4)"
+  },
+  "categories": {
+    "schools_junior_enlisted": {
+      "label": "Навчальні заклади · рядовий і молодший начальницький склад",
+      "documentScope": "Навчальні заклади · рядовий і молодший начальницький склад",
+      "positions": [
+        {
+          "id": "position_1",
+          "title": "Старшина центру, курсу"
+        },
+        {
+          "id": "position_2",
+          "title": "Начальник: гаража, складу озброєння, складу - збройовий майстер"
+        },
+        {
+          "id": "position_3",
+          "title": "Помічник чергового"
+        },
+        {
+          "id": "position_4",
+          "title": "Технік-доглядач"
+        },
+        {
+          "id": "position_5",
+          "title": "Молодший інспектор усіх найменувань"
+        },
+        {
+          "id": "position_6",
+          "title": "Контролер контрольно-пропускного пункту"
+        },
+        {
+          "id": "position_7",
+          "title": "Музикант, артист 2 категорії"
+        },
+        {
+          "id": "position_8",
+          "title": "Музикант, артист 1 категорії"
+        },
+        {
+          "id": "position_9",
+          "title": "Музикант, артист вищої категорії"
+        },
+        {
+          "id": "position_10",
+          "title": "Водій-співробітник, водій-інструктор 3 класу"
+        }
+      ],
+      "periods": {
+        "2019-03": {
+          "label": "Березень 2019",
+          "source": {
+            "document": "NavchalniZaklady (RiMNC).pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 20.2,
+              "premium": 52.3
+            },
+            "position_2": {
+              "special": 20,
+              "premium": 18.8
+            },
+            "position_3": {
+              "special": 16.9,
+              "premium": 25.6
+            },
+            "position_4": {
+              "special": 20.4,
+              "premium": 23.3
+            },
+            "position_5": {
+              "special": 16,
+              "premium": 41.2
+            },
+            "position_6": {
+              "special": 15,
+              "premium": 33.3
+            },
+            "position_7": {
+              "special": 19.5,
+              "premium": 46.4
+            },
+            "position_8": {
+              "special": 20.4,
+              "premium": 20.7
+            },
+            "position_9": {
+              "special": 20.2,
+              "premium": 20
+            },
+            "position_10": {
+              "special": 20.5,
+              "premium": 100
+            }
+          }
+        }
+      }
+    },
+    "training_centres_commanding": {
+      "label": "Центри підвищення кваліфікації · начальницький склад",
+      "documentScope": "Центри підвищення кваліфікації · начальницький склад",
+      "positions": [
+        {
+          "id": "position_1",
+          "title": "Начальник Центру"
+        },
+        {
+          "id": "position_2",
+          "title": "Перший заступник начальника Центру"
+        },
+        {
+          "id": "position_3",
+          "title": "Заступник начальника Центру"
+        },
+        {
+          "id": "position_4",
+          "title": "Начальник: відділу, чергової частини"
+        },
+        {
+          "id": "position_5",
+          "title": "Заступник начальника відділу"
+        },
+        {
+          "id": "position_6",
+          "title": "Головний бухгалтер - начальник сектору"
+        },
+        {
+          "id": "position_7",
+          "title": "Начальник циклу"
+        },
+        {
+          "id": "position_8",
+          "title": "Начальник курсу"
+        },
+        {
+          "id": "position_9",
+          "title": "Заступник начальника курсу"
+        },
+        {
+          "id": "position_10",
+          "title": "Старший викладач-методист"
+        },
+        {
+          "id": "position_11",
+          "title": "Старший викладач"
+        },
+        {
+          "id": "position_12",
+          "title": "Викладач-методист усіх найменувань"
+        },
+        {
+          "id": "position_13",
+          "title": "Викладач"
+        },
+        {
+          "id": "position_14",
+          "title": "Старші: інспектор (усіх найменувань), психолог;"
+        },
+        {
+          "id": "position_15",
+          "title": "Начальник служби озброєння - начальник полігона"
+        },
+        {
+          "id": "position_16",
+          "title": "Інспектор (усіх найменувань), психолог"
+        },
+        {
+          "id": "position_17",
+          "title": "Лікарі усіх найменувань"
+        }
+      ],
+      "periods": {
+        "2019-03": {
+          "label": "Березень 2019",
+          "source": {
+            "document": "Centr_2019.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 50,
+              "premium": 79.9
+            },
+            "position_2": {
+              "special": 50,
+              "premium": 79.9
+            },
+            "position_3": {
+              "special": 43.9,
+              "premium": 93.9
+            },
+            "position_4": {
+              "special": 20.2,
+              "premium": 10.3
+            },
+            "position_5": {
+              "special": 27.6,
+              "premium": 32.1
+            },
+            "position_6": {
+              "special": 50,
+              "premium": 82.2
+            },
+            "position_7": {
+              "special": 26.7,
+              "premium": 32.6
+            },
+            "position_8": {
+              "special": 26.7,
+              "premium": 27
+            },
+            "position_9": {
+              "special": 23.7,
+              "premium": 22.9
+            },
+            "position_10": {
+              "special": 19.9,
+              "premium": 32.5
+            },
+            "position_11": {
+              "special": 23.9,
+              "premium": 20
+            },
+            "position_12": {
+              "special": 20,
+              "premium": 40
+            },
+            "position_13": {
+              "special": 23.7,
+              "premium": 21.4
+            },
+            "position_14": {
+              "special": 28.4,
+              "premium": 31.5
+            },
+            "position_15": {
+              "special": 20,
+              "premium": 45
+            },
+            "position_16": {
+              "special": 17.8,
+              "premium": 23.2
+            },
+            "position_17": {
+              "special": 20,
+              "premium": 40
+            }
+          }
+        }
+      }
+    }
+  }
+}
