@@ -1,0 +1,820 @@
+{
+  "schemaVersion": 1,
+  "agency": "dkvs",
+  "institutionGroup": "academy",
+  "groupLabel": "Пенітенціарна академія",
+  "institutionName": "Пенітенціарна академія України",
+  "coveringLetter": "Лист Мін’юсту від 01.06.2026 № 79806/16.3.2/11-26 (додаток на 8 арк.)",
+  "bases": {
+    "special": "Посадовий оклад з урахуванням окладу за спеціальним званням та надбавки за вислугу років (колонка 3)",
+    "premium": "Посадовий оклад (колонка 4)",
+    "salaryBase": "Оклади розраховані з розміру 1 762 грн за п. 4 постанови КМУ № 704 (примітка до таблиці)"
+  },
+  "categories": {
+    "commanding": {
+      "label": "Начальницький склад",
+      "documentScope": "Середні фактично виплачені ставки. Начальницький склад Пенітенціарної академії України",
+      "positions": [
+        {
+          "id": "position_1",
+          "title": "Проректор академії",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_2",
+          "title": "Начальник центру, факультету",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_3",
+          "title": "Заступник начальника факультету",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_4",
+          "title": "Начальник режимно-стройової служби",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_5",
+          "title": "Начальник кафедри",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_6",
+          "title": "Заступник начальника кафедри",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_7",
+          "title": "Професор, головний науковий співробітник",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_8",
+          "title": "Начальник навчального відділу",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_9",
+          "title": "Заступник начальника навчального відділу",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_10",
+          "title": "Начальник: відділу, ад'юнктури (аспірантури)",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_11",
+          "title": "Заступник начальника відділу, ад'юнктури (аспірантури)",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_12",
+          "title": "Помічник ректора",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_13",
+          "title": "Доцент",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_14",
+          "title": "Старший викладач, старший науковий співробітник",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_15",
+          "title": "Начальник сектору",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_16",
+          "title": "Викладач",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_17",
+          "title": "Начальник курсу",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_18",
+          "title": "Заступник начальника курсу",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_19",
+          "title": "Методист",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_20",
+          "title": "Молодший науковий співробітник",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_21",
+          "title": "Начальник: навчального полігону, групи озброєння",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_22",
+          "title": "Старші: інспектор (усіх найменувань), інженер (усіх найменувань), психолог, юрисконсульт",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_23",
+          "title": "Начальник: клубу, кабінету",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_24",
+          "title": "Диригент оркестру",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_25",
+          "title": "Інспектор (усіх найменувань), інженер (усіх найменувань), юрисконсульт, психолог",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_26",
+          "title": "Заступник директора Інституту",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_27",
+          "title": "Заступник декана",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_28",
+          "title": "Інструктор",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_29",
+          "title": "Ректор академії",
+          "roleGroup": "Начальницький склад"
+        },
+        {
+          "id": "position_30",
+          "title": "Заступник декана (начальника) факультету",
+          "roleGroup": "Начальницький склад"
+        }
+      ],
+      "periods": {
+        "2024-01": {
+          "label": "Січень 2024",
+          "source": {
+            "document": "Academy_01.2024.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 50,
+              "premium": 360
+            },
+            "position_2": {
+              "special": 40,
+              "premium": 180
+            },
+            "position_3": {
+              "special": 50,
+              "premium": 250
+            },
+            "position_4": {
+              "special": 40,
+              "premium": 130
+            },
+            "position_5": {
+              "special": 35,
+              "premium": 184.3
+            },
+            "position_6": {
+              "special": 30,
+              "premium": 120
+            },
+            "position_7": {
+              "special": 30,
+              "premium": 190
+            },
+            "position_8": {
+              "special": 50,
+              "premium": 150
+            },
+            "position_9": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_10": {
+              "special": 47.4,
+              "premium": 150
+            },
+            "position_11": {
+              "special": 40,
+              "premium": 159
+            },
+            "position_12": {
+              "special": 29.9,
+              "premium": 360
+            },
+            "position_13": {
+              "special": 30,
+              "premium": 117.3
+            },
+            "position_14": {
+              "special": 30,
+              "premium": 106.1
+            },
+            "position_15": {
+              "special": 38,
+              "premium": 177
+            },
+            "position_16": {
+              "special": 30,
+              "premium": 120
+            },
+            "position_17": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_18": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_19": {
+              "special": 30,
+              "premium": 127.5
+            },
+            "position_20": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_21": {
+              "special": 35,
+              "premium": 150
+            },
+            "position_22": {
+              "special": 34.2,
+              "premium": 146.7
+            },
+            "position_23": {
+              "special": 30,
+              "premium": 113.3
+            },
+            "position_24": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_25": {
+              "special": 30,
+              "premium": 136
+            },
+            "position_26": {
+              "special": 50,
+              "premium": 153.3
+            },
+            "position_27": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_28": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_29": null,
+            "position_30": null
+          }
+        },
+        "2025-01": {
+          "label": "Січень 2025",
+          "source": {
+            "document": "Academy_01.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 50,
+              "premium": 493.8
+            },
+            "position_2": {
+              "special": 50,
+              "premium": 390
+            },
+            "position_3": {
+              "special": 50,
+              "premium": 300
+            },
+            "position_4": {
+              "special": 40,
+              "premium": 190
+            },
+            "position_5": {
+              "special": 35,
+              "premium": 211.7
+            },
+            "position_6": {
+              "special": 30,
+              "premium": 180
+            },
+            "position_7": {
+              "special": 30,
+              "premium": 180
+            },
+            "position_8": {
+              "special": 50,
+              "premium": 300
+            },
+            "position_9": {
+              "special": 30,
+              "premium": 180
+            },
+            "position_10": {
+              "special": 48.1,
+              "premium": 201.3
+            },
+            "position_11": {
+              "special": 35,
+              "premium": 180
+            },
+            "position_12": {
+              "special": 40,
+              "premium": 215
+            },
+            "position_13": {
+              "special": 30,
+              "premium": 185
+            },
+            "position_14": {
+              "special": 30,
+              "premium": 174
+            },
+            "position_15": {
+              "special": 37.5,
+              "premium": 180
+            },
+            "position_16": {
+              "special": 30,
+              "premium": 170
+            },
+            "position_17": {
+              "special": 30,
+              "premium": 170
+            },
+            "position_18": {
+              "special": 30,
+              "premium": 170
+            },
+            "position_19": {
+              "special": 32,
+              "premium": 179
+            },
+            "position_20": {
+              "special": 30,
+              "premium": 180
+            },
+            "position_21": {
+              "special": 35,
+              "premium": 190
+            },
+            "position_22": {
+              "special": 35.6,
+              "premium": 173
+            },
+            "position_23": {
+              "special": 30,
+              "premium": 168
+            },
+            "position_24": null,
+            "position_25": {
+              "special": 30,
+              "premium": 179.4
+            },
+            "position_26": {
+              "special": 50,
+              "premium": 210
+            },
+            "position_27": {
+              "special": 30,
+              "premium": 180
+            },
+            "position_28": {
+              "special": 30,
+              "premium": 200
+            },
+            "position_29": {
+              "special": 50,
+              "premium": 700
+            },
+            "position_30": null
+          }
+        },
+        "2025-06": {
+          "label": "Червень 2025",
+          "source": {
+            "document": "Academy_06.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 50,
+              "premium": 640
+            },
+            "position_2": {
+              "special": 50,
+              "premium": 263.3
+            },
+            "position_3": null,
+            "position_4": {
+              "special": 40,
+              "premium": 210
+            },
+            "position_5": {
+              "special": 35,
+              "premium": 220
+            },
+            "position_6": null,
+            "position_7": {
+              "special": 42.5,
+              "premium": 160
+            },
+            "position_8": {
+              "special": 50,
+              "premium": 300
+            },
+            "position_9": {
+              "special": 30,
+              "premium": 180
+            },
+            "position_10": {
+              "special": 49,
+              "premium": 270
+            },
+            "position_11": {
+              "special": 43.3,
+              "premium": 206.7
+            },
+            "position_12": {
+              "special": 30,
+              "premium": 185
+            },
+            "position_13": {
+              "special": 30,
+              "premium": 205
+            },
+            "position_14": {
+              "special": 30,
+              "premium": 210
+            },
+            "position_15": {
+              "special": 40,
+              "premium": 248
+            },
+            "position_16": {
+              "special": 30,
+              "premium": 230
+            },
+            "position_17": {
+              "special": 30,
+              "premium": 202.5
+            },
+            "position_18": {
+              "special": 30,
+              "premium": 173.3
+            },
+            "position_19": {
+              "special": 34,
+              "premium": 180
+            },
+            "position_20": {
+              "special": 30,
+              "premium": 182.5
+            },
+            "position_21": {
+              "special": 35,
+              "premium": 210
+            },
+            "position_22": {
+              "special": 38.8,
+              "premium": 189.6
+            },
+            "position_23": {
+              "special": 30,
+              "premium": 165
+            },
+            "position_24": null,
+            "position_25": {
+              "special": 32.7,
+              "premium": 192.3
+            },
+            "position_26": {
+              "special": 50,
+              "premium": 345
+            },
+            "position_27": null,
+            "position_28": {
+              "special": 30,
+              "premium": 216.7
+            },
+            "position_29": {
+              "special": 50,
+              "premium": 720
+            },
+            "position_30": {
+              "special": 50,
+              "premium": 400
+            }
+          }
+        },
+        "2026-01": {
+          "label": "Січень 2026",
+          "source": {
+            "document": "Academy_01.2026.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 50,
+              "premium": 700
+            },
+            "position_2": {
+              "special": 50,
+              "premium": 335
+            },
+            "position_3": {
+              "special": 50,
+              "premium": 140
+            },
+            "position_4": {
+              "special": 40,
+              "premium": 180
+            },
+            "position_5": {
+              "special": 44,
+              "premium": 140
+            },
+            "position_6": null,
+            "position_7": {
+              "special": 50,
+              "premium": 140
+            },
+            "position_8": {
+              "special": 50,
+              "premium": 320
+            },
+            "position_9": {
+              "special": 30,
+              "premium": 160
+            },
+            "position_10": {
+              "special": 48.9,
+              "premium": 211.4
+            },
+            "position_11": {
+              "special": 40,
+              "premium": 180
+            },
+            "position_12": {
+              "special": 40,
+              "premium": 140
+            },
+            "position_13": {
+              "special": 30,
+              "premium": 147.8
+            },
+            "position_14": {
+              "special": 34.2,
+              "premium": 151.6
+            },
+            "position_15": {
+              "special": 43.3,
+              "premium": 163.3
+            },
+            "position_16": {
+              "special": 30,
+              "premium": 143.3
+            },
+            "position_17": {
+              "special": 30,
+              "premium": 133.3
+            },
+            "position_18": {
+              "special": 30,
+              "premium": 176.7
+            },
+            "position_19": {
+              "special": 36.4,
+              "premium": 142.5
+            },
+            "position_20": {
+              "special": 30,
+              "premium": 140
+            },
+            "position_21": {
+              "special": 30,
+              "premium": 160
+            },
+            "position_22": {
+              "special": 38.5,
+              "premium": 140
+            },
+            "position_23": {
+              "special": 30,
+              "premium": 138
+            },
+            "position_24": null,
+            "position_25": {
+              "special": 35.3,
+              "premium": 139.5
+            },
+            "position_26": {
+              "special": 50,
+              "premium": 362.5
+            },
+            "position_27": null,
+            "position_28": {
+              "special": 30,
+              "premium": 140
+            },
+            "position_29": {
+              "special": 50,
+              "premium": 725
+            },
+            "position_30": null
+          }
+        }
+      }
+    },
+    "junior_enlisted": {
+      "label": "Рядовий і молодший начальницький склад",
+      "documentScope": "Середні фактично виплачені ставки. Рядовий і молодший начальницький склад Пенітенціарної академії України",
+      "positions": [
+        {
+          "id": "position_1",
+          "title": "Старшина центру, курсу",
+          "roleGroup": "Рядовий і молодший начальницький склад"
+        },
+        {
+          "id": "position_2",
+          "title": "Начальник: гаража, складу озброєння, складу - збройовий майстер",
+          "roleGroup": "Рядовий і молодший начальницький склад"
+        },
+        {
+          "id": "position_3",
+          "title": "Помічник чергового",
+          "roleGroup": "Рядовий і молодший начальницький склад"
+        },
+        {
+          "id": "position_4",
+          "title": "Технік-доглядач",
+          "roleGroup": "Рядовий і молодший начальницький склад"
+        },
+        {
+          "id": "position_5",
+          "title": "Музикант, артист 2 категорії",
+          "roleGroup": "Рядовий і молодший начальницький склад"
+        },
+        {
+          "id": "position_6",
+          "title": "Музикант, артист 1 категорії",
+          "roleGroup": "Рядовий і молодший начальницький склад"
+        },
+        {
+          "id": "position_7",
+          "title": "Водій-співробітник, водій-інструктор 3 класу",
+          "roleGroup": "Рядовий і молодший начальницький склад"
+        }
+      ],
+      "periods": {
+        "2024-01": {
+          "label": "Січень 2024",
+          "source": {
+            "document": "Academy_mol_01.2024.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_2": {
+              "special": 30,
+              "premium": 330
+            },
+            "position_3": {
+              "special": 30,
+              "premium": 148
+            },
+            "position_4": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_5": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_6": {
+              "special": 30,
+              "premium": 150
+            },
+            "position_7": {
+              "special": 50,
+              "premium": 230
+            }
+          }
+        },
+        "2025-01": {
+          "label": "Січень 2025",
+          "source": {
+            "document": "Academy_mol_01.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 30,
+              "premium": 175
+            },
+            "position_2": {
+              "special": 30,
+              "premium": 180
+            },
+            "position_3": {
+              "special": 30,
+              "premium": 181.5
+            },
+            "position_4": {
+              "special": 30,
+              "premium": 180
+            },
+            "position_5": null,
+            "position_6": null,
+            "position_7": {
+              "special": 50,
+              "premium": 180
+            }
+          }
+        },
+        "2025-06": {
+          "label": "Червень 2025",
+          "source": {
+            "document": "Academy_mol_06.2025.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 30,
+              "premium": 250
+            },
+            "position_2": {
+              "special": 30,
+              "premium": 180
+            },
+            "position_3": {
+              "special": 30,
+              "premium": 200.5
+            },
+            "position_4": {
+              "special": 30,
+              "premium": 220
+            },
+            "position_5": null,
+            "position_6": null,
+            "position_7": null
+          }
+        },
+        "2026-01": {
+          "label": "Січень 2026",
+          "source": {
+            "document": "Academy_mol_01.2026.pdf",
+            "page": 1
+          },
+          "rates": {
+            "position_1": {
+              "special": 30,
+              "premium": 166.7
+            },
+            "position_2": {
+              "special": 30,
+              "premium": 240
+            },
+            "position_3": {
+              "special": 30,
+              "premium": 151.4
+            },
+            "position_4": {
+              "special": 30,
+              "premium": 140
+            },
+            "position_5": null,
+            "position_6": null,
+            "position_7": null
+          }
+        }
+      }
+    }
+  }
+}

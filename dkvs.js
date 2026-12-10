@@ -324,18 +324,18 @@
             id: 'academy',
             tabLabel: 'Пенітенціарна академія',
             fullName: 'Пенітенціарна академія України',
-            status: 'manual_only',
-            dataFile: null,
-            defaultCategory: null,
+            status: 'ready',
+            dataFile: 'dkvs-academy.json',
+            defaultCategory: 'commanding',
             hasVerifiedFormula: true,
             capApplies: true,
-            capScope: UVP_SIZO_CAP_SCOPE,
+            capScope: 'Межа 50% надбавки за особливості проходження служби за п. 1 гл. 5 розд. II Порядку № 925/5.',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
                 'Лист Мін’юсту від 01.06.2026 № 79806/16.3.2/11-26',
-                'Необхідні таблиці для підключення: Academy_01.2024–01.2026.pdf, Academy_mol_01.2024–01.2026.pdf, Академія_2018.pdf, Akademia_2019.pdf, Лист 27057 від 06.03.23'
+                'Academy_*.pdf та Academy_mol_*.pdf (стор. 1; ставки в data/dkvs-academy.json)'
             ],
-            methodologyNote: 'Формулу Порядку № 925/5 і бази нарахування (вислуга від ПО+ОЗ, ОПС від ПО+ОЗ+вислуга, премія від ПО) перевірено. Середні ставки до JSON-бази ще не завантажені — доступний розрахунок за введеними ставками.'
+            methodologyNote: 'Середні фактично виплачені ставки двох категорій складу за січень 2024, січень і червень 2025 та січень 2026 року (128 записів).'
         },
         {
             id: 'gd',
@@ -900,6 +900,7 @@
             registerGroupData(require('./data/dkvs-dept-mru.json'));
             registerGroupData(require('./data/dkvs-uvp-sizo.json'));
             registerGroupData(require('./data/dkvs-gd.json'));
+            registerGroupData(require('./data/dkvs-academy.json'));
             registerPublicRatesData(require('./data/public-rates.json'));
             registerNpuSalariesData(require('./data/npu-salaries.json'));
         } catch (err) {
