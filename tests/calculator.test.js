@@ -1202,10 +1202,10 @@ test('DKVS paramilitary rates preserve the published and applied January 2024 fe
     const institutionGroup = 'vf';
     const personnelCategory = 'joint';
     const periods = Dkvs.getGroupPeriods(institutionGroup, personnelCategory);
-    assert.deepEqual(periods.map(period => period.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
+    assert.deepEqual(periods.map(period => period.id), ['2018-03', '2019-03', '2024-01', '2025-01', '2025-06', '2026-01']);
     for (const period of periods) {
         const positions = Dkvs.getGroupPositionsForPeriod(institutionGroup, personnelCategory, period.id);
-        assert.equal(positions.filter(position => position.hasRate).length, 6);
+        assert.equal(positions.filter(position => position.hasRate).length, period.id < '2020' ? 7 : 6);
     }
     const feldsher = Dkvs.resolveDkvsRates({
         institutionGroup, personnelCategory, periodId: '2024-01', positionId: 'feldsher'
@@ -1214,6 +1214,15 @@ test('DKVS paramilitary rates preserve the published and applied January 2024 fe
     assert.equal(feldsher.publishedSpecialRate, 50.2);
     assert.equal(feldsher.appliedSpecialRate, 50);
     assert.equal(feldsher.premiumRate, 134);
+
+    const resolve = (periodId, positionId) => Dkvs.resolveDkvsRates({
+        institutionGroup, personnelCategory, periodId, positionId
+    });
+    assert.equal(resolve('2018-03', 'platoon_commander').publishedSpecialRate, 0);
+    assert.equal(resolve('2018-03', 'platoon_commander').premiumRate, 37.1);
+    assert.equal(resolve('2018-03', 'driver').available, false);
+    assert.equal(resolve('2019-03', 'driver').premiumRate, 64.5);
+    assert.equal(resolve('2019-03', 'specialists').available, false);
 });
 
 test('Probation uses the March 2019 table and does not auto-apply it to another month', () => {

@@ -7,7 +7,7 @@
   "bases": {
     "special": "Посадовий оклад з урахуванням окладу за спеціальним званням та надбавки за вислугу років (колонка 3)",
     "premium": "Посадовий оклад (колонка 4)",
-    "salaryBase": "Оклади розраховані з розміру 1 762 грн за п. 4 постанови КМУ № 704 (примітка до таблиці)"
+    "salaryBase": "У таблицях за 2024–2026 роки оклади розраховані з розміру 1 762 грн за п. 4 постанови КМУ № 704."
   },
   "categories": {
     "joint": {
@@ -37,9 +37,93 @@
         {
           "id": "assault_group_member",
           "title": "Боєць штурмової групи (взводу)"
+        },
+        {
+          "id": "specialists",
+          "title": "Інспектор, інструктор, інженер"
+        },
+        {
+          "id": "driver",
+          "title": "Водій-співробітник"
         }
       ],
       "periods": {
+        "2018-03": {
+          "label": "Березень 2018",
+          "source": {
+            "document": "Воєнізовані формування_2018.pdf",
+            "page": 1
+          },
+          "rates": {
+            "unit_commander": {
+              "special": 8.1,
+              "premium": 23.9
+            },
+            "deputy_unit_commander": {
+              "special": 5.8,
+              "premium": 17.6
+            },
+            "platoon_commander": {
+              "special": 0,
+              "premium": 37.1
+            },
+            "senior_specialists": {
+              "special": 5.7,
+              "premium": 29.3
+            },
+            "feldsher": {
+              "special": 9.1,
+              "premium": 30.4
+            },
+            "assault_group_member": {
+              "special": 0,
+              "premium": 84.3
+            },
+            "specialists": {
+              "special": 41.4,
+              "premium": 10
+            },
+            "driver": null
+          }
+        },
+        "2019-03": {
+          "label": "Березень 2019",
+          "source": {
+            "document": "VF_2019.pdf",
+            "page": 1
+          },
+          "rates": {
+            "unit_commander": {
+              "special": 41.5,
+              "premium": 87
+            },
+            "deputy_unit_commander": {
+              "special": 38.3,
+              "premium": 48.5
+            },
+            "platoon_commander": {
+              "special": 36,
+              "premium": 54.4
+            },
+            "senior_specialists": {
+              "special": 39.8,
+              "premium": 63.3
+            },
+            "feldsher": {
+              "special": 36.9,
+              "premium": 61.7
+            },
+            "assault_group_member": {
+              "special": 39.9,
+              "premium": 119.1
+            },
+            "specialists": null,
+            "driver": {
+              "special": 49.6,
+              "premium": 64.5
+            }
+          }
+        },
         "2024-01": {
           "label": "Січень 2024",
           "source": {
