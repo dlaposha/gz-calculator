@@ -387,7 +387,7 @@ test('JSON datasets store raw published rates without appliedSpecialRate and cov
     assert.equal(JSON.stringify(uvpJson).includes('appliedSpecialRate'), false);
 
     assert.equal(deptJson.categories.joint.positions.length, 15);
-    assert.deepEqual(Object.keys(deptJson.categories.joint.periods), ['2024-01', '2025-01', '2025-06', '2026-01']);
+    assert.deepEqual(Object.keys(deptJson.categories.joint.periods), ['2021-01', '2022-01', '2023-01', '2024-01', '2025-01', '2025-06', '2026-01']);
 
     let deptPresent = 0;
     let deptNull = 0;
@@ -397,8 +397,8 @@ test('JSON datasets store raw published rates without appliedSpecialRate and cov
             else deptPresent += 1;
         }
     }
-    assert.equal(deptPresent, 59);
-    assert.equal(deptNull, 1);
+    assert.equal(deptPresent, 103);
+    assert.equal(deptNull, 2);
 
     let uvpSeniorPresent = 0;
     let uvpSeniorNull = 0;
@@ -802,7 +802,7 @@ test('NPU salary directory covers 14 ranks, 16 organs, 26 regions, 655 positions
 
 test('DKVS period lookup: dataset quick periods, custom other month exact JSON match, missing month table manual 0%, and unverified pre-2018-03', () => {
     const deptPeriods = Dkvs.getGroupPeriods('dept_mru');
-    assert.deepEqual(deptPeriods.map(p => p.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
+    assert.deepEqual(deptPeriods.map(p => p.id), ['2021-01', '2022-01', '2023-01', '2024-01', '2025-01', '2025-06', '2026-01']);
 
     const uvpSeniorPeriods = Dkvs.getGroupPeriods('uvp_sizo', 'senior_middle');
     assert.deepEqual(uvpSeniorPeriods.map(p => p.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
@@ -1386,4 +1386,21 @@ test('DKVS training March 2018 preserves zero rates and the absent driver row', 
     assert.equal(resolve(school, 'position_10').available, false);
     assert.equal(resolve(centre, 'position_1').publishedSpecialRate, 16.8);
     assert.equal(resolve(centre, 'position_1').premiumRate, 21.7);
+});
+
+test('DKVS Dept/MRU historical tables preserve institution scope, zero rates, and missing rows', () => {
+    const lookup = (personnelCategory, period, positionId) => Dkvs.lookupRate({
+        institutionGroup: 'dept_mru', personnelCategory, period, positionId
+    });
+    const march18 = lookup('administration_mru', '2018-03', 'head_indep_division');
+    assert.equal(march18.publishedSpecialRate, 0);
+    assert.equal(march18.premiumRate, 35.2);
+    assert.equal(lookup('administration_mru', '2018-03', 'first_deputy_dept_mru').available, false);
+    const jan20 = lookup('administration_mru', '2020-01', 'head_dept_mru');
+    assert.equal(jan20.premiumRate, 37.4);
+    assert.equal(jan20.page, 12);
+    assert.equal(lookup('joint', '2023-01', 'first_deputy_dept_mru').premiumRate, 353.1);
+    const central = lookup('central_office_2023', '2023-01', 'head_dept_mru');
+    assert.match(central.positionTitle, /лише.*ДПтС/);
+    assert.equal(central.page, 3);
 });

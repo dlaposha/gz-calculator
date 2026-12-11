@@ -92,6 +92,216 @@
         }
       ],
       "periods": {
+        "2021-01": {
+          "label": "Січень 2021",
+          "source": {
+            "document": "Лист 27026 від 06.03.23 МРУ 2020-2022 сж.pdf",
+            "page": 13,
+            "coveringLetter": "Лист Мін’юсту від 06.03.2023 № 27026",
+            "salaryBaseNote": "У примітці до таблиці зазначено прожитковий мінімум на 01.01.2018 (1 762 грн)."
+          },
+          "rates": {
+            "head_dept_mru": {
+              "special": 41.5,
+              "premium": 276.7
+            },
+            "first_deputy_dept_mru": {
+              "special": 40.1,
+              "premium": 128.1
+            },
+            "deputy_dept_mru": {
+              "special": 50,
+              "premium": 226
+            },
+            "head_directorate": {
+              "special": 47.3,
+              "premium": 171.6
+            },
+            "deputy_head_directorate": {
+              "special": 48.4,
+              "premium": 123.8
+            },
+            "head_indep_division": {
+              "special": 40.4,
+              "premium": 121.3
+            },
+            "deputy_head_indep_division": {
+              "special": 46.2,
+              "premium": 90.3
+            },
+            "head_division_in_dir": {
+              "special": 45.8,
+              "premium": 103.9
+            },
+            "deputy_head_division_in_dir": {
+              "special": 48.5,
+              "premium": 115.3
+            },
+            "head_indep_sector": {
+              "special": 45.6,
+              "premium": 98.5
+            },
+            "head_sector_in_dir_div": {
+              "special": 50,
+              "premium": 114.2
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 47,
+              "premium": 99.7
+            },
+            "senior_oper": {
+              "special": 47.6,
+              "premium": 98.8
+            },
+            "oper_senior_inspector": {
+              "special": 44,
+              "premium": 87
+            },
+            "junior_inspector": null
+          }
+        },
+        "2022-01": {
+          "label": "Січень 2022",
+          "source": {
+            "document": "Лист 27026 від 06.03.23 МРУ 2020-2022 сж.pdf",
+            "page": 14,
+            "coveringLetter": "Лист Мін’юсту від 06.03.2023 № 27026",
+            "salaryBaseNote": "У примітці до таблиці зазначено прожитковий мінімум на 01.01.2018 (1 762 грн)."
+          },
+          "rates": {
+            "head_dept_mru": {
+              "special": 50,
+              "premium": 343
+            },
+            "first_deputy_dept_mru": {
+              "special": 50,
+              "premium": 216.7
+            },
+            "deputy_dept_mru": {
+              "special": 50,
+              "premium": 275.4
+            },
+            "head_directorate": {
+              "special": 47.4,
+              "premium": 145.5
+            },
+            "deputy_head_directorate": {
+              "special": 47.6,
+              "premium": 98.9
+            },
+            "head_indep_division": {
+              "special": 44.1,
+              "premium": 110
+            },
+            "deputy_head_indep_division": {
+              "special": 45,
+              "premium": 69.5
+            },
+            "head_division_in_dir": {
+              "special": 46.1,
+              "premium": 98.4
+            },
+            "deputy_head_division_in_dir": {
+              "special": 48,
+              "premium": 94.9
+            },
+            "head_indep_sector": {
+              "special": 45.4,
+              "premium": 84.1
+            },
+            "head_sector_in_dir_div": {
+              "special": 50,
+              "premium": 175.7
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 47.3,
+              "premium": 75.8
+            },
+            "senior_oper": {
+              "special": 45.9,
+              "premium": 90.9
+            },
+            "oper_senior_inspector": {
+              "special": 43.4,
+              "premium": 77.8
+            },
+            "junior_inspector": {
+              "special": 50,
+              "premium": 100
+            }
+          }
+        },
+        "2023-01": {
+          "label": "Січень 2023",
+          "source": {
+            "document": "Лист 58667 від 11.05.23 МРУ 2023.pdf",
+            "page": 4,
+            "coveringLetter": "Лист Мін’юсту від 11.05.2023 № 58667",
+            "salaryBaseNote": "У примітці до таблиці зазначено прожитковий мінімум на 01.01.2018 (1 762 грн)."
+          },
+          "rates": {
+            "head_dept_mru": {
+              "special": 50,
+              "premium": 422.7
+            },
+            "first_deputy_dept_mru": {
+              "special": 50,
+              "premium": 353.1
+            },
+            "deputy_dept_mru": {
+              "special": 50,
+              "premium": 316.6
+            },
+            "head_directorate": {
+              "special": 46,
+              "premium": 184.4
+            },
+            "deputy_head_directorate": {
+              "special": 46.7,
+              "premium": 115
+            },
+            "head_indep_division": {
+              "special": 44.2,
+              "premium": 152.7
+            },
+            "deputy_head_indep_division": {
+              "special": 42.1,
+              "premium": 89.8
+            },
+            "head_division_in_dir": {
+              "special": 46.5,
+              "premium": 129.1
+            },
+            "deputy_head_division_in_dir": {
+              "special": 48,
+              "premium": 134.9
+            },
+            "head_indep_sector": {
+              "special": 44.5,
+              "premium": 122.5
+            },
+            "head_sector_in_dir_div": {
+              "special": 50,
+              "premium": 114
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 46.2,
+              "premium": 103.9
+            },
+            "senior_oper": {
+              "special": 40.8,
+              "premium": 104
+            },
+            "oper_senior_inspector": {
+              "special": 42.2,
+              "premium": 105.6
+            },
+            "junior_inspector": {
+              "special": 50,
+              "premium": 120
+            }
+          }
+        },
         "2024-01": {
           "label": "Січень 2024",
           "source": {
@@ -99,21 +309,66 @@
             "page": 1
           },
           "rates": {
-            "head_dept_mru": { "special": 50, "premium": 517.5 },
-            "first_deputy_dept_mru": { "special": 50, "premium": 385.2 },
-            "deputy_dept_mru": { "special": 50, "premium": 352 },
-            "head_directorate": { "special": 47.6, "premium": 236.1 },
-            "deputy_head_directorate": { "special": 50, "premium": 328.7 },
-            "head_indep_division": { "special": 46, "premium": 147.1 },
-            "deputy_head_indep_division": { "special": 45.5, "premium": 130.1 },
-            "head_division_in_dir": { "special": 48.9, "premium": 217.7 },
-            "deputy_head_division_in_dir": { "special": 49, "premium": 326.6 },
-            "head_indep_sector": { "special": 46.3, "premium": 189.9 },
-            "head_sector_in_dir_div": { "special": 50, "premium": 120 },
-            "chief_specialist_senior_oper_ovs": { "special": 47.7, "premium": 190.9 },
-            "senior_oper": { "special": 44.6, "premium": 162.9 },
-            "oper_senior_inspector": { "special": 42.8, "premium": 154.4 },
-            "junior_inspector": { "special": 50, "premium": 250 }
+            "head_dept_mru": {
+              "special": 50,
+              "premium": 517.5
+            },
+            "first_deputy_dept_mru": {
+              "special": 50,
+              "premium": 385.2
+            },
+            "deputy_dept_mru": {
+              "special": 50,
+              "premium": 352
+            },
+            "head_directorate": {
+              "special": 47.6,
+              "premium": 236.1
+            },
+            "deputy_head_directorate": {
+              "special": 50,
+              "premium": 328.7
+            },
+            "head_indep_division": {
+              "special": 46,
+              "premium": 147.1
+            },
+            "deputy_head_indep_division": {
+              "special": 45.5,
+              "premium": 130.1
+            },
+            "head_division_in_dir": {
+              "special": 48.9,
+              "premium": 217.7
+            },
+            "deputy_head_division_in_dir": {
+              "special": 49,
+              "premium": 326.6
+            },
+            "head_indep_sector": {
+              "special": 46.3,
+              "premium": 189.9
+            },
+            "head_sector_in_dir_div": {
+              "special": 50,
+              "premium": 120
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 47.7,
+              "premium": 190.9
+            },
+            "senior_oper": {
+              "special": 44.6,
+              "premium": 162.9
+            },
+            "oper_senior_inspector": {
+              "special": 42.8,
+              "premium": 154.4
+            },
+            "junior_inspector": {
+              "special": 50,
+              "premium": 250
+            }
           }
         },
         "2025-01": {
@@ -123,21 +378,66 @@
             "page": 1
           },
           "rates": {
-            "head_dept_mru": { "special": 50, "premium": 498.9 },
-            "first_deputy_dept_mru": { "special": 50, "premium": 523.5 },
-            "deputy_dept_mru": { "special": 50, "premium": 467 },
-            "head_directorate": { "special": 50, "premium": 371.3 },
-            "deputy_head_directorate": { "special": 50, "premium": 304.7 },
-            "head_indep_division": { "special": 50, "premium": 253.1 },
-            "deputy_head_indep_division": { "special": 50, "premium": 217.5 },
-            "head_division_in_dir": { "special": 50, "premium": 275.1 },
-            "deputy_head_division_in_dir": { "special": 56.9, "premium": 263.2 },
-            "head_indep_sector": { "special": 50, "premium": 211.3 },
-            "head_sector_in_dir_div": { "special": 50, "premium": 240 },
-            "chief_specialist_senior_oper_ovs": { "special": 50, "premium": 230 },
-            "senior_oper": { "special": 50.1, "premium": 219 },
-            "oper_senior_inspector": { "special": 49.4, "premium": 245.1 },
-            "junior_inspector": { "special": 50, "premium": 300 }
+            "head_dept_mru": {
+              "special": 50,
+              "premium": 498.9
+            },
+            "first_deputy_dept_mru": {
+              "special": 50,
+              "premium": 523.5
+            },
+            "deputy_dept_mru": {
+              "special": 50,
+              "premium": 467
+            },
+            "head_directorate": {
+              "special": 50,
+              "premium": 371.3
+            },
+            "deputy_head_directorate": {
+              "special": 50,
+              "premium": 304.7
+            },
+            "head_indep_division": {
+              "special": 50,
+              "premium": 253.1
+            },
+            "deputy_head_indep_division": {
+              "special": 50,
+              "premium": 217.5
+            },
+            "head_division_in_dir": {
+              "special": 50,
+              "premium": 275.1
+            },
+            "deputy_head_division_in_dir": {
+              "special": 56.9,
+              "premium": 263.2
+            },
+            "head_indep_sector": {
+              "special": 50,
+              "premium": 211.3
+            },
+            "head_sector_in_dir_div": {
+              "special": 50,
+              "premium": 240
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 50,
+              "premium": 230
+            },
+            "senior_oper": {
+              "special": 50.1,
+              "premium": 219
+            },
+            "oper_senior_inspector": {
+              "special": 49.4,
+              "premium": 245.1
+            },
+            "junior_inspector": {
+              "special": 50,
+              "premium": 300
+            }
           }
         },
         "2025-06": {
@@ -148,20 +448,62 @@
           },
           "rates": {
             "head_dept_mru": null,
-            "first_deputy_dept_mru": { "special": 50, "premium": 540.9 },
-            "deputy_dept_mru": { "special": 50, "premium": 540.3 },
-            "head_directorate": { "special": 50, "premium": 348.8 },
-            "deputy_head_directorate": { "special": 50, "premium": 290.5 },
-            "head_indep_division": { "special": 50, "premium": 260.8 },
-            "deputy_head_indep_division": { "special": 50, "premium": 224.1 },
-            "head_division_in_dir": { "special": 50, "premium": 336.2 },
-            "deputy_head_division_in_dir": { "special": 50, "premium": 330.5 },
-            "head_indep_sector": { "special": 50.1, "premium": 266.2 },
-            "head_sector_in_dir_div": { "special": 50, "premium": 240 },
-            "chief_specialist_senior_oper_ovs": { "special": 50, "premium": 310.8 },
-            "senior_oper": { "special": 50.1, "premium": 248.8 },
-            "oper_senior_inspector": { "special": 48.8, "premium": 227.2 },
-            "junior_inspector": { "special": 50, "premium": 350 }
+            "first_deputy_dept_mru": {
+              "special": 50,
+              "premium": 540.9
+            },
+            "deputy_dept_mru": {
+              "special": 50,
+              "premium": 540.3
+            },
+            "head_directorate": {
+              "special": 50,
+              "premium": 348.8
+            },
+            "deputy_head_directorate": {
+              "special": 50,
+              "premium": 290.5
+            },
+            "head_indep_division": {
+              "special": 50,
+              "premium": 260.8
+            },
+            "deputy_head_indep_division": {
+              "special": 50,
+              "premium": 224.1
+            },
+            "head_division_in_dir": {
+              "special": 50,
+              "premium": 336.2
+            },
+            "deputy_head_division_in_dir": {
+              "special": 50,
+              "premium": 330.5
+            },
+            "head_indep_sector": {
+              "special": 50.1,
+              "premium": 266.2
+            },
+            "head_sector_in_dir_div": {
+              "special": 50,
+              "premium": 240
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 50,
+              "premium": 310.8
+            },
+            "senior_oper": {
+              "special": 50.1,
+              "premium": 248.8
+            },
+            "oper_senior_inspector": {
+              "special": 48.8,
+              "premium": 227.2
+            },
+            "junior_inspector": {
+              "special": 50,
+              "premium": 350
+            }
           }
         },
         "2026-01": {
@@ -171,24 +513,505 @@
             "page": 1
           },
           "rates": {
-            "head_dept_mru": { "special": 50, "premium": 575.1 },
-            "first_deputy_dept_mru": { "special": 50, "premium": 385.1 },
-            "deputy_dept_mru": { "special": 47.1, "premium": 340.1 },
-            "head_directorate": { "special": 50, "premium": 366.2 },
-            "deputy_head_directorate": { "special": 50, "premium": 315.3 },
-            "head_indep_division": { "special": 50, "premium": 266.5 },
-            "deputy_head_indep_division": { "special": 50, "premium": 279.7 },
-            "head_division_in_dir": { "special": 50, "premium": 312.9 },
-            "deputy_head_division_in_dir": { "special": 50, "premium": 307.1 },
-            "head_indep_sector": { "special": 50, "premium": 272.1 },
-            "head_sector_in_dir_div": { "special": 50, "premium": 255 },
-            "chief_specialist_senior_oper_ovs": { "special": 50, "premium": 304.7 },
-            "senior_oper": { "special": 50.1, "premium": 282.4 },
-            "oper_senior_inspector": { "special": 50, "premium": 247.3 },
-            "junior_inspector": { "special": 50, "premium": 320 }
+            "head_dept_mru": {
+              "special": 50,
+              "premium": 575.1
+            },
+            "first_deputy_dept_mru": {
+              "special": 50,
+              "premium": 385.1
+            },
+            "deputy_dept_mru": {
+              "special": 47.1,
+              "premium": 340.1
+            },
+            "head_directorate": {
+              "special": 50,
+              "premium": 366.2
+            },
+            "deputy_head_directorate": {
+              "special": 50,
+              "premium": 315.3
+            },
+            "head_indep_division": {
+              "special": 50,
+              "premium": 266.5
+            },
+            "deputy_head_indep_division": {
+              "special": 50,
+              "premium": 279.7
+            },
+            "head_division_in_dir": {
+              "special": 50,
+              "premium": 312.9
+            },
+            "deputy_head_division_in_dir": {
+              "special": 50,
+              "premium": 307.1
+            },
+            "head_indep_sector": {
+              "special": 50,
+              "premium": 272.1
+            },
+            "head_sector_in_dir_div": {
+              "special": 50,
+              "premium": 255
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 50,
+              "premium": 304.7
+            },
+            "senior_oper": {
+              "special": 50.1,
+              "premium": 282.4
+            },
+            "oper_senior_inspector": {
+              "special": 50,
+              "premium": 247.3
+            },
+            "junior_inspector": {
+              "special": 50,
+              "premium": 320
+            }
           }
         }
       }
+    },
+    "administration_mru": {
+      "label": "Адміністрація ДКВС та МРУ (2018–2020)",
+      "documentScope": "Спільна історична вибірка Адміністрації ДКВС та міжрегіональних управлінь з питань виконання кримінальних покарань та пробації",
+      "positions": [
+        {
+          "id": "head_dept_mru",
+          "title": "Начальник Адміністрації, міжрегіонального управління",
+          "roleGroup": "Керівний склад органу / управління"
+        },
+        {
+          "id": "first_deputy_dept_mru",
+          "title": "Перший заступник начальника Адміністрації, міжрегіонального управління",
+          "roleGroup": "Керівний склад органу / управління"
+        },
+        {
+          "id": "deputy_dept_mru",
+          "title": "Заступник начальника Адміністрації, міжрегіонального управління",
+          "roleGroup": "Керівний склад органу / управління"
+        },
+        {
+          "id": "head_directorate",
+          "title": "Начальник управління",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "deputy_head_directorate",
+          "title": "Заступник начальника управління",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "head_indep_division",
+          "title": "Начальник самостійного відділу",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "deputy_head_indep_division",
+          "title": "Заступник начальника самостійного відділу",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "head_division_in_dir",
+          "title": "Начальник відділу у складі управління",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "deputy_head_division_in_dir",
+          "title": "Заступник начальника відділу у складі управління",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "head_indep_sector",
+          "title": "Начальник самостійного сектору",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "head_sector_in_dir_div",
+          "title": "Начальник сектору у складі управління, відділу",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "chief_specialist_senior_oper_ovs",
+          "title": "Головні спеціаліст та інспектор, старший оперуповноважений в особливо важливих справах, старший інспектор з особливих доручень",
+          "roleGroup": "Старший та середній начальницький склад"
+        },
+        {
+          "id": "senior_oper",
+          "title": "Старший оперуповноважений",
+          "roleGroup": "Старший та середній начальницький склад"
+        },
+        {
+          "id": "oper_senior_inspector",
+          "title": "Оперуповноважений, старший інспектор",
+          "roleGroup": "Старший та середній начальницький склад"
+        },
+        {
+          "id": "inspector",
+          "title": "Інспектор"
+        }
+      ],
+      "periods": {
+        "2018-03": {
+          "label": "Березень 2018",
+          "source": {
+            "document": "МРУ_2018.pdf",
+            "page": 1,
+            "coveringLetter": "",
+            "salaryBaseNote": "У таблиці розрахункову величину окладів не зазначено."
+          },
+          "rates": {
+            "head_dept_mru": {
+              "special": 49.9,
+              "premium": 100
+            },
+            "first_deputy_dept_mru": null,
+            "deputy_dept_mru": {
+              "special": 24,
+              "premium": 143.4
+            },
+            "head_directorate": {
+              "special": 3.1,
+              "premium": 18
+            },
+            "deputy_head_directorate": {
+              "special": 1.5,
+              "premium": 21
+            },
+            "head_indep_division": {
+              "special": 0,
+              "premium": 35.2
+            },
+            "deputy_head_indep_division": {
+              "special": 0,
+              "premium": 24.9
+            },
+            "head_division_in_dir": {
+              "special": 4,
+              "premium": 21
+            },
+            "deputy_head_division_in_dir": {
+              "special": 0.8,
+              "premium": 18.9
+            },
+            "head_indep_sector": {
+              "special": 0,
+              "premium": 21.6
+            },
+            "head_sector_in_dir_div": {
+              "special": 6.1,
+              "premium": 18
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 1,
+              "premium": 20
+            },
+            "senior_oper": {
+              "special": 1.7,
+              "premium": 10
+            },
+            "oper_senior_inspector": {
+              "special": 0.2,
+              "premium": 22
+            },
+            "inspector": {
+              "special": 10,
+              "premium": 15
+            }
+          }
+        },
+        "2019-03": {
+          "label": "Березень 2019",
+          "source": {
+            "document": "MRY_2019.pdf",
+            "page": 1,
+            "coveringLetter": "",
+            "salaryBaseNote": "У таблиці розрахункову величину окладів не зазначено."
+          },
+          "rates": {
+            "head_dept_mru": {
+              "special": 50,
+              "premium": 225.8
+            },
+            "first_deputy_dept_mru": {
+              "special": 49.9,
+              "premium": 233.7
+            },
+            "deputy_dept_mru": {
+              "special": 49.9,
+              "premium": 150.3
+            },
+            "head_directorate": {
+              "special": 43.1,
+              "premium": 32.2
+            },
+            "deputy_head_directorate": {
+              "special": 44.2,
+              "premium": 17
+            },
+            "head_indep_division": {
+              "special": 22.2,
+              "premium": 29.8
+            },
+            "deputy_head_indep_division": {
+              "special": 39.6,
+              "premium": 5.2
+            },
+            "head_division_in_dir": {
+              "special": 40.7,
+              "premium": 12.1
+            },
+            "deputy_head_division_in_dir": {
+              "special": 39.8,
+              "premium": 11.4
+            },
+            "head_indep_sector": {
+              "special": 36.2,
+              "premium": 10
+            },
+            "head_sector_in_dir_div": {
+              "special": 33.7,
+              "premium": 14.1
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 36.5,
+              "premium": 14.6
+            },
+            "senior_oper": {
+              "special": 38.8,
+              "premium": 7.9
+            },
+            "oper_senior_inspector": {
+              "special": 32.1,
+              "premium": 13.1
+            },
+            "inspector": {
+              "special": 22,
+              "premium": 10
+            }
+          }
+        },
+        "2020-01": {
+          "label": "Січень 2020",
+          "source": {
+            "document": "Лист 27026 від 06.03.23 МРУ 2020-2022 сж.pdf",
+            "page": 12,
+            "coveringLetter": "Лист Мін’юсту від 06.03.2023 № 27026",
+            "salaryBaseNote": "У примітці до таблиці зазначено прожитковий мінімум на 01.01.2018 (1 762 грн)."
+          },
+          "rates": {
+            "head_dept_mru": {
+              "special": 50,
+              "premium": 37.4
+            },
+            "first_deputy_dept_mru": {
+              "special": 49.9,
+              "premium": 50.4
+            },
+            "deputy_dept_mru": {
+              "special": 46.5,
+              "premium": 66.6
+            },
+            "head_directorate": {
+              "special": 42.2,
+              "premium": 50
+            },
+            "deputy_head_directorate": {
+              "special": 40.9,
+              "premium": 42.5
+            },
+            "head_indep_division": {
+              "special": 30.1,
+              "premium": 86
+            },
+            "deputy_head_indep_division": {
+              "special": 32.3,
+              "premium": 91.6
+            },
+            "head_division_in_dir": {
+              "special": 32.8,
+              "premium": 46.5
+            },
+            "deputy_head_division_in_dir": {
+              "special": 41.4,
+              "premium": 30.1
+            },
+            "head_indep_sector": {
+              "special": 35.9,
+              "premium": 77
+            },
+            "head_sector_in_dir_div": {
+              "special": 39.1,
+              "premium": 18.1
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 36.3,
+              "premium": 42.9
+            },
+            "senior_oper": {
+              "special": 33.6,
+              "premium": 63.5
+            },
+            "oper_senior_inspector": {
+              "special": 31.1,
+              "premium": 56.7
+            },
+            "inspector": null
+          }
+        }
+      },
+      "institutionName": "Адміністрація ДКВС та міжрегіональні управління з питань виконання кримінальних покарань та пробації"
+    },
+    "central_office_2023": {
+      "label": "Центральний апарат Держдепартаменту або ДПтС (2023)",
+      "documentScope": "Таблиця для підготовки довідок на виконання судових рішень для колишніх працівників центрального апарату Держдепартаменту України з питань виконання покарань або апарату Державної пенітенціарної служби України. Для позначених посад діє окреме обмеження сфери.",
+      "positions": [
+        {
+          "id": "head_dept_mru",
+          "title": "Начальник Департаменту (лише для осіб, які проходили службу в апараті ДПтС)",
+          "roleGroup": "Керівний склад органу / управління"
+        },
+        {
+          "id": "deputy_dept_mru",
+          "title": "Заступник начальника (директора) департаменту (лише апарат ДПтС), начальник самостійного управління",
+          "roleGroup": "Керівний склад органу / управління"
+        },
+        {
+          "id": "head_directorate",
+          "title": "Начальник управління у складі департаменту (лише апарат ДПтС), заступник начальника самостійного управління",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "deputy_head_directorate",
+          "title": "Заступник начальника (директора) управління у складі департаменту (лише апарат ДПтС)",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "head_indep_division",
+          "title": "Начальник самостійного відділу",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "deputy_head_indep_division",
+          "title": "Заступник начальника самостійного відділу",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "head_division_in_dir",
+          "title": "Начальник відділу у складі управління",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "deputy_head_division_in_dir",
+          "title": "Заступник начальника відділу у складі управління",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "head_indep_sector",
+          "title": "Начальник самостійного сектору",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "head_sector_in_dir_div",
+          "title": "Начальник сектору у складі управління, відділу",
+          "roleGroup": "Керівний склад структурних підрозділів"
+        },
+        {
+          "id": "chief_specialist_senior_oper_ovs",
+          "title": "Головні спеціаліст та інспектор, старший оперуповноважений в особливо важливих справах, старший інспектор з особливих доручень",
+          "roleGroup": "Старший та середній начальницький склад"
+        },
+        {
+          "id": "senior_oper",
+          "title": "Старший оперуповноважений",
+          "roleGroup": "Старший та середній начальницький склад"
+        },
+        {
+          "id": "oper_senior_inspector",
+          "title": "Оперуповноважений, старший інспектор",
+          "roleGroup": "Старший та середній начальницький склад"
+        },
+        {
+          "id": "junior_inspector",
+          "title": "Молодший інспектор",
+          "roleGroup": "Молодший начальницький склад"
+        }
+      ],
+      "periods": {
+        "2023-01": {
+          "label": "Січень 2023",
+          "source": {
+            "document": "Лист 58665 від 11.05.23 Депар-т 2023.pdf",
+            "page": 3,
+            "coveringLetter": "Лист Мін’юсту від 11.05.2023 № 58665",
+            "salaryBaseNote": "У примітці до таблиці зазначено прожитковий мінімум на 01.01.2018 (1 762 грн)."
+          },
+          "rates": {
+            "head_dept_mru": {
+              "special": 50,
+              "premium": 422.7
+            },
+            "deputy_dept_mru": {
+              "special": 50,
+              "premium": 316.6
+            },
+            "head_directorate": {
+              "special": 46,
+              "premium": 184.4
+            },
+            "deputy_head_directorate": {
+              "special": 46.7,
+              "premium": 115
+            },
+            "head_indep_division": {
+              "special": 44.2,
+              "premium": 152.7
+            },
+            "deputy_head_indep_division": {
+              "special": 42.1,
+              "premium": 89.8
+            },
+            "head_division_in_dir": {
+              "special": 46.5,
+              "premium": 129.1
+            },
+            "deputy_head_division_in_dir": {
+              "special": 48,
+              "premium": 134.9
+            },
+            "head_indep_sector": {
+              "special": 44.5,
+              "premium": 122.5
+            },
+            "head_sector_in_dir_div": {
+              "special": 50,
+              "premium": 114
+            },
+            "chief_specialist_senior_oper_ovs": {
+              "special": 46.2,
+              "premium": 103.9
+            },
+            "senior_oper": {
+              "special": 40.8,
+              "premium": 104
+            },
+            "oper_senior_inspector": {
+              "special": 42.2,
+              "premium": 105.6
+            },
+            "junior_inspector": {
+              "special": 50,
+              "premium": 120
+            }
+          }
+        }
+      },
+      "institutionName": "Центральний апарат Держдепартаменту з питань виконання покарань або апарат ДПтС України"
     }
   }
 }
