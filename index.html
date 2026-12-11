@@ -1251,13 +1251,13 @@
 
                         <div class="inputs-grid">
                             <div>
-                                <label>Надбавка за особливості служби (ОПС)</label>
+                                <label title="Надбавка за особливості проходження служби">НОПС</label>
                                 <div class="premium-info-box">
                                     <div class="premium-info-value" id="dkvsSpecialValue">—</div>
                                     <div class="premium-info-description" id="dkvsSpecialDesc"></div>
                                 </div>
                                 <div style="margin-top: 8px;">
-                                    <label for="dkvsManualSpecial" style="font-size: 13px; font-weight: 600;">Ручне введення ОПС, %</label>
+                                    <label for="dkvsManualSpecial" style="font-size: 13px; font-weight: 600;">Ручне введення НОПС, %</label>
                                     <input id="dkvsManualSpecial" name="manualSpecialRate" type="number" min="0" max="500" step="0.1" placeholder="Залиште порожнім для авто">
                                 </div>
                             </div>
@@ -1329,13 +1329,13 @@
 
                         <div class="inputs-grid">
                             <div>
-                                <label>Надбавка за особливості проходження служби (ОПС)</label>
+                                <label title="Надбавка за особливості проходження служби">НОПС</label>
                                 <div class="premium-info-box">
                                     <div class="premium-info-value" id="publicSpecialValue">—</div>
                                     <div class="premium-info-description" id="publicSpecialDesc"></div>
                                 </div>
                                 <div style="margin-top: 8px;">
-                                    <label for="publicManualSpecial" style="font-size: 13px; font-weight: 600;">Ручне введення ОПС, %</label>
+                                    <label for="publicManualSpecial" style="font-size: 13px; font-weight: 600;">Ручне введення НОПС, %</label>
                                     <input id="publicManualSpecial" name="manualSpecialRate" type="number" min="0" max="500" step="0.01" placeholder="Залиште порожнім для авто">
                                 </div>
                             </div>
@@ -2457,7 +2457,7 @@
             const showScenario = manualAllowed && Boolean(cand) && resolved.mode !== 'confirmed' && Boolean(subtab.dataFile);
             if (showScenario) {
                 scenarioRow.style.display = 'flex';
-                scenarioLabel.textContent = `Застосувати сценарні ставки з іншого періоду (${cand.periodLabel}: ОПС ${pctFmt.format(cand.appliedSpecialRate)} %, премія ${pctFmt.format(cand.premiumRate)} %)`;
+                scenarioLabel.textContent = `Застосувати сценарні ставки з іншого періоду (${cand.periodLabel}: НОПС ${pctFmt.format(cand.appliedSpecialRate)} %, премія ${pctFmt.format(cand.premiumRate)} %)`;
             } else {
                 scenarioRow.style.display = 'none';
                 scenarioCheckbox.checked = false;
@@ -2487,7 +2487,7 @@
 
             if (!resolved.available) {
                 el('dkvsSpecialValue').textContent = spManual ? `${pctFmt.format(manualSpecialRate)} %` : 'Ставка відсутня';
-                el('dkvsSpecialDesc').textContent = spManual ? 'Введено вручну.' : 'Дані про середній розмір ОПС відсутні.';
+                el('dkvsSpecialDesc').textContent = spManual ? 'Введено вручну.' : 'Дані про середній розмір НОПС відсутні.';
                 el('dkvsPremiumValue').textContent = prManual ? `${pctFmt.format(manualPremiumRate)} % від ПО` : 'Ставка відсутня';
                 el('dkvsPremiumDesc').textContent = prManual ? 'Введено вручну.' : 'Дані про середній розмір премії відсутні.';
                 notice.hidden = false;
@@ -2515,7 +2515,6 @@
         }
 
         function renderDkvsOrdersAndFormulas(resolved, calc) {
-            const subtab = DkvsCalculator.getSubtabMeta(activeDkvsSubtabId) || DkvsCalculator.DKVS_SUBTABS[0];
             const pctFmt = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
             const body = el('dkvsMethodologyBody');
 
@@ -2524,19 +2523,16 @@
                 'Порядок КМУ від 13.02.2008 № 45',
                 'Постанова КМУ від 30.08.2017 № 704 (оклади з 1 762 грн)'
             ];
-            if (calc.capApplied) {
-                acts.push('Лист Мін’юсту від 05.06.2026 № 83264/16.3.2/11-26 (межа ОПС 50%)');
-            }
 
             const sourceText = resolved.specialSource === resolved.premiumSource
                 ? `Джерело ставок: ${resolved.specialSource}.`
-                : `Джерело ОПС: ${resolved.specialSource}; премія: ${resolved.premiumSource}.`;
+                : `Джерело НОПС: ${resolved.specialSource}; премія: ${resolved.premiumSource}.`;
 
             const lines = [
                 `Акти: ${acts.join('; ')}.`,
                 sourceText,
                 `Вислуга: % від бази (ПО + ОЗ).`,
-                `ОПС: ${pctFmt.format(calc.appliedSpecialRate)} %${calc.capApplied ? ` (застосовано межу 50% замість ${pctFmt.format(calc.publishedSpecialRate)} %)` : ''} від бази (ПО + ОЗ + вислуга).`,
+                `НОПС: ${pctFmt.format(calc.appliedSpecialRate)} % від бази (ПО + ОЗ + вислуга).`,
                 `Премія: ${pctFmt.format(calc.premiumRate)} % від бази ПО.`
             ];
 
@@ -2553,7 +2549,7 @@
                 ['Посадовий оклад', calc.salary, false],
                 ['Оклад за спеціальним званням', calc.rank, false],
                 ['Надбавка за вислугу', calc.seniorityAmount, false],
-                [`Надбавка за особливості служби (${percentageFmt.format(calc.appliedSpecialRate)} %)`, calc.specialAmount, false],
+                [`НОПС (${percentageFmt.format(calc.appliedSpecialRate)} %)`, calc.specialAmount, false],
                 [`Щомісячна премія (${percentageFmt.format(calc.premiumRate)} %)`, calc.premiumAmount, false],
                 ['Разом', calc.total, true]
             ];
@@ -2604,7 +2600,7 @@
                     seniority: el('dkvsSeniority').valueAsNumber,
                     publishedSpecialRate: resolved.publishedSpecialRate,
                     premiumRate: resolved.premiumRate,
-                    applyCap50: true
+                    applyCap50: false
                 });
 
                 const percentageFmt = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 2 });
@@ -2614,9 +2610,12 @@
                 renderComponentsList(el('dkvsComponents'), calc, percentageFmt);
 
                 const capNotice = el('dkvsCapNotice');
-                capNotice.hidden = !calc.capApplied;
-                if (calc.capApplied) {
-                    capNotice.textContent = `Для розрахунку застосовано граничну ставку надбавки — ${DkvsCalculator.SPECIAL_RATE_CAP}%.`;
+                const showPosition = activeDkvsSubtabId === 'dept_mru' &&
+                    categoryId === 'joint' && ['2024-01', '2025-01', '2025-06', '2026-01'].includes(periodId) &&
+                    resolved.mode === 'confirmed' && calc.publishedSpecialRate > DkvsCalculator.SPECIAL_RATE_CAP;
+                capNotice.hidden = !showPosition;
+                if (showPosition) {
+                    capNotice.textContent = 'Позиція автора калькулятора: Мін’юст у листі № 83264 протиправно обмежив розмір НОПС 50%. У розрахунку застосовано середню ставку з таблиці.';
                 }
                 renderDkvsOrdersAndFormulas(resolved, calc);
                 el('dkvsResult').classList.add('active');
@@ -2663,7 +2662,7 @@
                     `${rec.periodLabel}: ${rec.position} — ${rec.unitOrRegion} (ЄДРСР № ${rec.source.caseNumber})`,
                     rec.id
                 )),
-                new Option('Ввести ставки ОПС і премії вручну (інша посада / період)', 'manual')
+                new Option('Ввести ставки НОПС і премії вручну (інша посада / період)', 'manual')
             );
 
             updatePublicSelectionState(agency);
@@ -2684,11 +2683,11 @@
 
             if (!rec) {
                 el('publicSpecialValue').textContent = spManual ? `${pctFmt.format(manualSpecialRate)} %` : 'Ставка відсутня';
-                el('publicSpecialDesc').textContent = spManual ? 'Введено вручну.' : 'Не вистачає середнього розміру ОПС для цієї посади/періоду.';
+                el('publicSpecialDesc').textContent = spManual ? 'Введено вручну.' : 'Не вистачає середнього розміру НОПС для цієї посади/періоду.';
                 el('publicPremiumValue').textContent = prManual ? `${pctFmt.format(manualPremiumRate)} % від ПО` : 'Ставка відсутня';
                 el('publicPremiumDesc').textContent = prManual ? 'Введено вручну.' : 'Не вистачає середнього розміру премії для цієї посади/періоду.';
                 notice.className = 'notice-banner warning';
-                notice.textContent = 'Середні ставки для інших посад і періодів відсутні. Введіть відомі відсотки ОПС та премії вручну.';
+                notice.textContent = 'Середні ставки для інших посад і періодів відсутні. Введіть відомі відсотки НОПС та премії вручну.';
                 return;
             }
 
@@ -2736,13 +2735,13 @@
             }
 
             pushP('Вислуга: % від бази (ПО + ОЗ).');
-            pushP(`ОПС: ${pctFmt.format(calc.appliedSpecialRate)} % від бази (ПО + ОЗ + вислуга).`);
+            pushP(`НОПС: ${pctFmt.format(calc.appliedSpecialRate)} % від бази (ПО + ОЗ + вислуга).`);
             pushP(`Премія: ${pctFmt.format(calc.premiumRate)} % від бази ПО.`);
 
             const { referenceRecords } = DkvsCalculator.getPublicRatesForAgency(agency.id);
             referenceRecords.forEach(refRec => {
                 const refP = document.createElement('p');
-                refP.textContent = `Довідковий приклад ЄДРСР № ${refRec.source.caseNumber} (автоматично не підставляється): ОПС ${refRec.payments.special.percent}% (${RATE_TYPE_LABELS[refRec.payments.special.rateType]}), премія ${refRec.payments.premium.percent}% (${RATE_TYPE_LABELS[refRec.payments.premium.rateType]}) — `;
+                refP.textContent = `Довідковий приклад ЄДРСР № ${refRec.source.caseNumber} (автоматично не підставляється): НОПС ${refRec.payments.special.percent}% (${RATE_TYPE_LABELS[refRec.payments.special.rateType]}), премія ${refRec.payments.premium.percent}% (${RATE_TYPE_LABELS[refRec.payments.premium.rateType]}) — `;
                 const link = document.createElement('a');
                 link.href = refRec.source.url;
                 link.target = '_blank';
@@ -2771,7 +2770,7 @@
 
             if (!rec && (!spManual || !prManual)) {
                 clearPublicResult();
-                showError('publicError', 'Ставка відсутня: введіть відсотки ОПС та щомісячної премії вручну.');
+                showError('publicError', 'Ставка відсутня: введіть відсотки НОПС та щомісячної премії вручну.');
                 return;
             }
 

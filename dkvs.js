@@ -293,7 +293,7 @@
             dataFile: 'dkvs-dept-mru.json',
             defaultCategory: 'joint',
             hasVerifiedFormula: true,
-            capApplies: true,
+            capApplies: false,
             capScope: CAP_SCOPE,
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%)',
@@ -311,7 +311,7 @@
             dataFile: 'dkvs-uvp-sizo.json',
             defaultCategory: 'senior_middle',
             hasVerifiedFormula: true,
-            capApplies: true,
+            capApplies: false,
             capScope: UVP_SIZO_CAP_SCOPE,
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%)',
@@ -329,7 +329,7 @@
             dataFile: 'dkvs-academy.json',
             defaultCategory: 'commanding',
             hasVerifiedFormula: true,
-            capApplies: true,
+            capApplies: false,
             capScope: 'Межа 50% надбавки за особливості проходження служби за п. 1 гл. 5 розд. II Порядку № 925/5.',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
@@ -346,7 +346,7 @@
             dataFile: 'dkvs-gd.json',
             defaultCategory: 'joint',
             hasVerifiedFormula: true,
-            capApplies: true,
+            capApplies: false,
             capScope: 'У разі підготовки на виконання рішень судових інстанцій довідок про грошове забезпечення для перерахунку пенсій особам, які проходили службу в ДУ «Генеральна дирекція ДКВС України» і яким призначена пенсія за Законом № 2262-XII, максимальний розмір ОПС у цих довідках не повинен перевищувати 50% (п. 1 гл. 5 розд. II Порядку № 925/5, Порядок № 45, лист Мін’юсту від 08.06.2026 № 83737/16.3.2/24-26, стор. 2).',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704 (п. 4 — база 1 762 грн)',
@@ -363,7 +363,7 @@
             dataFile: 'dkvs-vf.json',
             defaultCategory: 'joint',
             hasVerifiedFormula: true,
-            capApplies: true,
+            capApplies: false,
             capScope: 'Межа 50% надбавки за особливості проходження служби за п. 1 гл. 5 розд. II Порядку № 925/5.',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
@@ -379,7 +379,7 @@
             dataFile: 'dkvs-probation.json',
             defaultCategory: 'joint',
             hasVerifiedFormula: true,
-            capApplies: true,
+            capApplies: false,
             capScope: 'Межа 50% надбавки за особливості проходження служби за п. 1 гл. 5 розд. II Порядку № 925/5.',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
@@ -396,7 +396,7 @@
             dataFile: 'dkvs-training.json',
             defaultCategory: 'schools_junior_enlisted',
             hasVerifiedFormula: true,
-            capApplies: true,
+            capApplies: false,
             capScope: 'Межа 50% надбавки за особливості проходження служби за п. 1 гл. 5 розд. II Порядку № 925/5.',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
@@ -1022,7 +1022,7 @@
         period,
         personnelCategory,
         positionId,
-        applyCap50 = true
+        applyCap50 = false
     }) {
         if (agency !== 'dkvs') {
             return null;
@@ -1135,7 +1135,7 @@
             period: periodId,
             personnelCategory: 'joint',
             positionId: positionIdOrIndex,
-            applyCap50: true
+            applyCap50: false
         });
     }
 
@@ -1154,7 +1154,7 @@
             period: periodId,
             personnelCategory: categoryId,
             positionId: positionIdOrIndex,
-            applyCap50: true
+            applyCap50: false
         });
     }
 
@@ -1220,7 +1220,7 @@
                     period: periodId,
                     personnelCategory: categoryId || subtab.defaultCategory,
                     positionId: positionIdOrIndex,
-                    applyCap50: true
+                    applyCap50: false
                 });
 
                 if (!entry) {
@@ -1311,7 +1311,7 @@
                 period: candidatePeriodId,
                 personnelCategory: catId,
                 positionId,
-                applyCap50: true
+                applyCap50: false
             });
             if (entry && entry.available) {
                 return {
@@ -1386,14 +1386,13 @@
 
         if (!subtab.dataFile) {
             if (hasManualSp && hasManualPr) {
-                const capApplied = manualSp > SPECIAL_RATE_CAP;
                 return {
                     available: true,
                     mode: 'manual',
                     rulesConfirmed: true,
                     publishedSpecialRate: manualSp,
-                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
-                    capApplied,
+                    appliedSpecialRate: manualSp,
+                    capApplied: false,
                     premiumRate: manualPr,
                     specialSource: 'Введено вручну',
                     premiumSource: 'Введено вручну',
@@ -1418,14 +1417,13 @@
         const loadErr = getGroupLoadError(institutionGroup);
         if (loadErr || !getGroupDataset(institutionGroup)) {
             if (hasManualSp && hasManualPr) {
-                const capApplied = manualSp > SPECIAL_RATE_CAP;
                 return {
                     available: true,
                     mode: 'manual',
                     rulesConfirmed: true,
                     publishedSpecialRate: manualSp,
-                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
-                    capApplied,
+                    appliedSpecialRate: manualSp,
+                    capApplied: false,
                     premiumRate: manualPr,
                     specialSource: 'Введено вручну',
                     premiumSource: 'Введено вручну',
@@ -1452,15 +1450,14 @@
                 ? findScenarioCandidate(institutionGroup, cleanPeriodId, resolvedCatId, positionId)
                 : null;
             if (hasManualSp && hasManualPr) {
-                const capApplied = manualSp > SPECIAL_RATE_CAP;
                 return {
                     available: true,
                     mode: 'manual',
                     missingTable: true,
                     rulesConfirmed: true,
                     publishedSpecialRate: manualSp,
-                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
-                    capApplied,
+                    appliedSpecialRate: manualSp,
+                    capApplied: false,
                     premiumRate: manualPr,
                     specialSource: 'Введено вручну',
                     premiumSource: 'Введено вручну',
@@ -1471,15 +1468,14 @@
             if (allowScenarioFallback && scenarioCandidate) {
                 const sp = hasManualSp ? manualSp : scenarioCandidate.publishedSpecialRate;
                 const pr = hasManualPr ? manualPr : scenarioCandidate.premiumRate;
-                const capApplied = sp > SPECIAL_RATE_CAP;
                 return {
                     available: true,
                     mode: hasAnyManual ? 'manual' : 'scenario',
                     missingTable: true,
                     rulesConfirmed: true,
                     publishedSpecialRate: sp,
-                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : sp,
-                    capApplied,
+                    appliedSpecialRate: sp,
+                    capApplied: false,
                     premiumRate: pr,
                     scenarioCandidate,
                     specialSource: hasManualSp ? 'Введено вручну' : `Сценарій (${scenarioCandidate.periodLabel}, ${scenarioCandidate.source}, стор. ${scenarioCandidate.page})`,
@@ -1506,14 +1502,13 @@
 
         if (!positionId) {
             if (hasManualSp && hasManualPr) {
-                const capApplied = manualSp > SPECIAL_RATE_CAP;
                 return {
                     available: true,
                     mode: 'manual',
                     rulesConfirmed: true,
                     publishedSpecialRate: manualSp,
-                    appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
-                    capApplied,
+                    appliedSpecialRate: manualSp,
+                    capApplied: false,
                     premiumRate: manualPr,
                     specialSource: 'Введено вручну',
                     premiumSource: 'Введено вручну',
@@ -1537,19 +1532,18 @@
             period: cleanPeriodId,
             personnelCategory: resolvedCatId,
             positionId,
-            applyCap50: true
+            applyCap50: false
         });
 
         if (entry && entry.available) {
             const sp = hasManualSp ? manualSp : entry.publishedSpecialRate;
             const pr = hasManualPr ? manualPr : entry.premiumRate;
-            const capApplied = sp > SPECIAL_RATE_CAP;
             return {
                 available: true,
                 mode: hasAnyManual ? 'manual' : 'confirmed',
                 publishedSpecialRate: sp,
-                appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : sp,
-                capApplied,
+                appliedSpecialRate: sp,
+                capApplied: false,
                 premiumRate: pr,
                 entry,
                 specialSource: hasManualSp ? 'Введено вручну' : `${entry.source} (стор. ${entry.page})`,
@@ -1561,13 +1555,12 @@
 
         const scenarioCandidate = findScenarioCandidate(institutionGroup, cleanPeriodId, resolvedCatId, positionId);
         if (hasManualSp && hasManualPr) {
-            const capApplied = manualSp > SPECIAL_RATE_CAP;
             return {
                 available: true,
                 mode: 'manual',
                 publishedSpecialRate: manualSp,
-                appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : manualSp,
-                capApplied,
+                appliedSpecialRate: manualSp,
+                capApplied: false,
                 premiumRate: manualPr,
                 entry,
                 specialSource: 'Введено вручну',
@@ -1580,13 +1573,12 @@
         if (allowScenarioFallback && scenarioCandidate) {
             const sp = hasManualSp ? manualSp : scenarioCandidate.publishedSpecialRate;
             const pr = hasManualPr ? manualPr : scenarioCandidate.premiumRate;
-            const capApplied = sp > SPECIAL_RATE_CAP;
             return {
                 available: true,
                 mode: hasAnyManual ? 'manual' : 'scenario',
                 publishedSpecialRate: sp,
-                appliedSpecialRate: capApplied ? SPECIAL_RATE_CAP : sp,
-                capApplied,
+                appliedSpecialRate: sp,
+                capApplied: false,
                 premiumRate: pr,
                 entry,
                 scenarioCandidate,
@@ -1622,7 +1614,7 @@
         seniority,
         publishedSpecialRate,
         premiumRate,
-        applyCap50 = true
+        applyCap50 = false
     }) {
         const salaryNum = Number(salary);
         const rankNum = Number(rank);

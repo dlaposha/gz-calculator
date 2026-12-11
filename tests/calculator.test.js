@@ -421,7 +421,7 @@ test('JSON datasets store raw published rates without appliedSpecialRate and cov
     assert.equal(uvpSeniorPresent + uvpJuniorPresent, 134);
 });
 
-test('DKVS dept_mru Jan 2025 preserves 25 760 UAH control result and June 2025 missing row via lookupRate', () => {
+test('DKVS dept_mru Jan 2025 preserves 26 339,60 UAH control result and June 2025 missing row via lookupRate', () => {
     const entry = Dkvs.lookupRate({
         agency: 'dkvs',
         institutionGroup: 'dept_mru',
@@ -435,8 +435,8 @@ test('DKVS dept_mru Jan 2025 preserves 25 760 UAH control result and June 2025 m
     assert.equal(entry.source, 'MRY_01.2025.pdf');
     assert.equal(entry.page, 1);
     assert.equal(entry.publishedSpecialRate, 56.9);
-    assert.equal(entry.appliedSpecialRate, 50);
-    assert.equal(entry.capApplied, true);
+    assert.equal(entry.appliedSpecialRate, 56.9);
+    assert.equal(entry.capApplied, false);
     assert.equal(entry.premiumRate, 263.2);
 
     const calc = Dkvs.calculateAllowance({
@@ -445,12 +445,12 @@ test('DKVS dept_mru Jan 2025 preserves 25 760 UAH control result and June 2025 m
         seniority: 40,
         publishedSpecialRate: entry.publishedSpecialRate,
         premiumRate: entry.premiumRate,
-        applyCap50: true
+        applyCap50: false
     });
     assert.equal(calc.seniorityAmount, 2400);
-    assert.equal(calc.specialAmount, 4200);
+    assert.equal(calc.specialAmount, 4779.6);
     assert.equal(calc.premiumAmount, 13160);
-    assert.equal(calc.total, 25760);
+    assert.equal(calc.total, 26339.6);
 
     const juneCheck = Dkvs.checkRatesAvailability('dkvs', '2025-06', 'head_dept_mru', 'joint', 'dept_mru');
     assert.equal(juneCheck.available, false);
@@ -477,7 +477,7 @@ test('UVP and SIZO Chief Engineer 2025-01 -> 29 842 UAH, 0% valid premium vs mis
         seniority: 40,
         publishedSpecialRate: chiefJan25.publishedSpecialRate,
         premiumRate: chiefJan25.premiumRate,
-        applyCap50: true
+        applyCap50: false
     });
     assert.equal(calcChief.total, 29842);
 
@@ -508,8 +508,8 @@ test('UVP and SIZO Chief Engineer 2025-01 -> 29 842 UAH, 0% valid premium vs mis
     });
     assert.equal(cappedEntry.available, true);
     assert.equal(cappedEntry.publishedSpecialRate, 50.9);
-    assert.equal(cappedEntry.appliedSpecialRate, 50);
-    assert.equal(cappedEntry.capApplied, true);
+    assert.equal(cappedEntry.appliedSpecialRate, 50.9);
+    assert.equal(cappedEntry.capApplied, false);
 
     const juniorEntry = Dkvs.lookupRate({
         agency: 'dkvs',
@@ -624,7 +624,7 @@ test('Unified missing-rate resolution, scenario source period, and manual 0% ove
     });
     assert.equal(confirmedManualZero.available, true);
     assert.equal(confirmedManualZero.mode, 'manual');
-    assert.equal(confirmedManualZero.appliedSpecialRate, 50);
+    assert.equal(confirmedManualZero.appliedSpecialRate, 56.9);
     assert.equal(confirmedManualZero.premiumRate, 0);
 });
 
@@ -811,7 +811,7 @@ test('DKVS period lookup: dataset quick periods, custom other month exact JSON m
     assert.equal(Dkvs.hasTableForPeriod('dept_mru', 'joint', '2025-01'), true);
     assert.equal(Dkvs.hasTableForPeriod('dept_mru', 'joint', '2025-03'), false);
 
-    // 2025-01 через точний ID місяця дає ідентичний контрольний результат (25 760 грн)
+    // 2025-01 через точний ID місяця дає ідентичний контрольний результат (26 339,60 грн)
     const jan25Resolved = Dkvs.resolveDkvsRates({
         institutionGroup: 'dept_mru',
         periodId: '2025-01',
@@ -826,9 +826,9 @@ test('DKVS period lookup: dataset quick periods, custom other month exact JSON m
         seniority: 40,
         publishedSpecialRate: jan25Resolved.publishedSpecialRate,
         premiumRate: jan25Resolved.premiumRate,
-        applyCap50: true
+        applyCap50: false
     });
-    assert.equal(jan25Calc.total, 25760);
+    assert.equal(jan25Calc.total, 26339.6);
 
     // Місяць без таблиці (2025-03): не підставляє ставки автоматично, дозволяє ручний 0% та явний сценарій
     const mar25Missing = Dkvs.resolveDkvsRates({
@@ -866,7 +866,7 @@ test('DKVS period lookup: dataset quick periods, custom other month exact JSON m
     });
     assert.equal(mar25Scenario.available, true);
     assert.equal(mar25Scenario.mode, 'scenario');
-    assert.equal(mar25Scenario.appliedSpecialRate, 50);
+    assert.equal(mar25Scenario.appliedSpecialRate, 56.9);
     assert.equal(mar25Scenario.premiumRate, 263.2);
 
     // Місяці без таблиць підтримують ручне введення для підтверджених періодів (>= 2018-03)
@@ -896,7 +896,7 @@ test('DKVS Генеральна дирекція (dkvs-gd.json): 53 verified rec
     assert.ok(subtab);
     assert.equal(subtab.status, 'ready');
     assert.equal(subtab.dataFile, 'dkvs-gd.json');
-    assert.equal(subtab.capApplies, true);
+    assert.equal(subtab.capApplies, false);
     assert.ok(subtab.capScope.includes('83737/16.3.2/24-26'));
 
     const gdPeriods = Dkvs.getGroupPeriods('gd');
@@ -1223,7 +1223,7 @@ test('DKVS paramilitary rates preserve the published and applied January 2024 fe
     });
     assert.equal(feldsher.available, true);
     assert.equal(feldsher.publishedSpecialRate, 50.2);
-    assert.equal(feldsher.appliedSpecialRate, 50);
+    assert.equal(feldsher.appliedSpecialRate, 50.2);
     assert.equal(feldsher.premiumRate, 134);
 
     const resolve = (periodId, positionId) => Dkvs.resolveDkvsRates({
