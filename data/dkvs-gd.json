@@ -44,9 +44,199 @@
           "id": "junior_inspector_cat2_all",
           "title": "Молодший інспектор: 2 категорії, усіх найменувань",
           "roleGroup": "Молодший начальницький склад"
+        },
+        {
+          "id": "department_sector_head",
+          "title": "Начальник сектору у складі відділу"
+        },
+        {
+          "id": "inspector",
+          "title": "Інспектор"
+        },
+        {
+          "id": "senior_inspector",
+          "title": "Старший інспектор"
+        },
+        {
+          "id": "junior_inspector",
+          "title": "Молодший інспектор"
         }
       ],
       "periods": {
+        "2018-03": {
+          "label": "Березень 2018",
+          "source": {
+            "document": "Генер.дирекція_2018.pdf",
+            "page": 1,
+            "coveringLetter": "",
+            "salaryBaseNote": "У таблиці за березень 2018 року розрахункову величину окладів не зазначено."
+          },
+          "rates": {
+            "head_division": {
+              "special": 0,
+              "premium": 27
+            },
+            "deputy_head_division": {
+              "special": 0,
+              "premium": 24.2
+            },
+            "senior_inspector_special": {
+              "special": 0,
+              "premium": 25.1
+            },
+            "head_guard_shift": {
+              "special": 0,
+              "premium": 25.2
+            },
+            "junior_inspector_cat1": {
+              "special": 0,
+              "premium": 28.4
+            },
+            "junior_inspector_cat2_all": null,
+            "department_sector_head": {
+              "special": 0,
+              "premium": 25
+            },
+            "inspector": {
+              "special": 0,
+              "premium": 26.9
+            },
+            "senior_inspector": null,
+            "junior_inspector": null
+          }
+        },
+        "2020-01": {
+          "label": "Січень 2020",
+          "source": {
+            "document": "Лист 27288 від 07.03.23 Гендир 2020-2022 сж.pdf",
+            "page": 3,
+            "coveringLetter": "Лист Мін’юсту від 07.03.2023 № 27288/16.3.2/24-23",
+            "salaryBaseNote": "Відсотки розраховано з прожиткового мінімуму на 01.01.2018 (1 762 грн), згідно з приміткою до таблиці."
+          },
+          "rates": {
+            "head_division": {
+              "special": 50,
+              "premium": 30
+            },
+            "deputy_head_division": {
+              "special": 45,
+              "premium": 30
+            },
+            "senior_inspector_special": {
+              "special": 35,
+              "premium": 30
+            },
+            "head_guard_shift": {
+              "special": 30,
+              "premium": 27.5
+            },
+            "junior_inspector_cat1": null,
+            "junior_inspector_cat2_all": null,
+            "department_sector_head": {
+              "special": 50,
+              "premium": 30
+            },
+            "inspector": {
+              "special": 35,
+              "premium": 30
+            },
+            "senior_inspector": null,
+            "junior_inspector": {
+              "special": 46.7,
+              "premium": 24.5
+            }
+          }
+        },
+        "2021-01": {
+          "label": "Січень 2021",
+          "source": {
+            "document": "Лист 27288 від 07.03.23 Гендир 2020-2022 сж.pdf",
+            "page": 4,
+            "coveringLetter": "Лист Мін’юсту від 07.03.2023 № 27288/16.3.2/24-23",
+            "salaryBaseNote": "Відсотки розраховано з прожиткового мінімуму на 01.01.2018 (1 762 грн), згідно з приміткою до таблиці."
+          },
+          "rates": {
+            "head_division": {
+              "special": 50,
+              "premium": 100
+            },
+            "deputy_head_division": {
+              "special": 45,
+              "premium": 95
+            },
+            "senior_inspector_special": {
+              "special": 35,
+              "premium": 80
+            },
+            "head_guard_shift": {
+              "special": 30,
+              "premium": 83.8
+            },
+            "junior_inspector_cat1": null,
+            "junior_inspector_cat2_all": null,
+            "department_sector_head": {
+              "special": 50,
+              "premium": 100
+            },
+            "inspector": {
+              "special": 32.7,
+              "premium": 80
+            },
+            "senior_inspector": {
+              "special": 33.5,
+              "premium": 80
+            },
+            "junior_inspector": {
+              "special": 30,
+              "premium": 81.3
+            }
+          }
+        },
+        "2022-01": {
+          "label": "Січень 2022",
+          "source": {
+            "document": "Лист 27288 від 07.03.23 Гендир 2020-2022 сж.pdf",
+            "page": 5,
+            "coveringLetter": "Лист Мін’юсту від 07.03.2023 № 27288/16.3.2/24-23",
+            "salaryBaseNote": "Відсотки розраховано з прожиткового мінімуму на 01.01.2018 (1 762 грн), згідно з приміткою до таблиці."
+          },
+          "rates": {
+            "head_division": {
+              "special": 50,
+              "premium": 135
+            },
+            "deputy_head_division": {
+              "special": 37.7,
+              "premium": 102.3
+            },
+            "senior_inspector_special": {
+              "special": 35,
+              "premium": 115.8
+            },
+            "head_guard_shift": {
+              "special": 30,
+              "premium": 100
+            },
+            "junior_inspector_cat1": null,
+            "junior_inspector_cat2_all": null,
+            "department_sector_head": {
+              "special": 50,
+              "premium": 125
+            },
+            "inspector": {
+              "special": 33,
+              "premium": 110
+            },
+            "senior_inspector": {
+              "special": 33.4,
+              "premium": 110
+            },
+            "junior_inspector": {
+              "special": 30,
+              "premium": 98.8
+            }
+          }
+        },
         "2024-01": {
           "label": "Січень 2024",
           "source": {
@@ -54,12 +244,31 @@
             "page": 1
           },
           "rates": {
-            "head_division": { "special": 50, "premium": 180 },
+            "head_division": {
+              "special": 50,
+              "premium": 180
+            },
             "deputy_head_division": null,
-            "senior_inspector_special": { "special": 35, "premium": 176.7 },
-            "head_guard_shift": { "special": 35, "premium": 184 },
-            "junior_inspector_cat1": { "special": 30, "premium": 165.5 },
-            "junior_inspector_cat2_all": { "special": 30, "premium": 113.3 }
+            "senior_inspector_special": {
+              "special": 35,
+              "premium": 176.7
+            },
+            "head_guard_shift": {
+              "special": 35,
+              "premium": 184
+            },
+            "junior_inspector_cat1": {
+              "special": 30,
+              "premium": 165.5
+            },
+            "junior_inspector_cat2_all": {
+              "special": 30,
+              "premium": 113.3
+            },
+            "department_sector_head": null,
+            "inspector": null,
+            "senior_inspector": null,
+            "junior_inspector": null
           }
         },
         "2025-01": {
@@ -69,12 +278,34 @@
             "page": 1
           },
           "rates": {
-            "head_division": { "special": 50, "premium": 210 },
-            "deputy_head_division": { "special": 50, "premium": 210 },
-            "senior_inspector_special": { "special": 35, "premium": 210 },
-            "head_guard_shift": { "special": 35, "premium": 210 },
-            "junior_inspector_cat1": { "special": 30, "premium": 210 },
-            "junior_inspector_cat2_all": { "special": 30, "premium": 210 }
+            "head_division": {
+              "special": 50,
+              "premium": 210
+            },
+            "deputy_head_division": {
+              "special": 50,
+              "premium": 210
+            },
+            "senior_inspector_special": {
+              "special": 35,
+              "premium": 210
+            },
+            "head_guard_shift": {
+              "special": 35,
+              "premium": 210
+            },
+            "junior_inspector_cat1": {
+              "special": 30,
+              "premium": 210
+            },
+            "junior_inspector_cat2_all": {
+              "special": 30,
+              "premium": 210
+            },
+            "department_sector_head": null,
+            "inspector": null,
+            "senior_inspector": null,
+            "junior_inspector": null
           }
         },
         "2025-06": {
@@ -84,12 +315,34 @@
             "page": 1
           },
           "rates": {
-            "head_division": { "special": 50, "premium": 216 },
-            "deputy_head_division": { "special": 50, "premium": 216 },
-            "senior_inspector_special": { "special": 35, "premium": 216 },
-            "head_guard_shift": { "special": 35, "premium": 216 },
-            "junior_inspector_cat1": { "special": 30, "premium": 216 },
-            "junior_inspector_cat2_all": { "special": 30, "premium": 216 }
+            "head_division": {
+              "special": 50,
+              "premium": 216
+            },
+            "deputy_head_division": {
+              "special": 50,
+              "premium": 216
+            },
+            "senior_inspector_special": {
+              "special": 35,
+              "premium": 216
+            },
+            "head_guard_shift": {
+              "special": 35,
+              "premium": 216
+            },
+            "junior_inspector_cat1": {
+              "special": 30,
+              "premium": 216
+            },
+            "junior_inspector_cat2_all": {
+              "special": 30,
+              "premium": 216
+            },
+            "department_sector_head": null,
+            "inspector": null,
+            "senior_inspector": null,
+            "junior_inspector": null
           }
         },
         "2026-01": {
@@ -99,12 +352,34 @@
             "page": 1
           },
           "rates": {
-            "head_division": { "special": 50, "premium": 204 },
-            "deputy_head_division": { "special": 50, "premium": 204 },
-            "senior_inspector_special": { "special": 35, "premium": 204 },
-            "head_guard_shift": { "special": 35, "premium": 204 },
-            "junior_inspector_cat1": { "special": 30, "premium": 204 },
-            "junior_inspector_cat2_all": { "special": 30, "premium": 204 }
+            "head_division": {
+              "special": 50,
+              "premium": 204
+            },
+            "deputy_head_division": {
+              "special": 50,
+              "premium": 204
+            },
+            "senior_inspector_special": {
+              "special": 35,
+              "premium": 204
+            },
+            "head_guard_shift": {
+              "special": 35,
+              "premium": 204
+            },
+            "junior_inspector_cat1": {
+              "special": 30,
+              "premium": 204
+            },
+            "junior_inspector_cat2_all": {
+              "special": 30,
+              "premium": 204
+            },
+            "department_sector_head": null,
+            "inspector": null,
+            "senior_inspector": null,
+            "junior_inspector": null
           }
         }
       }

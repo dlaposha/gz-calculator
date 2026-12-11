@@ -350,9 +350,9 @@
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704 (п. 4 — база 1 762 грн)',
                 'Лист Мін’юсту від 08.06.2026 № 83737/16.3.2/24-26 (стор. 1–2; додаток на 12 арк.)',
-                'GD_01.2024.pdf, GD_01.2025.pdf, GD_06.2025.pdf, GD_01.2026.pdf (стор. 1; дані в data/dkvs-gd.json)'
+                'Генер.дирекція_2018.pdf (стор. 1), лист Мін’юсту № 27288 від 07.03.2023 (таблиці на стор. 3–5 PDF) та таблиці GD_01.2024–GD_01.2026 (стор. 1)'
             ],
-            methodologyNote: 'Автоматичні середні ставки (23 наявні записи + 1 пропуск у 01.2024 для «Заступник начальника відділу») перенесені з таблиць GD_01.2024–GD_01.2026. Межа 50% ОПС підтверджена листом від 08.06.2026 № 83737/16.3.2/24-26. База ОПС: ПО + ОЗ + вислуга; база премії: ПО.'
+            methodologyNote: 'Середні ставки за березень 2018, січень 2020–2022 та чотири місяці 2024–2026 (53 записи). Межа 50% ОПС підтверджена листом від 08.06.2026 № 83737/16.3.2/24-26. База ОПС: ПО + ОЗ + вислуга; база премії: ПО.'
         },
         {
             id: 'vf',
@@ -1077,8 +1077,8 @@
             page: periodObj.source.page,
             specialRateBase: dataset.bases.special,
             premiumRateBase: dataset.bases.premium,
-            salaryBaseNote: dataset.bases.salaryBase,
-            coveringLetter: dataset.coveringLetter,
+            salaryBaseNote: periodObj.source.salaryBaseNote ?? dataset.bases.salaryBase,
+            coveringLetter: periodObj.source.coveringLetter ?? dataset.coveringLetter,
             capLimit: SPECIAL_RATE_CAP,
             capBasis: CAP_BASIS,
             capScope: subtab.capScope

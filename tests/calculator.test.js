@@ -891,7 +891,7 @@ test('DKVS period lookup: dataset quick periods, custom other month exact JSON m
     assert.equal(pre2018.rulesConfirmed, false);
 });
 
-test('DKVS Генеральна дирекція (dkvs-gd.json): 23 verified records, Jan 2024 control (50%/180%), missing deputy in Jan 2024, and manual 0%', () => {
+test('DKVS Генеральна дирекція (dkvs-gd.json): 53 verified records, Jan 2024 control (50%/180%), missing deputy in Jan 2024, and manual 0%', () => {
     const subtab = Dkvs.getSubtabMeta('gd');
     assert.ok(subtab);
     assert.equal(subtab.status, 'ready');
@@ -900,7 +900,7 @@ test('DKVS Генеральна дирекція (dkvs-gd.json): 23 verified rec
     assert.ok(subtab.capScope.includes('83737/16.3.2/24-26'));
 
     const gdPeriods = Dkvs.getGroupPeriods('gd');
-    assert.deepEqual(gdPeriods.map(p => p.id), ['2024-01', '2025-01', '2025-06', '2026-01']);
+    assert.deepEqual(gdPeriods.map(p => p.id), ['2018-03', '2020-01', '2021-01', '2022-01', '2024-01', '2025-01', '2025-06', '2026-01']);
 
     let presentCount = 0;
     let nullCount = 0;
@@ -911,8 +911,8 @@ test('DKVS Генеральна дирекція (dkvs-gd.json): 23 verified rec
             else nullCount += 1;
         }
     }
-    assert.equal(presentCount, 23);
-    assert.equal(nullCount, 1);
+    assert.equal(presentCount, 53);
+    assert.equal(nullCount, 27);
 
     // Контроль за січень 2024: Начальник відділу — ОПС 50%, премія 180% (GD_01.2024.pdf)
     const jan24Head = Dkvs.resolveDkvsRates({
@@ -953,6 +953,17 @@ test('DKVS Генеральна дирекція (dkvs-gd.json): 23 verified rec
     assert.equal(jan24DeputyZero.mode, 'manual');
     assert.equal(jan24DeputyZero.appliedSpecialRate, 0);
     assert.equal(jan24DeputyZero.premiumRate, 0);
+
+    const lookup = (period, positionId) => Dkvs.lookupRate({
+        institutionGroup: 'gd', personnelCategory: 'joint', period, positionId
+    });
+    assert.equal(lookup('2018-03', 'head_division').publishedSpecialRate, 0);
+    assert.equal(lookup('2018-03', 'head_division').premiumRate, 27);
+    assert.equal(lookup('2020-01', 'senior_inspector').available, false);
+    const jan22Head = lookup('2022-01', 'head_division');
+    assert.equal(jan22Head.premiumRate, 135);
+    assert.equal(jan22Head.page, 5);
+    assert.match(jan22Head.coveringLetter, /27288/);
 });
 
 test('ZSU Ukrainian calendar helpers: DD.MM.YYYY parsing, invalid leap dates, and Monday-first February 2024 grid', () => {
