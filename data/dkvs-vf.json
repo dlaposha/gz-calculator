@@ -51,7 +51,7 @@
         "2018-03": {
           "label": "Березень 2018",
           "source": {
-            "document": "Воєнізовані формування_2018.pdf",
+            "document": "DKVS_VF_2018-03.pdf",
             "page": 1
           },
           "rates": {
@@ -89,7 +89,7 @@
         "2019-03": {
           "label": "Березень 2019",
           "source": {
-            "document": "VF_2019.pdf",
+            "document": "DKVS_VF_2019-03.pdf",
             "page": 1
           },
           "rates": {
@@ -127,7 +127,7 @@
         "2024-01": {
           "label": "Січень 2024",
           "source": {
-            "document": "VF_01.2024.pdf",
+            "document": "DKVS_VF_2024-01.pdf",
             "page": 1
           },
           "rates": {
@@ -160,7 +160,7 @@
         "2025-01": {
           "label": "Січень 2025",
           "source": {
-            "document": "VF_01.2025.pdf",
+            "document": "DKVS_VF_2025-01.pdf",
             "page": 1
           },
           "rates": {
@@ -193,7 +193,7 @@
         "2025-06": {
           "label": "Червень 2025",
           "source": {
-            "document": "VF_06.2025.pdf",
+            "document": "DKVS_VF_2025-06.pdf",
             "page": 1
           },
           "rates": {
@@ -226,7 +226,7 @@
         "2026-01": {
           "label": "Січень 2026",
           "source": {
-            "document": "VF_01.2026.pdf",
+            "document": "DKVS_VF_2026-01.pdf",
             "page": 1
           },
           "rates": {

@@ -116,7 +116,7 @@
         "2024-01": {
           "label": "Січень 2024",
           "source": {
-            "document": "UVP_Sizo_01.2024.pdf",
+            "document": "DKVS_UVP_SIZO_senior_2024-01.pdf",
             "page": 1
           },
           "rates": {
@@ -149,7 +149,7 @@
         "2025-01": {
           "label": "Січень 2025",
           "source": {
-            "document": "UVP_Sizo_01.2025.pdf",
+            "document": "DKVS_UVP_SIZO_senior_2025-01.pdf",
             "page": 1
           },
           "rates": {
@@ -182,7 +182,7 @@
         "2025-06": {
           "label": "Червень 2025",
           "source": {
-            "document": "UVP_Sizo_06.2025.pdf",
+            "document": "DKVS_UVP_SIZO_senior_2025-06.pdf",
             "page": 1
           },
           "rates": {
@@ -215,7 +215,7 @@
         "2026-01": {
           "label": "Січень 2026",
           "source": {
-            "document": "UVP_Sizo_01.2026.pdf",
+            "document": "DKVS_UVP_SIZO_senior_2026-01.pdf",
             "page": 1
           },
           "rates": {
@@ -300,7 +300,7 @@
         "2024-01": {
           "label": "Січень 2024",
           "source": {
-            "document": "UVP_Sizo_mol_01.2024.pdf",
+            "document": "DKVS_UVP_SIZO_junior_2024-01.pdf",
             "page": 1
           },
           "rates": {
@@ -320,7 +320,7 @@
         "2025-01": {
           "label": "Січень 2025",
           "source": {
-            "document": "UVP_Sizo_mol_01.2025.pdf",
+            "document": "DKVS_UVP_SIZO_junior_2025-01.pdf",
             "page": 1
           },
           "rates": {
@@ -340,7 +340,7 @@
         "2025-06": {
           "label": "Червень 2025",
           "source": {
-            "document": "UVP_Sizo_mol_06.2025.pdf",
+            "document": "DKVS_UVP_SIZO_junior_2025-06.pdf",
             "page": 1
           },
           "rates": {
@@ -360,7 +360,7 @@
         "2026-01": {
           "label": "Січень 2026",
           "source": {
-            "document": "UVP_Sizo_mol_01.2026.pdf",
+            "document": "DKVS_UVP_SIZO_junior_2026-01.pdf",
             "page": 1
           },
           "rates": {

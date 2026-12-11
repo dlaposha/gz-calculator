@@ -176,7 +176,7 @@
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%)',
                 'Постанова КМУ від 13.02.2008 № 45 (Порядок № 45)',
                 'Постанова КМУ від 30.08.2017 № 704 (п. 4 — оклади з 1 762 грн)',
-                'МРУ_2018.pdf, MRY_2019.pdf та листи Мін’юсту № 27026, № 58665 і № 58667 (історичні таблиці)',
+                'DKVS_Dept_MRU_2018-03.pdf, DKVS_Dept_MRU_2019-03.pdf та листи Мін’юсту № 27026, № 58665 і № 58667 (історичні таблиці)',
                 'Листи Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26 та від 05.06.2026 № 83264/16.3.2/11-26'
             ],
             methodologyNote: 'Єдина група ДКВС (історична назва — Державна пенітенціарна служба) із сімома підвкладками груп установ: готові JSON-довідники для Департаменту/МРУ та УВП/СІЗО і ручне введення за перевіреною формулою для решти п’яти груп.'
@@ -298,7 +298,7 @@
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%)',
                 'Постанова КМУ від 13.02.2008 № 45 (Порядок № 45); Постанова КМУ від 30.08.2017 № 704 (п. 4 — 1 762 грн)',
-                'MRY_01.2024.pdf, MRY_01.2025.pdf, MRY_06.2025.pdf, MRY_01.2026.pdf (стор. 1; дані в data/dkvs-dept-mru.json)',
+                'DKVS_Dept_MRU_2024-01.pdf, DKVS_Dept_MRU_2025-01.pdf, DKVS_Dept_MRU_2025-06.pdf, DKVS_Dept_MRU_2026-01.pdf (стор. 1; дані в data/dkvs-dept-mru.json)',
                 'Листи Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26 та від 05.06.2026 № 83264/16.3.2/11-26'
             ],
             methodologyNote: 'Оберіть вибірку за органом та періодом. Історичні таблиці охоплюють березень 2018 і 2019 та січень 2020–2023. Для відсутніх ставок доступне ручне введення.'
@@ -316,7 +316,7 @@
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%)',
                 'Постанова КМУ від 13.02.2008 № 45 (Порядок № 45); Постанова КМУ від 30.08.2017 № 704 (п. 4 — 1 762 грн)',
-                'UVP_Sizo_01.2024.pdf–UVP_Sizo_01.2026.pdf та UVP_Sizo_mol_01.2024.pdf–UVP_Sizo_mol_01.2026.pdf (стор. 1; дані в data/dkvs-uvp-sizo.json)',
+                'DKVS_UVP_SIZO_senior_2024-01.pdf–DKVS_UVP_SIZO_senior_2026-01.pdf та DKVS_UVP_SIZO_junior_2024-01.pdf–DKVS_UVP_SIZO_junior_2026-01.pdf (стор. 1; дані в data/dkvs-uvp-sizo.json)',
                 'Листи Мін’юсту від 26.05.2026 № 76733/16.3.2/32-26 (додаток на 16 арк.) та від 05.06.2026 № 83264/16.3.2/11-26'
             ],
             methodologyNote: 'Дві категорії складу за 01.2024, 01.2025, 06.2025 та 01.2026 (134 звірені записи). Для посад без рядка у таблиці (майстри у 01.2024, 06.2025, 01.2026) та за 2018–2023 рр. доступне ручне введення.'
@@ -334,7 +334,7 @@
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
                 'Лист Мін’юсту від 01.06.2026 № 79806/16.3.2/11-26',
-                'Academy_*.pdf та Academy_mol_*.pdf (стор. 1; ставки в data/dkvs-academy.json)'
+                'DKVS_Academy_commanding_2024-01..2026-01.pdf та DKVS_Academy_junior_2024-01..2026-01.pdf (стор. 1; ставки в data/dkvs-academy.json)'
             ],
             methodologyNote: 'Середні фактично виплачені ставки двох категорій складу за січень 2024, січень і червень 2025 та січень 2026 року (128 записів).'
         },
@@ -351,7 +351,7 @@
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704 (п. 4 — база 1 762 грн)',
                 'Лист Мін’юсту від 08.06.2026 № 83737/16.3.2/24-26 (стор. 1–2; додаток на 12 арк.)',
-                'Генер.дирекція_2018.pdf (стор. 1), лист Мін’юсту № 27288 від 07.03.2023 (таблиці на стор. 3–5 PDF) та таблиці GD_01.2024–GD_01.2026 (стор. 1)'
+                'DKVS_GD_2018-03.pdf (стор. 1), лист Мін’юсту № 27288 від 07.03.2023 (таблиці на стор. 3–5 PDF) та таблиці DKVS_GD_2024-01.pdf–DKVS_GD_2026-01.pdf (стор. 1)'
             ],
             methodologyNote: 'Середні ставки за березень 2018, січень 2020–2022 та чотири місяці 2024–2026 (53 записи). Межа 50% ОПС підтверджена листом від 08.06.2026 № 83737/16.3.2/24-26. База ОПС: ПО + ОЗ + вислуга; база премії: ПО.'
         },
@@ -367,7 +367,7 @@
             capScope: 'Межа 50% надбавки за особливості проходження служби за п. 1 гл. 5 розд. II Порядку № 925/5.',
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
-                'Воєнізовані формування_2018.pdf, VF_2019.pdf, VF_01.2024.pdf, VF_01.2025.pdf, VF_06.2025.pdf та VF_01.2026.pdf (стор. 1; ставки в data/dkvs-vf.json)'
+                'DKVS_VF_2018-03.pdf, DKVS_VF_2019-03.pdf, DKVS_VF_2024-01.pdf, DKVS_VF_2025-01.pdf, DKVS_VF_2025-06.pdf та DKVS_VF_2026-01.pdf (стор. 1; ставки в data/dkvs-vf.json)'
             ],
             methodologyNote: 'Середні фактично виплачені ставки за березень 2018 і 2019, січень 2024, січень і червень 2025 та січень 2026 року (38 записів).'
         },
@@ -384,7 +384,7 @@
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
                 'Лист Мін’юсту від 08.06.2026 № 83723/16.3.2/11-26 (стор. 1–2)',
-                'Пробація_2018.pdf (стор. 1 — березень 2018), Probatia_2019.pdf (стор. 1 — березень 2019), Лист Мін’юсту від 06.03.2023 № 27055/16.3.2/11-23 (Лист 27055 від 06.03.23 Пробація 2020-2022 сж.pdf, стор. 14–16 — січень 2020, 2021, 2022; ставки в data/dkvs-probation.json)'
+                'DKVS_Probation_2018-03.pdf (стор. 1 — березень 2018), DKVS_Probation_2019-03.pdf (стор. 1 — березень 2019), Лист Мін’юсту від 06.03.2023 № 27055/16.3.2/11-23 (MJU_Letter_2023-03-06_No_27055_Probation_2020-2022.pdf, стор. 14–16 — січень 2020, 2021, 2022; ставки в data/dkvs-probation.json)'
             ],
             methodologyNote: 'Середні фактично виплачені ставки за березень 2018, березень 2019 та січень 2020–2022 років (окремі посади в таблицях 2018, 2021 і 2022 років відсутні). Для інших місяців доступне ручне введення.'
         },
@@ -401,7 +401,7 @@
             sources: [
                 'Наказ Мін’юсту від 28.03.2018 № 925/5 (п. 1 гл. 5 розд. II — межа ОПС 50%); Порядок № 45; Постанова КМУ № 704',
                 'Лист Мін’юсту від 01.06.2026 № 79806/16.3.2/11-26',
-                'Навч.заклади_ряд.і_молодш._2018.pdf, Центри_підв.кваліф._2018.pdf, NavchalniZaklady (RiMNC).pdf та Centr_2019.pdf (стор. 1; ставки в data/dkvs-training.json)'
+                'DKVS_Training_schools_junior_2018-03.pdf, DKVS_Training_centres_commanding_2018-03.pdf, DKVS_Training_schools_junior_2019-03.pdf та DKVS_Training_centres_commanding_2019-03.pdf (стор. 1; ставки в data/dkvs-training.json)'
             ],
             methodologyNote: 'Середні фактично виплачені ставки за березень 2018 та березень 2019 року для двох окремих груп (53 записи). Для інших місяців доступне ручне введення.'
         }
@@ -1080,6 +1080,7 @@
             premiumRateBase: dataset.bases.premium,
             salaryBaseNote: periodObj.source.salaryBaseNote ?? dataset.bases.salaryBase,
             coveringLetter: periodObj.source.coveringLetter ?? dataset.coveringLetter,
+            letter: periodObj.source.letter ?? null,
             capLimit: SPECIAL_RATE_CAP,
             capBasis: CAP_BASIS,
             capScope: subtab.capScope
@@ -1322,11 +1323,24 @@
                     capApplied: entry.capApplied,
                     premiumRate: entry.premiumRate,
                     source: entry.source,
-                    page: entry.page
+                    page: entry.page,
+                    coveringLetter: entry.coveringLetter,
+                    letter: entry.letter
                 };
             }
         }
         return null;
+    }
+
+    function formatDkvsSourceLabel(entry) {
+        if (!entry) return '';
+        const letter = entry.letter || entry.coveringLetter;
+        const baseDoc = `${entry.source}, стор. ${entry.page}`;
+        if (letter) {
+            return `${letter}; ${baseDoc}`;
+        }
+        const periodLower = entry.periodLabel ? entry.periodLabel.toLowerCase() : entry.periodId;
+        return `Таблиця Мін’юсту за ${periodLower} (${baseDoc})`;
     }
 
     function normalizeManualRateInput(value) {
@@ -1478,8 +1492,8 @@
                     capApplied: false,
                     premiumRate: pr,
                     scenarioCandidate,
-                    specialSource: hasManualSp ? 'Введено вручну' : `Сценарій (${scenarioCandidate.periodLabel}, ${scenarioCandidate.source}, стор. ${scenarioCandidate.page})`,
-                    premiumSource: hasManualPr ? 'Введено вручну' : `Сценарій (${scenarioCandidate.periodLabel}, ${scenarioCandidate.source}, стор. ${scenarioCandidate.page})`,
+                    specialSource: hasManualSp ? 'Введено вручну' : `Сценарій (${scenarioCandidate.periodLabel}; ${formatDkvsSourceLabel(scenarioCandidate)})`,
+                    premiumSource: hasManualPr ? 'Введено вручну' : `Сценарій (${scenarioCandidate.periodLabel}; ${formatDkvsSourceLabel(scenarioCandidate)})`,
                     missingComponents: []
                 };
             }
@@ -1546,8 +1560,8 @@
                 capApplied: false,
                 premiumRate: pr,
                 entry,
-                specialSource: hasManualSp ? 'Введено вручну' : `${entry.source} (стор. ${entry.page})`,
-                premiumSource: hasManualPr ? 'Введено вручну' : `${entry.source} (стор. ${entry.page})`,
+                specialSource: hasManualSp ? 'Введено вручну' : formatDkvsSourceLabel(entry),
+                premiumSource: hasManualPr ? 'Введено вручну' : formatDkvsSourceLabel(entry),
                 missingComponents: [],
                 scenarioCandidate: null
             };

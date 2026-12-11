@@ -432,7 +432,7 @@ test('DKVS dept_mru Jan 2025 preserves 26 339,60 UAH control result and June 202
     assert.ok(entry);
     assert.equal(entry.available, true);
     assert.equal(entry.positionTitle, 'Заступник начальника відділу у складі управління');
-    assert.equal(entry.source, 'MRY_01.2025.pdf');
+    assert.equal(entry.source, 'DKVS_Dept_MRU_2025-01.pdf');
     assert.equal(entry.page, 1);
     assert.equal(entry.publishedSpecialRate, 56.9);
     assert.equal(entry.appliedSpecialRate, 56.9);
@@ -452,6 +452,16 @@ test('DKVS dept_mru Jan 2025 preserves 26 339,60 UAH control result and June 202
     assert.equal(calc.premiumAmount, 13160);
     assert.equal(calc.total, 26339.6);
 
+    const resolvedJan25 = Dkvs.resolveDkvsRates({
+        institutionGroup: 'dept_mru',
+        periodId: '2025-01',
+        personnelCategory: 'joint',
+        positionId: 'deputy_head_division_in_dir'
+    });
+    assert.ok(resolvedJan25.specialSource.includes('76733/16.3.2/32-26'));
+    assert.ok(resolvedJan25.specialSource.includes('DKVS_Dept_MRU_2025-01.pdf'));
+    assert.ok(resolvedJan25.specialSource.includes('стор. 1'));
+
     const juneCheck = Dkvs.checkRatesAvailability('dkvs', '2025-06', 'head_dept_mru', 'joint', 'dept_mru');
     assert.equal(juneCheck.available, false);
     assert.deepEqual(juneCheck.missingComponents, ['special', 'premium']);
@@ -469,7 +479,7 @@ test('UVP and SIZO Chief Engineer 2025-01 -> 29 842 UAH, 0% valid premium vs mis
     assert.equal(chiefJan25.available, true);
     assert.equal(chiefJan25.publishedSpecialRate, 45.5);
     assert.equal(chiefJan25.premiumRate, 352.4);
-    assert.equal(chiefJan25.source, 'UVP_Sizo_01.2025.pdf');
+    assert.equal(chiefJan25.source, 'DKVS_UVP_SIZO_senior_2025-01.pdf');
 
     const calcChief = Dkvs.calculateAllowance({
         salary: 5000,
@@ -519,7 +529,7 @@ test('UVP and SIZO Chief Engineer 2025-01 -> 29 842 UAH, 0% valid premium vs mis
         positionId: 'junior_inspector_cat1'
     });
     assert.equal(juniorEntry.available, true);
-    assert.equal(juniorEntry.source, 'UVP_Sizo_mol_01.2026.pdf');
+    assert.equal(juniorEntry.source, 'DKVS_UVP_SIZO_junior_2026-01.pdf');
     assert.equal(juniorEntry.publishedSpecialRate, 45.3);
     assert.equal(juniorEntry.premiumRate, 188.4);
 
@@ -914,7 +924,7 @@ test('DKVS Генеральна дирекція (dkvs-gd.json): 53 verified rec
     assert.equal(presentCount, 53);
     assert.equal(nullCount, 27);
 
-    // Контроль за січень 2024: Начальник відділу — ОПС 50%, премія 180% (GD_01.2024.pdf)
+    // Контроль за січень 2024: Начальник відділу — ОПС 50%, премія 180% (DKVS_GD_2024-01.pdf)
     const jan24Head = Dkvs.resolveDkvsRates({
         institutionGroup: 'gd',
         periodId: '2024-01',
@@ -928,7 +938,7 @@ test('DKVS Генеральна дирекція (dkvs-gd.json): 53 verified rec
     assert.equal(jan24Head.capApplied, false);
     assert.equal(jan24Head.premiumRate, 180);
 
-    // Січень 2024: Заступник начальника відділу відсутній у GD_01.2024.pdf
+    // Січень 2024: Заступник начальника відділу відсутній у DKVS_GD_2024-01.pdf
     const jan24DeputyMissing = Dkvs.resolveDkvsRates({
         institutionGroup: 'gd',
         periodId: '2024-01',
