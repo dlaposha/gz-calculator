@@ -2503,16 +2503,15 @@
             } else {
                 notice.hidden = true;
             }
-            const capNote = resolved.capApplied ? ` (у джерелі ${pctFmt.format(resolved.publishedSpecialRate)} %, межа 50%)` : '';
-            el('dkvsSpecialValue').textContent = `${pctFmt.format(resolved.appliedSpecialRate)} %${capNote}`;
+            el('dkvsSpecialValue').textContent = `${pctFmt.format(resolved.appliedSpecialRate)} %`;
             el('dkvsSpecialDesc').textContent = spManual
-                ? 'Введено вручну (пріоритет над таблицею/сценарієм).'
-                : (resolved.mode === 'scenario' ? `Сценарій (${resolved.scenarioCandidate.periodLabel}).` : `Підтверджено (${resolved.specialSource}).`);
+                ? 'Введено вручну.'
+                : (resolved.mode === 'scenario' ? `Сценарій (${resolved.scenarioCandidate.periodLabel}).` : '');
 
             el('dkvsPremiumValue').textContent = `${pctFmt.format(resolved.premiumRate)} % від ПО`;
             el('dkvsPremiumDesc').textContent = prManual
-                ? 'Введено вручну (пріоритет над таблицею/сценарієм).'
-                : (resolved.mode === 'scenario' ? `Сценарій (${resolved.scenarioCandidate.periodLabel}).` : `Підтверджено (${resolved.premiumSource}).`);
+                ? 'Введено вручну.'
+                : (resolved.mode === 'scenario' ? `Сценарій (${resolved.scenarioCandidate.periodLabel}).` : '');
         }
 
         function renderDkvsOrdersAndFormulas(resolved, calc) {
@@ -2549,12 +2548,12 @@
             el('dkvsMethodology').hidden = false;
         }
 
-        function renderComponentsList(dlElement, calc, percentageFmt, isCapApplied) {
+        function renderComponentsList(dlElement, calc, percentageFmt) {
             const rows = [
                 ['Посадовий оклад', calc.salary, false],
                 ['Оклад за спеціальним званням', calc.rank, false],
                 ['Надбавка за вислугу', calc.seniorityAmount, false],
-                [`Надбавка за особливості служби (${percentageFmt.format(calc.appliedSpecialRate)} %${isCapApplied ? `, у таблиці ${percentageFmt.format(calc.publishedSpecialRate)} %` : ''})`, calc.specialAmount, false],
+                [`Надбавка за особливості служби (${percentageFmt.format(calc.appliedSpecialRate)} %)`, calc.specialAmount, false],
                 [`Щомісячна премія (${percentageFmt.format(calc.premiumRate)} %)`, calc.premiumAmount, false],
                 ['Разом', calc.total, true]
             ];
@@ -2612,13 +2611,12 @@
                 el('dkvsResultTitle').textContent = resolved.mode === 'manual'
                     ? 'Розрахунок за введеними ставками'
                     : (resolved.mode === 'scenario' ? 'Сценарний розрахунок' : 'Результати розрахунку');
-                renderComponentsList(el('dkvsComponents'), calc, percentageFmt, calc.capApplied);
+                renderComponentsList(el('dkvsComponents'), calc, percentageFmt);
 
                 const capNotice = el('dkvsCapNotice');
                 capNotice.hidden = !calc.capApplied;
                 if (calc.capApplied) {
-                    const sourcePrefix = resolved.mode === 'manual' ? 'Введено' : 'У джерелі зазначено';
-                    capNotice.textContent = `${sourcePrefix} ${percentageFmt.format(calc.publishedSpecialRate)} %, застосовано межу ${DkvsCalculator.SPECIAL_RATE_CAP} % (довідково без обмеження: ${formatCurrency(calc.uncappedTotal)}).`;
+                    capNotice.textContent = `Для розрахунку застосовано граничну ставку надбавки — ${DkvsCalculator.SPECIAL_RATE_CAP}%.`;
                 }
                 renderDkvsOrdersAndFormulas(resolved, calc);
                 el('dkvsResult').classList.add('active');
@@ -2795,7 +2793,7 @@
                 el('publicResultTitle').textContent = isManual
                     ? 'Розрахунок за введеними ставками'
                     : 'Результати розрахунку';
-                renderComponentsList(el('publicComponents'), calc, percentageFmt, false);
+                renderComponentsList(el('publicComponents'), calc, percentageFmt);
                 renderPublicOrdersAndFormulas(agency, rec, isManual, spManual, prManual, calc);
                 el('publicResult').classList.add('active');
             } catch (err) {
